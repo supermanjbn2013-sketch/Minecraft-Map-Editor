@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="$ROOT/build/android-arm64"
+DEPLOY_DIR="$ROOT/build/android-deploy"
+SETTINGS="$BUILD_DIR/android-BedrockMap-deployment-settings.json"
+QT_HOST="${QT_HOST_PATH:-}"
+ANDROID_PLATFORM="${ANDROID_DEPLOY_PLATFORM:-android-36}"
+
+if [[ -z "$QT_HOST" || ! -x "$QT_HOST/bin/androiddeployqt" ]]; then
+  echo "Qt host androiddeployqt was not found under QT_HOST_PATH." >&2
+  exit 1
+fi
+if [[ ! -s "$SETTINGS" ]]; then
+  echo "Android deployment settings are missing. Build the native engine first." >&2
+  exit 1
+fi
+
+rm -rf "$DEPLOY_DIR"
+"$QT_HOST/bin/androiddeployqt" \
+  --input "$SETTINGS" \
+  --output "$DEPLOY_DIR" \
+  --android-platform "$ANDROID_PLATFORM" \
+  --aux-mode
+
+if [[ ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/AndroidManifest.xml" ]]; then
+  echo "Qt did not generate the expected Android Gradle project files." >&2
+  find "$DEPLOY_DIR" -maxdepth 3 -type f -print 2>/dev/null | head -80
+  exit 1
+fi
+
+if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
+  echo "Unexpected APK output in auxiliary deployment mode." >&2
+  exit 1
+fi
+
+echo "Qt Android deployment project prepared without building an APK:"
+ls -lh "$DEPLOY_DIR/build.gradle" "$DEPLOY_DIR/AndroidManifest.xml"
