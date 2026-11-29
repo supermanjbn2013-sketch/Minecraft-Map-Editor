@@ -1,11 +1,12 @@
 # Minecraft Map Editor
 
-An independent Android editor for Minecraft Bedrock worlds, inspired by the classic Blocktopograph workflow.
+An Android editor for Minecraft Bedrock worlds, following the Blocktopograph project architecture and classic editing workflow. The goal is to adapt existing compatible open-source world-format components for current Bedrock releases rather than reimplement every format layer.
 
 ## Target compatibility
 
 - Minecraft Bedrock 1.26.0 and later 1.26.x releases.
-- Future Bedrock releases are targets, not guaranteed compatibility until validated against real sample worlds.
+- The initial compatibility target is Bedrock 1.26.x. Future releases are not assumed compatible until their database and chunk formats pass regression tests.
+- Compatibility is determined by the actual LevelDB/chunk format, not by changing a displayed version number.
 - Android 8.0+ is the current minimum project target.
 
 **Compatibility status: not yet verified.** The current APK is a foundation build only. It does not yet parse Bedrock LevelDB chunks or edit blocks.
@@ -19,6 +20,19 @@ An independent Android editor for Minecraft Bedrock worlds, inspired by the clas
 - Read-only parsing of the Bedrock `level.dat` header and little-endian NBT metadata, with size, length, tag-count and nesting limits.
 - ZIP path traversal protection and archive entry/size limits during extraction.
 - GitHub Actions debug APK build.
+
+## Engine reuse and adaptation
+
+The implementation will follow the architecture described by [Blocktopograph](https://github.com/Blocktopograph/Blocktopograph), with a shared world-format engine and a native Android interface. The current upstream repository is an architecture/technology proposal rather than a complete Android editor that can simply be copied. Its Bedrock database component, [bleveldb](https://github.com/Blocktopograph/bleveldb), is a candidate for evaluation, not yet an integrated dependency. Its crate metadata identifies AGPL-3.0-only while GitHub repository metadata reports GPL-3.0; the exact license and all transitive native dependencies must be reconciled before bundling it. Android NDK compatibility and Bedrock 1.26.x compatibility must also be demonstrated with real world files.
+
+The intended adaptation path is:
+
+1. Reuse a compatible Bedrock LevelDB implementation instead of writing a new database engine.
+2. Add a version-aware chunk/subchunk decoder for the formats present in Bedrock 1.26.x.
+3. Reuse the existing editor workflow for map display and block selection, adapting its data layer to current Bedrock palettes and block states.
+4. Keep world writes disabled until read, edit, save, reopen and recovery tests pass on copied 1.26.x worlds.
+
+See [ENGINE_PORTING.md](ENGINE_PORTING.md) for the compatibility and integration gates.
 
 ## Feature completion requirements
 
