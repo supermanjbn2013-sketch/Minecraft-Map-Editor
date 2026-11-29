@@ -2,31 +2,42 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CMAKE_FILE="$ROOT/upstream/BedrockMap/CMakeLists.txt"
+UPSTREAM="$ROOT/upstream/BedrockMap"
+CMAKE_FILE="$UPSTREAM/CMakeLists.txt"
+MANIFEST="$UPSTREAM/android/AndroidManifest.xml"
 
-if [[ ! -f "$CMAKE_FILE" ]]; then
-  echo "BedrockMap source is missing. Run scripts/checkout_upstream.sh first." >&2
+if [[ ! -f "$CMAKE_FILE" || ! -f "$MANIFEST" ]]; then
+  echo "Pinned BedrockMap source is missing. Run scripts/checkout_upstream.sh first." >&2
   exit 1
 fi
 
-python3 - "$CMAKE_FILE" <<'PY'
+python3 - "$CMAKE_FILE" "$MANIFEST" <<'PY'
 from pathlib import Path
 import sys
 
-path = Path(sys.argv[1])
-text = path.read_text(encoding="utf-8")
-replacements = {
-    'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_PACKAGE_NAME "io.github.hhhxiao.bedrockmap")':
-    'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_PACKAGE_NAME "com.jabin.minecraftmapeditor")',
-    'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_APP_NAME "BedrockMap")':
-    'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_APP_NAME "Minecraft Map Editor")',
-}
-for old, new in replacements.items():
-    if new in text:
-        continue
-    if old not in text:
-        raise SystemExit(f"Expected upstream branding setting not found: {old}")
-    text = text.replace(old, new, 1)
-path.write_text(text, encoding="utf-8")
-print("Applied Minecraft Map Editor Android package and display name.")
+cmake_path, manifest_path = map(Path, sys.argv[1:])
+cmake = cmake_path.read_text(encoding="utf-8")
+manifest = manifest_path.read_text(encoding="utf-8")
+
+pairs = [
+    ('set_property(TARGET BedrockMap PROPERTY QT_ANDROID_PACKAGE_NAME "io.github.hhhxiao.bedrockmap")',
+     'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_PACKAGE_NAME "com.jabin.minecraftmapeditor")'),
+    ('set_property(TARGET BedrockMap PROPERTY QT_ANDROID_APP_NAME "BedrockMap")',
+     'set_property(TARGET BedrockMap PROPERTY QT_ANDROID_APP_NAME "Minecraft Map Editor")'),
+]
+for old, new in pairs:
+    if new not in cmake:
+        if old not in cmake:
+            raise SystemExit(f"Expected upstream CMake setting not found: {old}")
+        cmake = cmake.replace(old, new, 1)
+
+old, new = 'package="io.github.hhhxiao.bedrockmap"', 'package="com.jabin.minecraftmapeditor"'
+if new not in manifest:
+    if old not in manifest:
+        raise SystemExit("Expected upstream Android manifest package not found.")
+    manifest = manifest.replace(old, new, 1)
+
+cmake_path.write_text(cmake, encoding="utf-8")
+manifest_path.write_text(manifest, encoding="utf-8")
+print("Applied Minecraft Map Editor package ID and display name.")
 PY
