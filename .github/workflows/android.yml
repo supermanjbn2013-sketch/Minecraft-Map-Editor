@@ -67,6 +67,12 @@ jobs:
           BUILD_JOBS: '2'
         run: bash scripts/build_android_native.sh
 
+      - name: Prepare Qt Android deployment project (no APK)
+        env:
+          QT_HOST_PATH: ${{ steps.qt.outputs.qt-host-path }}
+          ANDROID_DEPLOY_PLATFORM: 'android-36'
+        run: bash scripts/prepare_android_deployment.sh
+
       - name: Preserve native build artifact for diagnostics
         uses: actions/upload-artifact@v4
         with:
