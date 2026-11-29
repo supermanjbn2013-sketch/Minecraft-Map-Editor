@@ -16,6 +16,7 @@ An independent Android editor for Minecraft Bedrock worlds, inspired by the clas
 - Import and validate `.mcworld` archives into persistent app-private storage.
 - Restore the most recently imported workspace after the app restarts.
 - Stream `.mcworld` exports directly to the selected document; no whole-world RAM buffer.
+- Read-only parsing of the Bedrock `level.dat` header and little-endian NBT metadata, with size, length, tag-count and nesting limits.
 - ZIP path traversal protection and archive entry/size limits during extraction.
 - GitHub Actions debug APK build.
 
@@ -23,7 +24,7 @@ An independent Android editor for Minecraft Bedrock worlds, inspired by the clas
 
 Do not label this application feature-complete or publish it as a working world editor until the following are implemented and tested:
 
-1. Bedrock world metadata and LevelDB open/read/write, with version-aware validation.
+1. Bedrock LevelDB open/read/write, with version-aware validation (basic read-only `level.dat` metadata inspection is implemented).
 2. 2D top-down chunk/map viewer with coordinates and player markers.
 3. Block palette, block inspection, placement, removal, replacement and fill.
 4. NBT tree editor for supported world, player and entity records.
