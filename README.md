@@ -17,6 +17,7 @@ The main editor source is pinned as a Git submodule:
 
 - Project: https://github.com/bedrock-dev/BedrockMap
 - Pinned revision: `bdd451016ffd68f31a4d7cf304b5ee53ff6ebb39`
+- Backend revision: `bedrock-level` at `dc219869e3b515689c95c3174e675982f37e80c9` (the upstream recorded submodule SHA is no longer fetchable, so our checkout script pins a reachable revision)
 - Upstream release inspected: 1.6.0, including an Android arm64-v8a APK.
 - Existing features include world browsing, terrain maps, chunk inspection/editing, NBT editing, chunk copy/paste, structure tools and 3D voxel viewing.
 - Android storage integration includes SAF and optional Shizuku/root-assisted access.
@@ -24,7 +25,9 @@ The main editor source is pinned as a Git submodule:
 Initialize the complete source with:
 
 ```bash
-git clone --recurse-submodules https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor.git
+git clone https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor.git
+cd Minecraft-Map-Editor
+bash scripts/checkout_upstream.sh
 ```
 
 The earlier Kotlin archive/metadata app remains only as a temporary foundation and is not the main editor implementation.
