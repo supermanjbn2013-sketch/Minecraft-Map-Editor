@@ -14,16 +14,8 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
-      - name: Fetch pinned BedrockMap source and available backend revision
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -rf upstream/BedrockMap
-          git clone https://github.com/bedrock-dev/BedrockMap.git upstream/BedrockMap
-          git -C upstream/BedrockMap checkout --detach bdd451016ffd68f31a4d7cf304b5ee53ff6ebb39
-          rm -rf upstream/BedrockMap/bedrock-level
-          git clone https://github.com/bedrock-dev/bedrock-level.git upstream/BedrockMap/bedrock-level
-          git -C upstream/BedrockMap/bedrock-level checkout --detach dc219869e3b515689c95c3174e675982f37e80c9
+      - name: Fetch pinned BedrockMap source
+        run: bash scripts/checkout_upstream.sh
       - name: Verify upstream editor source
         shell: bash
         run: |
@@ -33,8 +25,4 @@ jobs:
           test -f upstream/BedrockMap/LICENSE
           test -f upstream/BedrockMap/bedrock-level/CMakeLists.txt
           grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" upstream/BedrockMap/LICENSE
-          echo "BedrockMap revision:"
-          git -C upstream/BedrockMap rev-parse HEAD
-          echo "bedrock-level revision:"
-          git -C upstream/BedrockMap/bedrock-level rev-parse HEAD
           echo "Android editor source and backend are present."
