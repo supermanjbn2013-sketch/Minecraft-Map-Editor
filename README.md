@@ -28,6 +28,7 @@ Initialize the complete source with:
 git clone https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor.git
 cd Minecraft-Map-Editor
 bash scripts/checkout_upstream.sh
+bash scripts/apply_branding.sh
 ```
 
 The earlier Kotlin archive/metadata app remains only as a temporary foundation and is not the main editor implementation.
@@ -38,7 +39,7 @@ BedrockMap and its bedrock-level backend are licensed under AGPL-3.0. Any distri
 
 ## Remaining adaptation and test work
 
-1. Adapt the upstream Android package and display name to Minecraft Map Editor while retaining attribution and license notices.
+1. Apply the reproducible Android package/display-name patch (`com.jabin.minecraftmapeditor`, `Minecraft Map Editor`) while retaining attribution and license notices.
 2. Configure a reproducible GitHub Actions Android build for the upstream Qt 6/C++20 project.
 3. Remove any requirement for a private upstream signing keystore from our debug/test build path.
 4. Validate import/export and world-folder access on Android 15.
