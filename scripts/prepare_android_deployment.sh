@@ -17,6 +17,18 @@ if [[ ! -s "$SETTINGS" ]]; then
   exit 1
 fi
 
+# androiddeployqt expects the target shared library in the conventional
+# CMake Android staging directory, while this project's Qt target emits it
+# at the build root. Stage the already-built library without relinking it.
+NATIVE_LIBRARY="$BUILD_DIR/libBedrockMap_arm64-v8a.so"
+STAGED_LIBRARY="$BUILD_DIR/libs/arm64-v8a/libBedrockMap_arm64-v8a.so"
+if [[ ! -s "$NATIVE_LIBRARY" ]]; then
+  echo "Compiled BedrockMap Android library is missing: $NATIVE_LIBRARY" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$STAGED_LIBRARY")"
+cp "$NATIVE_LIBRARY" "$STAGED_LIBRARY"
+
 rm -rf "$DEPLOY_DIR"
 "$QT_HOST/bin/androiddeployqt" \
   --input "$SETTINGS" \
