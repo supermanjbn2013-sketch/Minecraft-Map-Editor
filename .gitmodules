@@ -1,0 +1,3 @@
+[submodule "upstream/BedrockMap"]
+	path = upstream/BedrockMap
+	url = https://github.com/bedrock-dev/BedrockMap.git
