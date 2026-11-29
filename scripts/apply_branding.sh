@@ -5,6 +5,15 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPSTREAM="$ROOT/upstream/BedrockMap"
 CMAKE_FILE="$UPSTREAM/CMakeLists.txt"
 MANIFEST="$UPSTREAM/android/AndroidManifest.xml"
+ICON_SOURCE="$ROOT/assets/minecraft-map-editor-icon.png"
+ICON_TARGET="$UPSTREAM/android/res/drawable-nodpi/bedrockmap.png"
+
+if [[ ! -s "$ICON_SOURCE" ]]; then
+  echo "Minecraft Map Editor app icon is missing: $ICON_SOURCE" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$ICON_TARGET")"
+cp "$ICON_SOURCE" "$ICON_TARGET"
 
 if [[ ! -f "$CMAKE_FILE" || ! -f "$MANIFEST" ]]; then
   echo "Pinned BedrockMap source is missing. Run scripts/checkout_upstream.sh first." >&2
