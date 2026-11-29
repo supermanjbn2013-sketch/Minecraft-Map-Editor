@@ -62,6 +62,30 @@ if "BEDROCKMAP_KEYSTORE_" in text or "signingConfigs.bedrockmap" in text:
 path.write_text(text, encoding="utf-8")
 PY
 
+# Confirm that Qt copied the real upstream Android integration, not just the
+# native libraries. These checks are intentionally limited to deployment
+# preparation; they do not package or install an APK.
+for required in \
+  "$DEPLOY_DIR/src/io/github/hhhxiao/bedrockmap/BedrockMapActivity.java" \
+  "$DEPLOY_DIR/src/io/github/hhhxiao/bedrockmap/WorldFileAccess.java" \
+  "$DEPLOY_DIR/src/io/github/hhhxiao/bedrockmap/SafTreeIo.java" \
+  "$DEPLOY_DIR/src/io/github/hhhxiao/bedrockmap/ShizukuPermission.java" \
+  "$DEPLOY_DIR/aidl/io/github/hhhxiao/bedrockmap/IWorldFiles.aidl" \
+  "$DEPLOY_DIR/res/xml/world_provider_paths.xml" \
+  "$DEPLOY_DIR/libs/arm64-v8a/libBedrockMap_arm64-v8a.so"; do
+  if [[ ! -s "$required" ]]; then
+    echo "Required BedrockMap Android integration file is missing: $required" >&2
+    exit 1
+  fi
+done
+
+grep -q 'com.jabin.minecraftmapeditor' "$DEPLOY_DIR/AndroidManifest.xml"
+grep -q 'io.github.hhhxiao.bedrockmap.BedrockMapActivity' "$DEPLOY_DIR/AndroidManifest.xml"
+grep -q 'Minecraft Map Editor' "$DEPLOY_DIR/AndroidManifest.xml"
+if grep -Eq 'BEDROCKMAP_KEYSTORE_|signingConfigs\\.bedrockmap' "$DEPLOY_DIR/build.gradle"; then
+  echo "Generated Gradle file still requires a private upstream signing keystore." >&2
+  exit 1
+fi
 
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output in auxiliary deployment mode." >&2
