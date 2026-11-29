@@ -45,13 +45,18 @@ jobs:
           modules: 'qtshadertools'
           cache: true
 
-      - name: Install host compatibility libraries and Ninja
+      - name: Install Ninja and Qt host ICU 73 runtime
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y ninja-build
-          echo "deb http://old-releases.ubuntu.com/ubuntu mantic main universe" | sudo tee /etc/apt/sources.list.d/ubuntu-mantic-archive.list
-          sudo apt-get update
-          sudo apt-get install -y libicu73
+          sudo apt-get install -y ninja-build curl bzip2
+          mkdir -p "$RUNNER_TEMP/micromamba"
+          curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj -C "$RUNNER_TEMP/micromamba" bin/micromamba
+          "$RUNNER_TEMP/micromamba/bin/micromamba" create -y -p "$RUNNER_TEMP/icu73" -c conda-forge "icu=73"
+          echo "$RUNNER_TEMP/icu73/lib" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/icu73/lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          test -f "$RUNNER_TEMP/icu73/lib/libicui18n.so.73"
 
       - name: Compile Android ARM64 editor engine (no APK)
         env:
