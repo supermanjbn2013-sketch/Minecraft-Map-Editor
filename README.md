@@ -13,9 +13,10 @@ An independent Android editor for Minecraft Bedrock worlds, inspired by the clas
 ## Current implementation
 
 - Android Kotlin + Jetpack Compose application shell.
-- Import `.mcworld` archives into app-private storage.
-- Export imported world data as `.mcworld`.
-- ZIP path traversal protection during archive extraction.
+- Import and validate `.mcworld` archives into persistent app-private storage.
+- Restore the most recently imported workspace after the app restarts.
+- Stream `.mcworld` exports directly to the selected document; no whole-world RAM buffer.
+- ZIP path traversal protection and archive entry/size limits during extraction.
 - GitHub Actions debug APK build.
 
 ## Feature completion requirements
