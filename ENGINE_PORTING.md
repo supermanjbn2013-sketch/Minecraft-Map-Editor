@@ -52,3 +52,27 @@ The candidate database crate is not ready to add directly to the Android Gradle 
 ### Current integration decision
 
 Do not add the crate to Gradle or enable world writes yet. First resolve the license/distribution decision, pin the exact native source/submodule revision, patch and test Android NDK builds for ARM64, then prove read-only database opening against copied 1.26.x worlds. If these gates fail, choose another compatible Bedrock LevelDB implementation rather than shipping an unreliable native layer.
+
+
+## Updated primary codebase decision: BedrockMap
+
+After comparing available projects, the most direct reuse path is the full [bedrock-dev/BedrockMap](https://github.com/bedrock-dev/BedrockMap) application rather than integrating only the small bleveldb wrapper. The upstream project already contains a Qt 6/C++20 editor, Android-specific storage integration, and an ARM64 Android build path. Its README lists map browsing, chunk editing, NBT editing, chunk copy/paste, mcstructure tools and 3D voxel viewing. Its stated compatibility is Bedrock 1.2 onward.
+
+- Upstream latest release inspected: 1.6.0, published 2026-11-27.
+- Android release asset exists for arm64-v8a.
+- Minimum Android version stated by upstream: Android 9.
+- Upstream license: AGPL-3.0. Our distributed modified version must comply and include complete corresponding source and license notices.
+- Upstream app has Android-specific SAF/Shizuku storage integration. Keep those existing mechanisms rather than recreating them.
+
+The earlier bleveldb-only plan is no longer the primary route. It remains a fallback reference only; its AGPL crate and Android build-script gaps make it less useful than adopting the complete editor.
+
+### Adaptation steps
+
+1. Pin the BedrockMap upstream revision and preserve its license/notices.
+2. Bring its source and bedrock-level submodule into this repository as the application base.
+3. Adapt package/application branding to Minecraft Map Editor without removing upstream attribution.
+4. Build an unsigned/debug ARM64 APK in GitHub Actions using the upstream Android Qt build requirements; do not depend on a private developer keystore.
+5. Test import, map display, block/chunk editing, export and reopening on copied MCPE 1.26.x worlds.
+6. Keep compatibility claims limited to exact 1.26.x builds that pass these tests.
+
+The existing Kotlin archive/metadata foundation is superseded by this adoption plan; do not continue expanding it as a separate editor engine.
