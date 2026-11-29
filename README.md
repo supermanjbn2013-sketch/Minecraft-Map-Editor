@@ -9,7 +9,7 @@ An Android Minecraft Bedrock world editor adapted from the existing BedrockMap o
 - Android target: arm64-v8a, Android 9 or newer, matching the upstream Android target.
 - Compatibility is determined by actual LevelDB/chunk formats and regression tests, not by changing a displayed version number.
 
-**Current status: upstream source pinned and branding patch added. GitHub Actions now compiles the Qt/C++ editor for Android arm64-v8a without packaging an APK. The native build has not yet passed. No APK is being produced at this stage.**
+**Current status: the pinned Qt/C++ editor has successfully compiled for Android arm64-v8a in GitHub Actions. A follow-up validation now checks that Qt's deployment metadata selects the requested NDK, ABI, and package ID. The workflow also prepares the Qt Android Gradle project in auxiliary mode without packaging an APK. This does not yet prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.**
 
 ## Reused editor code
 
@@ -40,19 +40,21 @@ BedrockMap and its bedrock-level backend are licensed under AGPL-3.0. Any distri
 ## Remaining adaptation and test work
 
 1. Apply the reproducible Android package/display-name patch (`com.jabin.minecraftmapeditor`, `Minecraft Map Editor`) while retaining attribution and license notices.
-2. Configure a reproducible GitHub Actions Android build for the upstream Qt 6/C++20 project.
+2. Prepare and validate the Qt Android Gradle project without creating an APK.
 3. Remove any requirement for a private upstream signing keystore from our debug/test build path.
-4. Validate import/export and world-folder access on Android 15.
-5. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
-6. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
+4. Integrate the Qt launcher and Android storage/file-open flow into the final app package.
+5. Validate import/export and world-folder access on Android 15.
+6. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
+7. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
 
 ## Android build pipeline
 
 - `scripts/checkout_upstream.sh` fetches the pinned BedrockMap and bedrock-level revisions.
 - `scripts/apply_branding.sh` changes the Android application ID and display name while retaining upstream Java component names and license notices.
-- `scripts/build_android_native.sh` configures Qt 6.11.1, Android NDK r30 and compiles the ARM64 native editor library.
-- `.github/workflows/android.yml` runs this native compilation on GitHub Actions and saves the `.so` build output for diagnostics.
-- This stage deliberately does not package an APK. The next stages are Gradle/Android packaging, SAF/storage verification and device tests on copied MCPE 1.26.x worlds.
+- `scripts/build_android_native.sh` configures Qt 6.11.1, explicitly selects Android NDK r30, compiles the ARM64 native editor library, and validates the generated deployment metadata.
+- `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project without building an APK.
+- `.github/workflows/android.yml` runs both stages on GitHub Actions and preserves the native build artifacts for diagnostics.
+- This stage deliberately does not package an APK. Remaining work includes resolving the Qt launcher/storage integration, test builds without private signing credentials, SAF/storage verification and device tests on copied MCPE 1.26.x worlds.
 
 ## Safety
 
