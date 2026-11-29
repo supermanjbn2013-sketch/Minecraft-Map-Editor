@@ -37,11 +37,23 @@ The earlier Kotlin archive/metadata app remains only as a temporary foundation a
 
 BedrockMap and its bedrock-level backend are licensed under AGPL-3.0. Any distributed modified version must comply with AGPL-3.0, retain required notices, and provide the corresponding source code. The upstream source and its submodules are retained rather than silently relicensed.
 
+## Android interface audit
+
+Static source inspection of the pinned upstream QML confirms:
+
+- The main shell switches to a top bar and bottom navigation on compact screens; safe-area insets are applied around the shell.
+- The map canvas has a dedicated multi-touch gesture area, touch-aware panning and pinch zoom, with mouse input kept separate from touch gestures.
+- The 3D voxel view also has a multi-touch gesture area and on-screen camera controls.
+- The chunk editor uses a touch-aware category selector and a full-width save action.
+- The NBT editor uses a compact toolbar layout on touch devices.
+
+This is source-level evidence only. No Android device interaction test has been performed. One usability concern remains: the upstream theme's minimum touch target is 32 logical pixels and icon buttons are generally around 32–34 logical pixels, smaller than the commonly recommended 48dp Android touch target. This must be evaluated on the target phone before changing global sizing, because larger controls can cause crowding in the map and editor panels.
+
 ## Remaining adaptation and test work
 
-1. Complete Gradle project validation and prepare a debug packaging path without committing private signing credentials.
-2. Verify the app's touch layout and navigation on a real Android device; the upstream editor is primarily a desktop Qt application.
-3. Validate import/export and world-folder access on Android 15.
+1. Complete Gradle project validation and prepare a debug packaging path without private signing credentials.
+2. Measure and improve touch targets after testing the map, chunk editor, NBT editor and 3D controls on a real Android phone.
+3. Validate Android 15 SAF import/export, persistent folder access and the all-files-access permission flow. The upstream manifest declares `MANAGE_EXTERNAL_STORAGE`; the Java source also contains SAF support, but the complete permission and copy workflow still needs device verification.
 4. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
 5. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
 
@@ -52,7 +64,7 @@ BedrockMap and its bedrock-level backend are licensed under AGPL-3.0. Any distri
 - `scripts/build_android_native.sh` configures Qt 6.11.1, explicitly selects Android NDK r30, compiles the ARM64 native editor library, and validates the generated deployment metadata.
 - `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project, verifies the launcher/storage integration files and debug-signing cleanup, and deliberately does not build an APK.
 - `.github/workflows/android.yml` runs both stages on GitHub Actions and preserves the native build artifacts for diagnostics.
-- This stage deliberately does not package an APK. Remaining work includes resolving the Qt launcher/storage integration, test builds without private signing credentials, SAF/storage verification and device tests on copied MCPE 1.26.x worlds.
+- The current pipeline has compiled the native engine and prepared the deployment project successfully. It has not yet validated a complete Gradle build, packaged an APK, or tested the app on a phone.
 
 ## Safety
 
