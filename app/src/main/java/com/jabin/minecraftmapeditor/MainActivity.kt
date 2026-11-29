@@ -29,13 +29,17 @@ import java.util.zip.ZipOutputStream
 class MainActivity : ComponentActivity() {
     private var worldFolder by mutableStateOf<File?>(null)
     private var status by mutableStateOf("Open a .mcworld file to get started.")
+    private var levelInfo by mutableStateOf<LevelDatReader.Result?>(null)
     private var busy by mutableStateOf(false)
     private lateinit var createExport: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         worldFolder = WorldArchive.latestWorld(filesDir)
-        if (worldFolder != null) status = "Saved world workspace restored."
+        if (worldFolder != null) {
+            status = "Saved world workspace restored."
+            runCatching { LevelDatReader.read(File(worldFolder, "level.dat")) }.onSuccess { levelInfo = it }
+        }
         createExport = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             if (uri == null) {
                 status = "Export cancelled."
@@ -61,6 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent { EditorHome(
             worldFolder = worldFolder,
             status = status,
+            levelInfo = levelInfo,
             busy = busy,
             onImport = { uri -> importWorld(uri) },
             onExport = { exportWorld() }
@@ -76,7 +81,8 @@ class MainActivity : ComponentActivity() {
                     WorldArchive.import(this@MainActivity, uri, filesDir)
                 }
                 worldFolder = folder
-                status = "World imported and validated. Original file is unchanged."
+                levelInfo = withContext(Dispatchers.IO) { LevelDatReader.read(File(folder, "level.dat")) }
+                status = "World imported. Read-only level.dat metadata loaded. Original file is unchanged."
             } catch (e: Exception) {
                 status = "Import failed: ${e.message ?: "unknown error"}"
             } finally { busy = false }
@@ -95,6 +101,7 @@ class MainActivity : ComponentActivity() {
 private fun EditorHome(
     worldFolder: File?,
     status: String,
+    levelInfo: LevelDatReader.Result?,
     busy: Boolean,
     onImport: (Uri) -> Unit,
     onExport: () -> Unit
@@ -123,6 +130,14 @@ private fun EditorHome(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(worldFolder?.name ?: "No world loaded", style = MaterialTheme.typography.titleMedium)
                     Text(status, color = Color(0xFFB6C0CC), style = MaterialTheme.typography.bodyMedium)
+                    levelInfo?.let { info ->
+                        Text("Level.dat format: ${info.formatVersion}  •  NBT bytes: ${info.declaredNbtBytes}", color = Color(0xFF9AA5B4), style = MaterialTheme.typography.labelSmall)
+                        val worldName = info.values["LevelName"] ?: info.values["levelName"] ?: info.rootName
+                        Text("World name: $worldName", color = Color(0xFFE9EDF2), style = MaterialTheme.typography.bodyMedium)
+                        listOf("StorageVersion", "LastPlayed", "RandomSeed", "SpawnX", "SpawnY", "SpawnZ", "GameType", "Difficulty").forEach { key ->
+                            info.values[key]?.let { value -> Text("$key: $value", color = Color(0xFFB6C0CC), style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
                 }
             }
             Button(
@@ -150,7 +165,7 @@ private fun EditorHome(
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("EDITOR TOOLS", style = MaterialTheme.typography.titleSmall)
-                    Text("Persistent world storage and streamed archive export are implemented.", color = Color(0xFFB6C0CC))
+                    Text("Persistent storage, streamed export and read-only world metadata inspection are implemented.", color = Color(0xFFB6C0CC))
                     Text("Next engine stage: Bedrock LevelDB and chunk decoding. Block edits remain disabled until database read/write and recovery tests pass.",
                         color = Color(0xFFB6C0CC), style = MaterialTheme.typography.bodySmall)
                 }
