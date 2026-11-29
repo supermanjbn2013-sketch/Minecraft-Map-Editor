@@ -16,7 +16,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
-      - name: Verify upstream editor source
+      - name: Apply project branding
+        run: bash scripts/apply_branding.sh
+      - name: Verify adapted editor source
         shell: bash
         run: |
           set -euo pipefail
@@ -25,4 +27,6 @@ jobs:
           test -f upstream/BedrockMap/LICENSE
           test -f upstream/BedrockMap/bedrock-level/CMakeLists.txt
           grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" upstream/BedrockMap/LICENSE
-          echo "Android editor source and backend are present."
+          grep -q 'QT_ANDROID_PACKAGE_NAME "com.jabin.minecraftmapeditor"' upstream/BedrockMap/CMakeLists.txt
+          grep -q 'QT_ANDROID_APP_NAME "Minecraft Map Editor"' upstream/BedrockMap/CMakeLists.txt
+          echo "Adapted Android source is present and branded."
