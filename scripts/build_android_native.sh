@@ -40,6 +40,9 @@ fi
 export QT_ROOT="$QT_ANDROID_ROOT"
 export ANDROID_SDK_ROOT="$ANDROID_SDK"
 export ANDROID_NDK_ROOT="$ANDROID_NDK"
+export ANDROID_NDK_HOME="$ANDROID_NDK"
+export ANDROID_NDK="$ANDROID_NDK"
+export CMAKE_ANDROID_NDK="$ANDROID_NDK"
 mkdir -p "$BUILD_DIR"
 
 "$QT_ANDROID_ROOT/bin/qt-cmake" \
@@ -57,6 +60,34 @@ mkdir -p "$BUILD_DIR"
   "-DBEDROCKMAP_FULL_DEBUG=OFF" \
   "-DBEDROCKMAP_ANDROID_COMPILE_SDK=${ANDROID_COMPILE_SDK:-36.0}" \
   "-DBEDROCKMAP_ANDROID_COMPRESS_LIBS=ON"
+
+# Confirm CMake itself selected the requested NDK before spending time compiling.
+CACHE_FILE="$BUILD_DIR/CMakeCache.txt"
+if [[ ! -s "$CACHE_FILE" ]]; then
+  echo "CMake cache was not generated." >&2
+  exit 1
+fi
+python3 - "$CACHE_FILE" "$ANDROID_NDK" <<'PY'
+import os
+import re
+import sys
+
+cache_path, expected = sys.argv[1:]
+cache = open(cache_path, encoding="utf-8", errors="replace").read()
+expected = os.path.realpath(expected)
+keys = ("CMAKE_ANDROID_NDK", "ANDROID_NDK", "ANDROID_NDK_ROOT")
+found = {}
+for key in keys:
+    match = re.search(r"^" + re.escape(key) + r"(?::[^=]+)?=(.+)$", cache, re.M)
+    if match:
+        found[key] = os.path.realpath(match.group(1).strip())
+if not any(value == expected for value in found.values()):
+    raise SystemExit(
+        "CMake cache did not retain the requested Android NDK. "
+        f"Expected {expected}; cache values: {found}"
+    )
+print(f"CMake Android NDK selection verified: {expected}")
+PY
 
 cmake --build "$BUILD_DIR" --target BedrockMap --parallel "${BUILD_JOBS:-2}"
 
