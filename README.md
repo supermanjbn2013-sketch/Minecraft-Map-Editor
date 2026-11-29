@@ -9,7 +9,7 @@ An Android Minecraft Bedrock world editor adapted from the existing BedrockMap o
 - Android target: arm64-v8a, Android 9 or newer, matching the upstream Android target.
 - Compatibility is determined by actual LevelDB/chunk formats and regression tests, not by changing a displayed version number.
 
-**Current status: the pinned Qt/C++ editor has successfully compiled for Android arm64-v8a in GitHub Actions. A follow-up validation now checks that Qt's deployment metadata selects the requested NDK, ABI, and package ID. The workflow also prepares the Qt Android Gradle project in auxiliary mode without packaging an APK. This does not yet prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.**
+**Current status: the pinned Qt/C++ editor has compiled successfully for Android arm64-v8a, and GitHub Actions has successfully prepared the Qt Android deployment project in auxiliary mode. The generated project contains the BedrockMap launcher, Android world-file access classes, SAF/Shizuku integration, and the branded app manifest. The custom launcher icon is copied into the Android resources and the manifest references it. The workflow also removes the upstream private-keystore requirement for a future debug build. No APK has been packaged yet, and this does not prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.
 
 ## Reused editor code
 
@@ -39,20 +39,18 @@ BedrockMap and its bedrock-level backend are licensed under AGPL-3.0. Any distri
 
 ## Remaining adaptation and test work
 
-1. Apply the reproducible Android package/display-name patch (`com.jabin.minecraftmapeditor`, `Minecraft Map Editor`) while retaining attribution and license notices.
-2. Prepare and validate the Qt Android Gradle project without creating an APK.
-3. Remove any requirement for a private upstream signing keystore from our debug/test build path.
-4. Integrate the Qt launcher and Android storage/file-open flow into the final app package.
-5. Validate import/export and world-folder access on Android 15.
-6. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
-7. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
+1. Complete Gradle project validation and prepare a debug packaging path without committing private signing credentials.
+2. Verify the app's touch layout and navigation on a real Android device; the upstream editor is primarily a desktop Qt application.
+3. Validate import/export and world-folder access on Android 15.
+4. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
+5. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
 
 ## Android build pipeline
 
 - `scripts/checkout_upstream.sh` fetches the pinned BedrockMap and bedrock-level revisions.
-- `scripts/apply_branding.sh` changes the Android application ID and display name while retaining upstream Java component names and license notices.
+- `scripts/apply_branding.sh` changes the Android application ID and display name, installs `assets/minecraft-map-editor-icon.png` as the launcher icon resource, and retains upstream Java component names and license notices.
 - `scripts/build_android_native.sh` configures Qt 6.11.1, explicitly selects Android NDK r30, compiles the ARM64 native editor library, and validates the generated deployment metadata.
-- `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project without building an APK.
+- `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project, verifies the launcher/storage integration files and debug-signing cleanup, and deliberately does not build an APK.
 - `.github/workflows/android.yml` runs both stages on GitHub Actions and preserves the native build artifacts for diagnostics.
 - This stage deliberately does not package an APK. Remaining work includes resolving the Qt launcher/storage integration, test builds without private signing credentials, SAF/storage verification and device tests on copied MCPE 1.26.x worlds.
 
