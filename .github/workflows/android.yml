@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-android-arm64:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Check out project
@@ -33,11 +33,11 @@ jobs:
         with:
           packages: 'platforms;android-36 ndk;30.0.14904198'
 
-      - name: Install Qt 6.8.3 for Android ARM64
+      - name: Install Qt 6.11.1 for Android ARM64
         id: qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.8.3'
+          version: '6.11.1'
           host: all_os
           target: android
           arch: android_arm64_v8a
@@ -45,10 +45,13 @@ jobs:
           modules: 'qtshadertools'
           cache: true
 
-      - name: Install Ninja
+      - name: Install host compatibility libraries and Ninja
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build
+          echo "deb http://old-releases.ubuntu.com/ubuntu mantic main universe" | sudo tee /etc/apt/sources.list.d/ubuntu-mantic-archive.list
+          sudo apt-get update
+          sudo apt-get install -y libicu73
 
       - name: Compile Android ARM64 editor engine (no APK)
         env:
