@@ -56,8 +56,17 @@ end = text.find("\nandroid {", start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate upstream keystore-only signing block.")
 text = text[:start] + "// Use the standard Android debug signing config for personal test builds.\n" + text[end+1:]
-text = text.replace("    buildTypes.configureEach { signingConfig = signingConfigs.bedrockmap }\n", "")
-if "BEDROCKMAP_KEYSTORE_" in text or "signingConfigs.bedrockmap" in text:
+import re
+text, removed = re.subn(
+    r"\n    signingConfigs \{\n        bedrockmap \{\n.*?\n        \}\n    \}\n    buildTypes\.configureEach \{ signingConfig = signingConfigs\.bedrockmap \}\n",
+    "\n",
+    text,
+    count=1,
+    flags=re.S,
+)
+if removed != 1:
+    raise SystemExit("Could not remove the upstream custom signingConfigs block.")
+if "BEDROCKMAP_KEYSTORE_" in text or "signingConfigs.bedrockmap" in text or "signingStorePath" in text:
     raise SystemExit("Private keystore requirement remains in generated Gradle file.")
 path.write_text(text, encoding="utf-8")
 PY
