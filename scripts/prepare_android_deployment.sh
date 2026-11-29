@@ -42,6 +42,27 @@ if [[ ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/AndroidManifest.xml" 
   exit 1
 fi
 
+# The upstream release Gradle file requires a private release keystore even
+# for local validation. This personal build uses Android's standard debug
+# signing instead; no private key or credential file is needed.
+python3 - "$DEPLOY_DIR/build.gradle" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+start = text.find("// Use the same local key for every build type.")
+end = text.find("\\nandroid {", start)
+if start < 0 or end < 0:
+    raise SystemExit("Could not locate upstream keystore-only signing block.")
+text = text[:start] + "// Use the standard Android debug signing config for personal test builds.\\n" + text[end+1:]
+text = text.replace("    buildTypes.configureEach { signingConfig = signingConfigs.bedrockmap }\\n", "")
+if "BEDROCKMAP_KEYSTORE_" in text or "signingConfigs.bedrockmap" in text:
+    raise SystemExit("Private keystore requirement remains in generated Gradle file.")
+path.write_text(text, encoding="utf-8")
+PY
+
+
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output in auxiliary deployment mode." >&2
   exit 1
