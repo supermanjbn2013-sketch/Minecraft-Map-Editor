@@ -1,4 +1,4 @@
-name: Android APK
+name: Editor Source Validation
 
 on:
   push:
@@ -9,25 +9,22 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  validate-upstream:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out project and pinned editor source
         uses: actions/checkout@v4
-      - name: Set up Java
-        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: minecraft-map-editor-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          submodules: recursive
+      - name: Verify upstream editor source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f upstream/BedrockMap/CMakeLists.txt
+          test -f upstream/BedrockMap/android/AndroidManifest.xml
+          test -f upstream/BedrockMap/LICENSE
+          test -f upstream/BedrockMap/bedrock-level/CMakeLists.txt
+          grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" upstream/BedrockMap/LICENSE
+          echo "Pinned BedrockMap revision:"
+          git -C upstream/BedrockMap rev-parse HEAD
+          echo "Qt Android source and bedrock-level submodule are present."
