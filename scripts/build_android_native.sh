@@ -65,5 +65,14 @@ if [[ ! -s "$NATIVE_LIBRARY" ]]; then
   exit 1
 fi
 
+DEPLOYMENT_SETTINGS="$BUILD_DIR/android-BedrockMap-deployment-settings.json"
+if [[ ! -s "$DEPLOYMENT_SETTINGS" ]]; then
+  echo "Qt Android deployment settings were not generated at $DEPLOYMENT_SETTINGS." >&2
+  find "$BUILD_DIR" -maxdepth 2 -name '*deployment-settings.json' -type f -print
+  exit 1
+fi
+
 echo "Android ARM64 native editor build succeeded:"
 file "$NATIVE_LIBRARY"
+echo "Qt Android deployment metadata is ready:"
+ls -lh "$DEPLOYMENT_SETTINGS"
