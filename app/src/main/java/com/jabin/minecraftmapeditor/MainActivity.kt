@@ -9,15 +9,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -26,37 +23,38 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class MainActivity : ComponentActivity() {
     private var worldFolder by mutableStateOf<File?>(null)
     private var status by mutableStateOf("Open a .mcworld file to get started.")
     private var busy by mutableStateOf(false)
-    private var pendingExport: ByteArray? = null
     private lateinit var createExport: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        worldFolder = WorldArchive.latestWorld(filesDir)
+        if (worldFolder != null) status = "Saved world workspace restored."
         createExport = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             if (uri == null) {
                 status = "Export cancelled."
                 busy = false
             } else {
+                val source = worldFolder
                 lifecycleScope.launch {
                     try {
+                        requireNotNull(source) { "No world is loaded." }
                         withContext(Dispatchers.IO) {
-                            contentResolver.openOutputStream(uri).use { out ->
-                                requireNotNull(out) { "Unable to create output file." }
-                                out.write(pendingExport ?: error("No export data."))
+                            contentResolver.openOutputStream(uri).use { raw ->
+                                requireNotNull(raw) { "Unable to create output file." }
+                                ZipOutputStream(raw).use { zip -> WorldArchive.writeZip(source, zip) }
                             }
                         }
                         status = "World exported successfully."
                     } catch (e: Exception) {
                         status = "Export failed: ${e.message ?: "unknown error"}"
-                    } finally { pendingExport = null; busy = false }
+                    } finally { busy = false }
                 }
             }
         }
@@ -72,34 +70,13 @@ class MainActivity : ComponentActivity() {
     private fun importWorld(uri: Uri) {
         lifecycleScope.launch {
             busy = true
-            status = "Importing world…"
+            status = "Importing and checking world…"
             try {
                 val folder = withContext(Dispatchers.IO) {
-                    val root = File(cacheDir, "worlds").apply { mkdirs() }
-                    val destination = File(root, "world-${System.currentTimeMillis()}")
-                    destination.mkdirs()
-                    contentResolver.openInputStream(uri).use { input ->
-                        requireNotNull(input) { "Unable to read selected file." }
-                        ZipInputStream(input).use { zip ->
-                            var entry = zip.nextEntry
-                            while (entry != null) {
-                                val output = File(destination, entry.name).canonicalFile
-                                require(output.path.startsWith(destination.canonicalPath + File.separator)) {
-                                    "Unsafe archive entry rejected."
-                                }
-                                if (entry.isDirectory) output.mkdirs() else {
-                                    output.parentFile?.mkdirs()
-                                    FileOutputStream(output).use { out -> zip.copyTo(out) }
-                                }
-                                zip.closeEntry()
-                                entry = zip.nextEntry
-                            }
-                        }
-                    }
-                    destination
+                    WorldArchive.import(this@MainActivity, uri, filesDir)
                 }
                 worldFolder = folder
-                status = "World imported. Original file is unchanged."
+                status = "World imported and validated. Original file is unchanged."
             } catch (e: Exception) {
                 status = "Import failed: ${e.message ?: "unknown error"}"
             } finally { busy = false }
@@ -107,34 +84,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun exportWorld() {
-        val folder = worldFolder ?: run { status = "Import a world first."; return }
-        lifecycleScope.launch {
-            busy = true
-            status = "Preparing export…"
-            try {
-                val bytes = withContext(Dispatchers.IO) {
-                    val output = java.io.ByteArrayOutputStream()
-                    ZipOutputStream(output).use { zip ->
-                        folder.walkTopDown().filter { it.isFile }.forEach { file ->
-                            val relative = file.relativeTo(folder).invariantSeparatorsPath
-                            zip.putNextEntry(ZipEntry(relative))
-                            file.inputStream().use { it.copyTo(zip) }
-                            zip.closeEntry()
-                        }
-                    }
-                    output.toByteArray()
-                }
-                pendingExport = bytes
-                status = "Export is ready. Choose where to save the .mcworld file."
-                createExport.launch("EditedWorld.mcworld")
-            } catch (e: Exception) {
-                status = "Export failed: ${e.message ?: "unknown error"}"
-                busy = false
-            }
-        }
+        if (worldFolder == null) { status = "Import a world first."; return }
+        busy = true
+        status = "Choose where to save the .mcworld file."
+        createExport.launch("EditedWorld.mcworld")
     }
-
-
 }
 
 @Composable
@@ -196,11 +150,8 @@ private fun EditorHome(
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("EDITOR TOOLS", style = MaterialTheme.typography.titleSmall)
-                    Text("The world import/export foundation is in place.", color = Color(0xFFB6C0CC))
-                    Text("2D map view • 3D view • block palette • terrain tools • structure copy/paste",
-                        color = Color(0xFF7F8997), style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Editing tools are not enabled yet. The next development stage adds safe Bedrock chunk reading before any world data is changed.",
+                    Text("Persistent world storage and streamed archive export are implemented.", color = Color(0xFFB6C0CC))
+                    Text("Next engine stage: Bedrock LevelDB and chunk decoding. Block edits remain disabled until database read/write and recovery tests pass.",
                         color = Color(0xFFB6C0CC), style = MaterialTheme.typography.bodySmall)
                 }
             }
