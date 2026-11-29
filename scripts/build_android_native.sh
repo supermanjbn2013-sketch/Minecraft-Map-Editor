@@ -49,6 +49,8 @@ mkdir -p "$BUILD_DIR"
   "-DQT_HOST_PATH=$QT_HOST" \
   "-DANDROID_SDK_ROOT=$ANDROID_SDK" \
   "-DANDROID_NDK_ROOT=$ANDROID_NDK" \
+  "-DANDROID_NDK=$ANDROID_NDK" \
+  "-DCMAKE_ANDROID_NDK=$ANDROID_NDK" \
   "-DANDROID_ABI=arm64-v8a" \
   "-DANDROID_PLATFORM=android-28" \
   "-DCMAKE_BUILD_TYPE=Release" \
@@ -72,7 +74,32 @@ if [[ ! -s "$DEPLOYMENT_SETTINGS" ]]; then
   exit 1
 fi
 
+python3 - "$DEPLOYMENT_SETTINGS" "$ANDROID_NDK" <<'PY'
+import json
+import os
+import sys
+
+settings_path, expected_ndk = sys.argv[1:]
+with open(settings_path, encoding="utf-8") as stream:
+    settings = json.load(stream)
+
+actual_ndk = os.path.realpath(settings.get("ndk", ""))
+expected_ndk = os.path.realpath(expected_ndk)
+if actual_ndk != expected_ndk:
+    raise SystemExit(
+        "Qt deployment metadata selected a different NDK: "
+        f"expected {expected_ndk}, got {actual_ndk}"
+    )
+if settings.get("abi") != "arm64-v8a":
+    raise SystemExit(f"Unexpected Android ABI in deployment metadata: {settings.get('abi')}")
+if settings.get("android-package-name") != "com.jabin.minecraftmapeditor":
+    raise SystemExit(
+        "Unexpected Android package name in deployment metadata: "
+        f"{settings.get('android-package-name')}"
+    )
+PY
+
 echo "Android ARM64 native editor build succeeded:"
 file "$NATIVE_LIBRARY"
-echo "Qt Android deployment metadata is ready:"
+echo "Qt Android deployment metadata passed NDK, ABI, and package checks:"
 ls -lh "$DEPLOYMENT_SETTINGS"
