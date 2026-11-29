@@ -3,6 +3,7 @@ package com.jabin.minecraftmapeditor
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,9 +35,31 @@ class MainActivity : ComponentActivity() {
     private var worldFolder by mutableStateOf<File?>(null)
     private var status by mutableStateOf("Open a .mcworld file to get started.")
     private var busy by mutableStateOf(false)
+    private var pendingExport: ByteArray? = null
+    private lateinit var createExport: ActivityResultLauncher<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        createExport = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            if (uri == null) {
+                status = "Export cancelled."
+                busy = false
+            } else {
+                lifecycleScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            contentResolver.openOutputStream(uri).use { out ->
+                                requireNotNull(out) { "Unable to create output file." }
+                                out.write(pendingExport ?: error("No export data."))
+                            }
+                        }
+                        status = "World exported successfully."
+                    } catch (e: Exception) {
+                        status = "Export failed: ${e.message ?: "unknown error"}"
+                    } finally { pendingExport = null; busy = false }
+                }
+            }
+        }
         setContent { EditorHome(
             worldFolder = worldFolder,
             status = status,
@@ -111,29 +134,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private var pendingExport: ByteArray? = null
-    private val createExport by lazy {
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-            if (uri == null) {
-                status = "Export cancelled."
-                busy = false
-            } else {
-                lifecycleScope.launch {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            contentResolver.openOutputStream(uri).use { out ->
-                                requireNotNull(out) { "Unable to create output file." }
-                                out.write(pendingExport ?: error("No export data."))
-                            }
-                        }
-                        status = "World exported successfully."
-                    } catch (e: Exception) {
-                        status = "Export failed: ${e.message ?: "unknown error"}"
-                    } finally { pendingExport = null; busy = false }
-                }
-            }
-        }
-    }
+
 }
 
 @Composable
