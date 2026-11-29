@@ -1,6 +1,6 @@
 # Minecraft Map Editor
 
-An Android editor for Minecraft Bedrock worlds, following the Blocktopograph project architecture and classic editing workflow. The goal is to adapt existing compatible open-source world-format components for current Bedrock releases rather than reimplement every format layer.
+An Android Minecraft Bedrock world editor based on the existing BedrockMap open-source editor, adapted and branded as Minecraft Map Editor. This replaces the incomplete from-scratch editor foundation with a working upstream editor architecture.
 
 ## Target compatibility
 
@@ -20,6 +20,12 @@ An Android editor for Minecraft Bedrock worlds, following the Blocktopograph pro
 - Read-only parsing of the Bedrock `level.dat` header and little-endian NBT metadata, with size, length, tag-count and nesting limits.
 - ZIP path traversal protection and archive entry/size limits during extraction.
 - GitHub Actions debug APK build.
+
+## Main upstream implementation
+
+The primary implementation base is now [BedrockMap](https://github.com/bedrock-dev/BedrockMap), not a newly written editor engine. Its upstream project already provides an Android arm64 app, world browsing, terrain maps, chunk editing, NBT editing, chunk copy/paste, structure tools and 3D voxel viewing. Its README states Bedrock compatibility from 1.2 onward. We will adapt and validate it for the target 1.26.x builds rather than reimplement those features.
+
+BedrockMap is licensed AGPL-3.0. Any distributed modified build must comply with that license, including providing the corresponding source. The upstream release/build configuration and branding will be adapted without removing required notices.
 
 ## Engine reuse and adaptation
 
