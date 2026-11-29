@@ -1,38 +1,54 @@
 # Minecraft Map Editor
 
-An independent Android project for editing Minecraft Bedrock worlds, inspired by the classic Blocktopograph workflow.
+An independent Android editor for Minecraft Bedrock worlds, inspired by the classic Blocktopograph workflow.
 
-## Current status
+## Target compatibility
 
-**Foundation stage — not a complete map editor yet.**
+- Minecraft Bedrock 1.26.0 and later 1.26.x releases.
+- Future Bedrock releases are targets, not guaranteed compatibility until validated against real sample worlds.
+- Android 8.0+ is the current minimum project target.
 
-- Android Kotlin + Jetpack Compose app shell
-- Import a `.mcworld` archive into app-private storage
-- Export the imported world as a `.mcworld` archive
-- Safe archive extraction checks against ZIP path traversal
-- GitHub Actions workflow to build a debug APK
+**Compatibility status: not yet verified.** The current APK is a foundation build only. It does not yet parse Bedrock LevelDB chunks or edit blocks.
 
-## Planned editor stages
+## Current implementation
 
-1. Read and validate Bedrock world metadata and LevelDB database.
-2. Render a 2D chunk/map overview.
-3. Add block palette and safe block replacement/fill operations.
-4. Add 3D chunk preview and selection.
-5. Add terrain tools and structure copy/paste.
-6. Add backups, undo/redo, and regression tests before writing edited chunks.
+- Android Kotlin + Jetpack Compose application shell.
+- Import `.mcworld` archives into app-private storage.
+- Export imported world data as `.mcworld`.
+- ZIP path traversal protection during archive extraction.
+- GitHub Actions debug APK build.
+
+## Feature completion requirements
+
+Do not label this application feature-complete or publish it as a working world editor until the following are implemented and tested:
+
+1. Bedrock world metadata and LevelDB open/read/write, with version-aware validation.
+2. 2D top-down chunk/map viewer with coordinates and player markers.
+3. Block palette, block inspection, placement, removal, replacement and fill.
+4. NBT tree editor for supported world, player and entity records.
+5. 3D chunk/world preview with pan, zoom, rotate and selection.
+6. Biome, terrain, height and water editing where the Bedrock format permits.
+7. Structure selection, copy, cut, paste and duplicate.
+8. World settings and player inventory/position/game-mode editing where supported.
+9. Import/export and direct folder access through Android's supported document access mechanisms; Shizuku may be required for restricted Minecraft app folders on newer Android versions.
+10. Automatic backups, undo/redo, crash-safe writes and corruption checks.
+11. Regression tests using real worlds from Bedrock 1.26.0 and later 1.26.x versions.
+12. APK installation and on-device testing on Android before release.
 
 ## Build
 
-Open this repository in Android Studio, or run:
+Open the repository in Android Studio or run:
 
 ```bash
 gradle assembleDebug
 ```
 
-The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds it on pushes to `main` and manual workflow dispatch.
 
-GitHub Actions also builds the debug APK on every push to `main` and on manual workflow dispatch.
+## Safety
 
-## Important
+Always keep a separate copy of important worlds. Until the Bedrock database editor and recovery tests are complete, this app must not be used to modify original worlds.
 
-The current app only imports and exports world archives. It does **not** modify blocks or terrain yet. Keep a separate copy of important Minecraft worlds before testing future editing features.
+## Open-source policy
+
+Use free/open-source dependencies only. Keep third-party notices and comply with each dependency's license. No Emergent, paid APIs, subscriptions or account requirement.
