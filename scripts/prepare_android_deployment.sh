@@ -82,7 +82,7 @@ done
 grep -q 'com.jabin.minecraftmapeditor' "$DEPLOY_DIR/AndroidManifest.xml"
 grep -q 'io.github.hhhxiao.bedrockmap.BedrockMapActivity' "$DEPLOY_DIR/AndroidManifest.xml"
 grep -q 'Minecraft Map Editor' "$DEPLOY_DIR/AndroidManifest.xml"
-if grep -Eq 'BEDROCKMAP_KEYSTORE_|signingConfigs\\.bedrockmap' "$DEPLOY_DIR/build.gradle"; then
+if grep -Eq 'BEDROCKMAP_KEYSTORE_|signingConfigs[.]bedrockmap' "$DEPLOY_DIR/build.gradle"; then
   echo "Generated Gradle file still requires a private upstream signing keystore." >&2
   exit 1
 fi
