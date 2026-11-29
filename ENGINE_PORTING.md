@@ -38,3 +38,17 @@ Required tests:
 ## Current state
 
 The Android project currently imports/exports `.mcworld` archives and reads `level.dat` metadata. It does not yet open LevelDB, decode chunks, render maps or edit blocks. The current APK build passing only verifies the Android foundation compiles; it does not establish Bedrock 1.26.x editor compatibility.
+
+## Android native-build assessment (source review)
+
+The candidate database crate is not ready to add directly to the Android Gradle build:
+
+- The wrapper crate declares AGPL-3.0-only in its Cargo manifest. The sys crate also declares AGPL-3.0-only. Treat the code as AGPL-3.0-only unless maintainers clarify otherwise; do not bundle it until the distribution/licensing choice is confirmed.
+- The sys crate uses a Git submodule pointing to Mojang's LevelDB fork. The build must pin and fetch the exact submodule commit reproducibly.
+- Its current build.rs has platform branches for Windows, Linux and macOS, but no Android branch. For Android it would compile sources without setting the POSIX platform define or emitting the required native link directives. Android NDK cross-compilation is therefore not established and likely needs a maintained build-script patch.
+- The published lockfile names the dependency bleveldb-sys, while the inspected sys repository Cargo manifest names its package bedrock-leveldb-sys. Confirm the exact published source revision and package alias before wiring the dependency; do not assume the Git repository and published package are identical.
+- The wrapper exposes LevelDB key/value operations only. It does not itself decode Bedrock chunk keys, subchunk records, palettes or block states, and its presence does not establish Minecraft 1.26.x compatibility.
+
+### Current integration decision
+
+Do not add the crate to Gradle or enable world writes yet. First resolve the license/distribution decision, pin the exact native source/submodule revision, patch and test Android NDK builds for ARM64, then prove read-only database opening against copied 1.26.x worlds. If these gates fail, choose another compatible Bedrock LevelDB implementation rather than shipping an unreliable native layer.
