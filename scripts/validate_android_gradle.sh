@@ -85,7 +85,7 @@ gradle.settingsEvaluated { settings ->
     )
 }
 GRADLE
-./gradlew --no-daemon -c "$DEPLOY_DIR/settings.gradle" --init-script validate-repositories.init.gradle help
+./gradlew --no-daemon --init-script validate-repositories.init.gradle help
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output during Gradle help validation." >&2
   exit 1
