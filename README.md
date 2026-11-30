@@ -64,7 +64,7 @@ This is source-level evidence only. No Android device interaction test has been 
 - `scripts/build_android_native.sh` configures Qt 6.11.1, explicitly selects Android NDK r30, compiles the ARM64 native editor library, and validates the generated deployment metadata.
 - `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project, verifies the launcher/storage integration files and debug-signing cleanup, and deliberately does not build an APK.
 - `.github/workflows/android.yml` runs both stages on GitHub Actions and preserves the native build artifacts for diagnostics.
-- The current pipeline has compiled the native engine and prepared the deployment project successfully. It has not yet validated a complete Gradle build, packaged an APK, or tested the app on a phone.
+- The latest fully successful pipeline run is [46379489199](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46379489199): archive-validator tests, ARM64 native compilation, Qt deployment preparation and Gradle `help` configuration validation all passed. It has not packaged an APK or tested installation/launch on a phone. Later documentation and source-test commits trigger fresh workflow runs.
 
 ## Safety
 
@@ -88,4 +88,4 @@ This is only an archive-layout check. It does not parse LevelDB records, decode 
 
 ### Save safety review
 
-A static review of the pinned editor save path found that LevelDB changes are committed before a requested `level.dat` file update. If the second write fails, the save can be partially applied across those two stores. This is documented in `ENGINE_PORTING.md`; coordinated recovery and interrupted-save tests are required before enabling unrestricted world editing/export. This is a source-code finding, not a reproduced device failure. A crash-recovery journal design is documented in `ENGINE_PORTING.md`, including the pinned LevelDB API limitation and required failure-injection tests. That design is not implemented yet.
+A static review of the pinned editor save path found that LevelDB changes are committed before a requested `level.dat` file update. If the second write fails, the save can be partially applied across those two stores. This is documented in `ENGINE_PORTING.md`; coordinated recovery and interrupted-save tests are required before enabling unrestricted world editing/export. This is a source-code finding, not a reproduced device failure. A crash-recovery journal design is documented in `ENGINE_PORTING.md`, including the pinned LevelDB API limitation and required failure-injection tests. That design is not implemented yet. The source audit also located the integration sequence (`SessionController::openWorld` → `WorldSession::open` → `AsyncLevelLoader::open` → `ChunkStorage`) and confirmed that the current SAF tree VFS is read-only for writes. No automatic backup, working-copy policy or recovery hook exists yet.
