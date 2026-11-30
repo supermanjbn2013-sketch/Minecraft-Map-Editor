@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/minecraft-map-editor/world-catalog.schema.json",
+  "$id": "https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/world-catalog.schema.json",
   "title": "Minecraft Map Editor online world catalog",
   "type": "object",
   "required": [
