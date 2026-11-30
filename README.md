@@ -9,7 +9,7 @@ An Android Minecraft Bedrock world editor adapted from the existing BedrockMap o
 - Android target: arm64-v8a, Android 9 or newer, matching the upstream Android target.
 - Compatibility is determined by actual LevelDB/chunk formats and regression tests, not by changing a displayed version number.
 
-**Current status: the pinned Qt/C++ editor has compiled successfully for Android arm64-v8a, and GitHub Actions has successfully prepared the Qt Android deployment project in auxiliary mode. The generated project contains the BedrockMap launcher, Android world-file access classes, SAF/Shizuku integration, and the branded app manifest. The custom launcher icon is copied into the Android resources and the manifest references it. The workflow also removes the upstream private-keystore requirement for a future debug build. No APK has been packaged yet, and this does not prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.
+**Current status: the pinned Qt/C++ editor has compiled successfully for Android arm64-v8a. GitHub Actions also successfully prepared the Qt Android deployment project and passed a Gradle `help` configuration check using the Qt 6.11.1 wrapper. The generated project contains the BedrockMap launcher, Android world-file access classes, SAF/Shizuku integration, and the branded app manifest. The custom launcher icon is copied into the Android resources and the manifest references it. The workflow also removes the upstream private-keystore requirement for a future debug build. No APK has been packaged yet, and this does not prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.
 
 ## Reused editor code
 
@@ -51,7 +51,7 @@ This is source-level evidence only. No Android device interaction test has been 
 
 ## Remaining adaptation and test work
 
-1. Complete Gradle project validation and prepare a debug packaging path without private signing credentials.
+1. Prepare and validate a debug APK packaging path without private signing credentials; the current Gradle `help` check validates configuration only and does not package the app.
 2. Measure and improve touch targets after testing the map, chunk editor, NBT editor and 3D controls on a real Android phone.
 3. Validate Android 15 SAF import/export, persistent folder access and the all-files-access permission flow. The upstream manifest declares `MANAGE_EXTERNAL_STORAGE`; the Java source also contains SAF support, but the complete permission and copy workflow still needs device verification.
 4. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
