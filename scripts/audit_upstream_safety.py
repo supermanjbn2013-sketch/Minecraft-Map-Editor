@@ -10,6 +10,7 @@ FILES = {
     "storage": UPSTREAM / "src/loader/chunkstorage.cpp",
     "saf_vfs": UPSTREAM / "src/io/saftreevfs.cpp",
     "saf_java": UPSTREAM / "android/src/io/github/hhhxiao/bedrockmap/SafTreeIo.java",
+    "level_operator": UPSTREAM / "src/loader/leveloperator.cpp",
 }
 
 def require(condition: bool, message: str) -> None:
@@ -26,6 +27,7 @@ def main() -> int:
     storage = FILES["storage"].read_text(encoding="utf-8")
     saf_vfs = FILES["saf_vfs"].read_text(encoding="utf-8")
     saf_java = FILES["saf_java"].read_text(encoding="utf-8")
+    level_operator = FILES["level_operator"].read_text(encoding="utf-8")
 
     require("io::DocumentIo::canonicalLocalPath(path)" in session,
             "WorldSession stores a canonical local filesystem path")
@@ -41,10 +43,17 @@ def main() -> int:
             "SAF tree VFS uses an explicit tree-copy path rather than direct LevelDB writes")
     require("copyTree(Context context, String source, String destination)" in saf_java,
             "Android SAF copy implementation is present for source-level review")
-    if "deleteRecursively" not in saf_java and "removePartialCopy" not in saf_java:
-        print("WARNING: SAF copyTree has no partial-destination rollback; failed copies may leave incomplete data.")
+    copy_start = level_operator.find("QString LevelOperator::copyToInternal(")
+    copy_end = level_operator.find("QString LevelOperator::extractToInternal(", copy_start)
+    copy_flow = level_operator[copy_start:copy_end] if copy_start >= 0 and copy_end > copy_start else ""
+    require("uniquePath(parent, QStringLiteral(\".import\"))" in copy_flow and
+            "qScopeGuard" in copy_flow and "if (!published) removeIfExists(staging_url, true)" in copy_flow,
+            "copyToInternal creates a unique staging directory and removes it on failed publication")
+    require("io::DocumentIo::copyDirectory(source, staging_url)" in copy_flow and
+            "if (!isCompleteWorld(staging_path))" in copy_flow,
+            "SAF copy is staged and receives a minimum level.dat/db validation before publication")
     if "MessageDigest" not in saf_java and "Checksum" not in saf_java:
-        print("WARNING: SAF copyTree does not verify copied file contents with checksums.")
+        print("WARNING: SAF copy bytes are not independently checksum-verified after writing.")
 
     print("LIMIT: static source-contract checks only; no Android runtime or crash-recovery test.")
     return 0
