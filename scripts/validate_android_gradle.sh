@@ -7,8 +7,8 @@ SETTINGS="$ROOT/build/android-arm64/android-BedrockMap-deployment-settings.json"
 QT_ANDROID_ROOT="${QT_ROOT_DIR:-}"
 ANDROID_SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 
-if [[ ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$SETTINGS" ]]; then
-  echo "Qt deployment project or settings are missing." >&2
+if [[ ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/settings.gradle" || ! -s "$SETTINGS" ]]; then
+  echo "Standalone Qt deployment Gradle project or settings are missing." >&2
   exit 1
 fi
 if [[ -z "$QT_ANDROID_ROOT" || ! -d "$QT_ANDROID_ROOT/src/3rdparty/gradle" ]]; then
@@ -85,7 +85,7 @@ gradle.settingsEvaluated { settings ->
     )
 }
 GRADLE
-./gradlew --no-daemon --init-script validate-repositories.init.gradle help
+./gradlew --no-daemon --settings-file "$DEPLOY_DIR/settings.gradle" --init-script validate-repositories.init.gradle help
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output during Gradle help validation." >&2
   exit 1
