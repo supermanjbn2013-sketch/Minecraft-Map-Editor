@@ -73,3 +73,15 @@ Always test on a duplicate world. Do not use the original Minecraft world as a t
 ## Project requirements
 
 No Emergent, no paid APIs, no subscriptions, and no account requirement. Keep the app offline-capable and use open-source dependencies only.
+
+## Local .mcworld archive check
+
+A small Python validator checks that a world archive is structurally packaged correctly before it is opened by the editor:
+
+```bash
+python3 scripts/validate_mcworld.py "/path/to/world.mcworld"
+```
+
+It checks ZIP CRC integrity, rejects duplicate or unsafe paths, and requires root-level `level.dat`, `db/CURRENT` and `db/MANIFEST-*`. Automated tests cover valid root layout, an extra enclosing folder, a missing database manifest and path traversal.
+
+This is only an archive-layout check. It does not parse LevelDB records, decode chunks, or prove Minecraft 1.26.x compatibility. The Android CI runs these tests before the native build.
