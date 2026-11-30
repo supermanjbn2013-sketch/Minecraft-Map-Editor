@@ -69,9 +69,16 @@ jobs:
 
       - name: Prepare Qt Android deployment project (no APK)
         env:
+          QT_ROOT_DIR: ${{ steps.qt.outputs.qt-root-dir }}
           QT_HOST_PATH: ${{ steps.qt.outputs.qt-host-path }}
           ANDROID_DEPLOY_PLATFORM: 'android-36'
         run: bash scripts/prepare_android_deployment.sh
+
+      - name: Validate generated Android Gradle project (no APK)
+        env:
+          QT_ROOT_DIR: ${{ steps.qt.outputs.qt-root-dir }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+        run: bash scripts/validate_android_gradle.sh
 
       - name: Preserve native build artifact for diagnostics
         uses: actions/upload-artifact@v4
