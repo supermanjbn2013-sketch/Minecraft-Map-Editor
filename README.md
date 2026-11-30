@@ -89,3 +89,8 @@ This is only an archive-layout check. It does not parse LevelDB records, decode 
 ### Save safety review
 
 A static review of the pinned editor save path found that LevelDB changes are committed before a requested `level.dat` file update. If the second write fails, the save can be partially applied across those two stores. This is documented in `ENGINE_PORTING.md`; coordinated recovery and interrupted-save tests are required before enabling unrestricted world editing/export. This is a source-code finding, not a reproduced device failure. A crash-recovery journal design is documented in `ENGINE_PORTING.md`, including the pinned LevelDB API limitation and required failure-injection tests. That design is not implemented yet. The source audit also located the integration sequence (`SessionController::openWorld` → `WorldSession::open` → `AsyncLevelLoader::open` → `ChunkStorage`) and confirmed that the current SAF tree VFS is read-only for writes. No automatic backup, working-copy policy or recovery hook exists yet.
+
+
+### SAF working-copy limitation
+
+The pinned Android SAF folder-copy routine is not yet safe to use as the editor's working-copy mechanism. A failed or interrupted copy can leave a partial destination; an existing destination can be merged into; and copied files are not verified with checksums or a complete source manifest. The next storage step is a separate staging-copy manager that refuses existing destinations, cleans up its own incomplete staging area, verifies the copied file set and contents, and only then opens the copy. It must also detect source changes during copying and require Minecraft to be closed. This manager is not implemented yet, and no Android 15 device test has been performed.
