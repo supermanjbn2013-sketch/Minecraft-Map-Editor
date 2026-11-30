@@ -109,6 +109,13 @@ done
 grep -q 'com.jabin.minecraftmapeditor' "$DEPLOY_DIR/AndroidManifest.xml"
 grep -q 'io.github.hhhxiao.bedrockmap.BedrockMapActivity' "$DEPLOY_DIR/AndroidManifest.xml"
 grep -q 'Minecraft Map Editor' "$DEPLOY_DIR/AndroidManifest.xml"
+grep -q 'android:icon="@drawable/bedrockmap"' "$DEPLOY_DIR/AndroidManifest.xml"
+if [[ ! -s "$DEPLOY_DIR/res/drawable-nodpi/bedrockmap.png" ]]; then
+  echo "Branded launcher icon is missing from the generated Android resources." >&2
+  exit 1
+fi
+grep -q 'application/x-mcworld' "$DEPLOY_DIR/AndroidManifest.xml"
+grep -q 'application/x-mcstructure' "$DEPLOY_DIR/AndroidManifest.xml"
 if grep -Eq 'BEDROCKMAP_KEYSTORE_|signingConfigs[.]bedrockmap' "$DEPLOY_DIR/build.gradle"; then
   echo "Generated Gradle file still requires a private upstream signing keystore." >&2
   exit 1
