@@ -16,6 +16,9 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
+      - name: Test .mcworld archive validator
+        run: python3 -m unittest discover -s tests -v
+
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
