@@ -156,9 +156,11 @@ This means a pre-open recovery check must run before `AsyncLevelLoader::open()` 
 The session path is a canonical local path. The world-open path does not itself create a backup or app-private working copy. Android SAF tree access is handled elsewhere by the VFS and is not a transparent writable LevelDB directory. Therefore the next implementation must explicitly establish a local working-copy policy and map it to the selected source/destination before allowing edits. No recovery hook or copy-on-open behavior has been implemented in the pinned upstream code.
 
 
-## SAF copy failure-safety audit (2026-11-30)
+## SAF copy helper review (2026-11-30; caller-level correction below)
 
-A deeper review of the pinned `SafTreeIo.copyTree()` implementation found that the current SAF-to-local copy is not yet a safe working-copy primitive:
+The isolated `SafTreeIo.copyTree()` helper has no standalone rollback, destination-emptiness guarantee or content checksum verification. The following observations describe that helper in isolation, not the normal import flow. The caller-level cleanup correction below supersedes the earlier concern that the normal import path publishes or leaves partial staging behind.
+
+A deeper review of the pinned `SafTreeIo.copyTree()` implementation found that the helper alone is not a fully verified working-copy primitive:
 
 - It creates the destination directory and copies files directly into it while recursively traversing the provider tree.
 - If a later document cannot be read, a provider query fails, or the process is interrupted, the method returns an error but does not remove the files and directories already copied.
