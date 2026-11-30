@@ -14,16 +14,20 @@ from pathlib import PurePosixPath, PureWindowsPath
 
 
 def is_unsafe_archive_path(name: str) -> bool:
-    """Reject paths that could escape the extracted world directory."""
-    normalized = name.replace("\\", "/")
-    parts = PurePosixPath(normalized).parts
+    """Reject archive paths the native importer cannot safely extract."""
+    if not name or "\\x00" in name or "\\\\" in name or ":" in name:
+        return True
+    normalized = name.rstrip("/")
+    if not normalized or normalized.startswith("/"):
+        return True
+    parts = normalized.split("/")
     windows_path = PureWindowsPath(name)
     return (
-        normalized.startswith("/")
-        or ".." in parts
+        ".." in parts
+        or "." in parts
         or windows_path.is_absolute()
         or bool(windows_path.drive)
-        or "\x00" in name
+        or any(not part or part.endswith(".") or part.endswith(" ") for part in parts)
     )
 
 
@@ -44,8 +48,11 @@ def validate(path: str) -> int:
                 if is_unsafe_archive_path(name):
                     problems.append(f"Unsafe archive path: {name}")
                 unix_mode = info.external_attr >> 16
-                if stat.S_IFMT(unix_mode) == stat.S_IFLNK:
+                entry_type = stat.S_IFMT(unix_mode)
+                if entry_type == stat.S_IFLNK:
                     problems.append(f"Symbolic links are not allowed in world archives: {name}")
+                elif entry_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                    problems.append(f"Special ZIP entries are not allowed in world archives: {name}")
                 if info.flag_bits & 0x1:
                     encrypted_entries = True
                     problems.append(f"Encrypted ZIP entries are not supported: {name}")
