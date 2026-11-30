@@ -52,6 +52,18 @@ def main() -> int:
     require("io::DocumentIo::copyDirectory(source, staging_url)" in copy_flow and
             "if (!isCompleteWorld(staging_path))" in copy_flow,
             "SAF copy is staged and receives a minimum level.dat/db validation before publication")
+    map_controller = (UPSTREAM / "src/controller/mapcontroller.cpp").read_text(encoding="utf-8")
+    map_header = (UPSTREAM / "src/include/controller/mapcontroller.h").read_text(encoding="utf-8")
+    workspace_qml = (UPSTREAM / "src/qml/WorldWorkspace.qml").read_text(encoding="utf-8")
+    require("bool MapController::fitExploredMap()" in map_controller and
+            "chunkCoords().boundingBox(map_view_state_.dim())" in map_controller and
+            "map_view_state_.setScale(fit_scale" in map_controller,
+            "Fit-explored-map command fits the current dimension's indexed chunk bounds")
+    require("Q_INVOKABLE bool fitExploredMap();" in map_header and
+            'label: qsTr("Fit explored map")' in workspace_qml and
+            "workspace.mapController.fitExploredMap()" in workspace_qml,
+            "Fit-explored-map action is exposed to the mobile map toolbar")
+
     if "MessageDigest" not in saf_java and "Checksum" not in saf_java:
         print("WARNING: SAF copy bytes are not independently checksum-verified after writing.")
 
