@@ -74,7 +74,18 @@ for required in gradlew gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-
 done
 
 cd "$DEPLOY_DIR"
-./gradlew --no-daemon help
+# Qt's Android template may generate its own settings file after the
+# deployment preparation hook. Override only the repository mode for this
+# diagnostic Gradle invocation so the template's project-level repositories
+# can be evaluated; do not change the user's app or invoke packaging tasks.
+cat > "$DEPLOY_DIR/validate-repositories.init.gradle" <<'GRADLE'
+gradle.settingsEvaluated { settings ->
+    settings.dependencyResolutionManagement.repositoriesMode.set(
+        org.gradle.api.initialization.resolve.RepositoriesMode.PREFER_PROJECT
+    )
+}
+GRADLE
+./gradlew --no-daemon --init-script validate-repositories.init.gradle help
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output during Gradle help validation." >&2
   exit 1
