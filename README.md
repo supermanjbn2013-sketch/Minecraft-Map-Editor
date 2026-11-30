@@ -82,7 +82,7 @@ A small Python validator checks that a world archive is structurally packaged co
 python3 scripts/validate_mcworld.py "/path/to/world.mcworld"
 ```
 
-It checks ZIP CRC integrity, rejects duplicate or unsafe paths, and requires root-level `level.dat`, `db/CURRENT` and `db/MANIFEST-*`. Automated tests cover valid root layout, an extra enclosing folder, a missing database manifest and path traversal.
+It checks ZIP CRC integrity, rejects duplicate paths, Unix symbolic links, encrypted entries, absolute/drive-qualified paths and traversal paths (including backslash traversal), and requires root-level `level.dat`, `db/CURRENT` and `db/MANIFEST-*`. Automated tests cover valid root layout, an extra enclosing folder, a missing database manifest, path traversal, Windows drive paths, backslash traversal and symbolic-link entries.
 
 This is only an archive-layout check. It does not parse LevelDB records, decode chunks, or prove Minecraft 1.26.x compatibility. The Android CI runs these tests before the native build.
 
