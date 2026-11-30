@@ -109,27 +109,38 @@ The Android build now applies a small maintained patch to the pinned BedrockMap 
 The patch is applied by `scripts/patch_fit_explored_map.py` after the pinned source checkout. CI source-contract checks verify the command and toolbar action are present. This is not yet an Android runtime confirmation that every explored chunk in the user's world is indexed or painted correctly. The control fits the indexed bounding rectangle, including empty space between distant explored areas; it does not imply those intervening chunks were explored.
 
 
-## Planned feature: World-to-World Merge (not implemented yet)
+## Planned feature: Import City, Village, or Terrain with Natural Edge Blending (not implemented yet)
 
-The requested workflow is to add terrain from a second Bedrock world into an existing destination world. This is a separate feature from importing a previously exported `.bchks` selection.
+The requested feature is a **build/terrain importer**, not simply a whole-world overwrite. The user should be able to take a city, village, town, castle, or landscape from another Bedrock world and integrate the selected area into an existing destination world so the join does not look like a rectangular pasted cut-out.
 
 Required user workflow:
 
-1. Open the destination world and choose **Add another world**.
-2. Select a second `.mcworld` archive or an accessible Bedrock world folder. Open it as a read-only source; never edit the source world.
-3. Preview the source terrain over the destination map in 2D. Show its footprint, source/destination coordinates, dimension, and collision/overlap information.
-4. Open a 3D placement preview. Allow horizontal movement and vertical height offset, with numeric controls as well as touch gestures. Keep the preview transform synchronized between 2D and 3D.
-5. Provide boundary blending options. A simple chunk overwrite is not terrain blending: a real merge must reconcile height transitions, surface blocks, biome data, subchunk ranges, block entities, entities, and dimension metadata at the seam. Show a preview of the affected boundary before committing.
-6. Require an explicit confirmation and create a separate destination working copy/backup. The original destination and source worlds must remain unchanged.
-7. Apply the merge to the working copy, refresh the 2D/3D views, save, reopen, and validate the result. Export the merged world as a new `.mcworld`.
+1. Open the destination world and choose **Import from another world**.
+2. Select a second `.mcworld` archive or accessible Bedrock world folder. Open it as a read-only source; never edit the source world.
+3. Browse the source world and select only the desired rectangular or chunk-aligned region containing the city, village, structures, or terrain. Support selecting a large area; do not require importing the entire source world.
+4. Preview the selected region over the destination map in 2D. Show its footprint, source/destination coordinates, dimension, terrain height, and collision/overlap information.
+5. Open a 3D placement preview. Allow horizontal movement and vertical height offset, with numeric controls as well as touch gestures. Keep the preview transform synchronized between 2D and 3D.
+6. Preserve the imported town/city itself: buildings, roads, interiors, decorations, and their block entities should remain intact unless the user explicitly chooses otherwise.
+7. Blend the outer terrain boundary into the destination landscape. The goal is a natural-looking transition, not a visible rectangular wall or abrupt cut line. Provide adjustable blend width and a preview before applying. Blend terrain height and surface layers (for example grass, dirt, stone, sand, and snow) with biome-aware handling where possible. Do not destructively blend through protected structures or roads inside the selected build.
+8. Require explicit confirmation and create a separate destination working copy/backup. The original destination and source worlds must remain unchanged.
+9. Apply the merge to the working copy, refresh the 2D/3D views, save, reopen, and validate the result. Export the merged world as a new `.mcworld`.
+
+Important blending behavior:
+
+- The imported build area should be treated as a protected core; blending should happen in a configurable perimeter around it.
+- Terrain transition should account for both source and destination elevations, not merely replace boundary chunks.
+- A gradual height transition can use a distance-based blend from the imported terrain edge toward the destination terrain. The user should be able to preview the proposed transition and adjust its width/strength.
+- Surface material and biome transitions should avoid obvious stripes and abrupt material changes. Biome blending must respect Bedrock's actual biome storage format.
+- Existing destination structures outside the selected perimeter must be preserved. Block entities, entities, and structure data must not be silently discarded.
+- If a safe blend cannot be produced for a particular edge, report that edge and allow placement without blending rather than corrupting world data.
 
 Implementation findings and constraints:
 
 - The pinned upstream editor already has a `.bchks` region import preview with 2D horizontal placement and drag-to-move. Its current `RegionImportController` stores target X/Z only.
-- The current commit path relocates each raw chunk horizontally and writes it into the destination. It does not load a second complete world as a source, does not support vertical offset, and does not blend terrain edges.
+- The current commit path relocates each raw chunk horizontally and writes it into the destination. It does not load a second complete world as a source, select arbitrary source-world areas, support vertical offset, or blend terrain edges.
 - The existing 3D voxel view is a view of the destination area's blocks, not yet a transformed source-world placement preview.
-- A vertical offset cannot safely be implemented by merely changing a chunk coordinate. It must reindex subchunks and correctly transform Y-dependent terrain metadata and any block/entity data, with world-height bounds and format validation.
-- Boundary blending must be implemented as a separate, testable terrain operation; it must not silently overwrite destination chunks or claim a seamless join when only chunk replacement occurred.
-- This feature is not included in the current APK. No source-world merge, vertical placement, 3D merge preview, or edge blending is claimed until implemented and tested on copied worlds.
+- A vertical offset cannot safely be implemented by merely changing a chunk coordinate. It must reindex subchunks and correctly transform Y-dependent terrain metadata and block/entity data, with world-height bounds and format validation.
+- Boundary blending must be a separate, testable operation around a protected build core. A simple chunk overwrite is not terrain blending and must never be presented as such.
+- This feature is not included in the current APK. No source-world area selection, vertical placement, 3D import preview, or natural edge blending is claimed until implemented and tested on copied worlds.
 
-Acceptance tests before release: source and destination remain byte-for-byte unchanged; horizontal and vertical placement match between 2D and 3D previews; overlapping and non-overlapping placements behave predictably; all affected subchunks and Y-dependent data remain valid; seam blending is deterministic; save/reopen succeeds; and Minecraft opens the exported merged copy.
+Acceptance tests before release: source and destination remain unchanged; selected region bounds are exact; horizontal and vertical placement match between 2D and 3D previews; buildings and interiors in the protected core remain intact; destination structures outside the blend perimeter survive; seam blending is deterministic and adjustable; save/reopen succeeds; and Minecraft opens the exported merged copy.
