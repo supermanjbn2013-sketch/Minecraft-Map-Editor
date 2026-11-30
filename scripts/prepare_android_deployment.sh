@@ -89,6 +89,30 @@ if "RepositoriesMode.FAIL_ON_PROJECT_REPOS" in text or "RepositoriesMode.PREFER_
 PY
 fi
 
+# Keep the generated Android project independent from the repository's
+# Kotlin prototype settings.gradle.kts. Gradle otherwise walks up to the
+# repository root and treats the deployment folder as an unrelated directory.
+if [[ ! -s "$DEPLOY_DIR/settings.gradle" ]]; then
+  cat > "$DEPLOY_DIR/settings.gradle" <<'GRADLE'
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+rootProject.name = "MinecraftMapEditorAndroid"
+GRADLE
+fi
+
 # Confirm that Qt copied the real upstream Android integration, not just the
 # native libraries. These checks are intentionally limited to deployment
 # preparation; they do not package or install an APK.
