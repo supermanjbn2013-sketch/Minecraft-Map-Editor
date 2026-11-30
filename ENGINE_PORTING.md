@@ -89,3 +89,16 @@ The pinned backend source at `dc219869e3b515689c95c3174e675982f37e80c9` was insp
 - The upstream BedrockMap README claims all Bedrock versions from 1.2 onward, but the inspected source/tests do not establish that this exact backend revision has passed real Minecraft 1.26.x world fixtures.
 
 **Decision:** keep editing and export untrusted until a disposable 1.26.x fixture passes read-only open, chunk/subchunk decode, palette checks, save/reopen and Minecraft re-open tests. The v9 marker alone is not proof of complete 1.26.x compatibility.
+
+## Save-path safety audit (2026-11-30)
+
+A static review of the pinned BedrockMap revision `bdd451016ffd68f31a4d7cf304b5ee53ff6ebb39` found an important save-path limitation in `src/loader/chunkstorage.cpp`:
+
+- Pending chunk edits and global LevelDB key changes are assembled into a LevelDB `WriteBatch` and committed with one database `Write`.
+- If a `level.dat` update is also requested, its NBT is serialized first, but the file is written only after the LevelDB batch succeeds.
+- If the later `level.dat` file write fails, the function reports failure and retains dirty in-memory state, but the LevelDB batch has already been committed. The database and `level.dat` therefore do not form one atomic transaction.
+- This behavior is explicitly logged by the upstream code; a reported save failure can mean some database changes have already reached disk.
+
+**Required safety work before general editing is enabled:** make edits against a disposable copy or a recoverable snapshot; add a save journal or coordinated staging/recovery strategy for LevelDB plus `level.dat`; test failures between the database and file writes; verify recovery after process termination; and only then allow export of the modified world. A successful LevelDB batch alone is not proof that the complete world save succeeded.
+
+This is a static source finding, not a reproduced runtime failure. No user world has been modified or uploaded to the repository.
