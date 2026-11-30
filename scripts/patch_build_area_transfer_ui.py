@@ -38,3 +38,29 @@ replace_once(
     'text: qsTr("Import selection")',
     'text: qsTr("Place saved build area (.bchks)")',
 )
+
+replace_once(
+    "src/qml/MapImportPlacementOverlay.qml",
+    `            RowLayout {
+                Layout.fillWidth: true
+                AppButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Cancel")`,
+    `            Text {
+                Layout.fillWidth: true
+                text: root.regionImport ? qsTr("Destination X: %1 · Z: %2").arg(
+                                              root.regionImport.targetX).arg(root.regionImport.targetZ) : ""
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                AppButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Cancel")`,
+)
+replace_once(
+    "src/qml/MapImportPlacementOverlay.qml",
+    'text: qsTr("Import")',
+    'text: qsTr("Place area")',
+)
