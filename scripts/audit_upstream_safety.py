@@ -46,7 +46,7 @@ def main() -> int:
     copy_start = level_operator.find("QString LevelOperator::copyToInternal(")
     copy_end = level_operator.find("QString LevelOperator::extractToInternal(", copy_start)
     copy_flow = level_operator[copy_start:copy_end] if copy_start >= 0 and copy_end > copy_start else ""
-    require("uniquePath(parent, QStringLiteral(".import"))" in copy_flow and
+    require('uniquePath(parent, QStringLiteral(".import"))' in copy_flow and
             "qScopeGuard" in copy_flow and "if (!published) removeIfExists(staging_url, true)" in copy_flow,
             "World-folder copy is staged and cleaned up on failed publication")
 
