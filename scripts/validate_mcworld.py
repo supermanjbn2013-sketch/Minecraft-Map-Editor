@@ -15,7 +15,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 
 def is_unsafe_archive_path(name: str) -> bool:
     """Reject archive paths the native importer cannot safely extract."""
-    if not name or "\\x00" in name or "\\\\" in name or ":" in name:
+    if not name or chr(0) in name or chr(92) in name or ":" in name:
         return True
     normalized = name.rstrip("/")
     if not normalized or normalized.startswith("/"):
