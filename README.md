@@ -107,3 +107,29 @@ The remaining gap is copy integrity: the SAF Java helper does not independently 
 The Android build now applies a small maintained patch to the pinned BedrockMap source. The 2D map toolbar includes **Fit explored map**. It uses the current dimension's indexed chunk bounding box, fits that rectangle inside the available viewport with padding, and centers the camera on it. It does not modify world data. The command is available after the chunk-coordinate preload has completed; if the index is not ready or the selected dimension has no indexed chunks, it safely returns without changing the view.
 
 The patch is applied by `scripts/patch_fit_explored_map.py` after the pinned source checkout. CI source-contract checks verify the command and toolbar action are present. This is not yet an Android runtime confirmation that every explored chunk in the user's world is indexed or painted correctly. The control fits the indexed bounding rectangle, including empty space between distant explored areas; it does not imply those intervening chunks were explored.
+
+
+## Planned feature: World-to-World Merge (not implemented yet)
+
+The requested workflow is to add terrain from a second Bedrock world into an existing destination world. This is a separate feature from importing a previously exported `.bchks` selection.
+
+Required user workflow:
+
+1. Open the destination world and choose **Add another world**.
+2. Select a second `.mcworld` archive or an accessible Bedrock world folder. Open it as a read-only source; never edit the source world.
+3. Preview the source terrain over the destination map in 2D. Show its footprint, source/destination coordinates, dimension, and collision/overlap information.
+4. Open a 3D placement preview. Allow horizontal movement and vertical height offset, with numeric controls as well as touch gestures. Keep the preview transform synchronized between 2D and 3D.
+5. Provide boundary blending options. A simple chunk overwrite is not terrain blending: a real merge must reconcile height transitions, surface blocks, biome data, subchunk ranges, block entities, entities, and dimension metadata at the seam. Show a preview of the affected boundary before committing.
+6. Require an explicit confirmation and create a separate destination working copy/backup. The original destination and source worlds must remain unchanged.
+7. Apply the merge to the working copy, refresh the 2D/3D views, save, reopen, and validate the result. Export the merged world as a new `.mcworld`.
+
+Implementation findings and constraints:
+
+- The pinned upstream editor already has a `.bchks` region import preview with 2D horizontal placement and drag-to-move. Its current `RegionImportController` stores target X/Z only.
+- The current commit path relocates each raw chunk horizontally and writes it into the destination. It does not load a second complete world as a source, does not support vertical offset, and does not blend terrain edges.
+- The existing 3D voxel view is a view of the destination area's blocks, not yet a transformed source-world placement preview.
+- A vertical offset cannot safely be implemented by merely changing a chunk coordinate. It must reindex subchunks and correctly transform Y-dependent terrain metadata and any block/entity data, with world-height bounds and format validation.
+- Boundary blending must be implemented as a separate, testable terrain operation; it must not silently overwrite destination chunks or claim a seamless join when only chunk replacement occurred.
+- This feature is not included in the current APK. No source-world merge, vertical placement, 3D merge preview, or edge blending is claimed until implemented and tested on copied worlds.
+
+Acceptance tests before release: source and destination remain byte-for-byte unchanged; horizontal and vertical placement match between 2D and 3D previews; overlapping and non-overlapping placements behave predictably; all affected subchunks and Y-dependent data remain valid; seam blending is deterministic; save/reopen succeeds; and Minecraft opens the exported merged copy.
