@@ -24,7 +24,7 @@ def main() -> int:
     require("src/qml/VoxelPreview.qml", (
         'nameFilters: FileDialogSupport.mcstructureFilters',
         'root.controller.importStructure(selectedUrl)',
-        'root.controller.commitImport(camera.selectionMinimum, camera.selectionMaximum',
+        'controller.commitImport(camera.selectionMinimum, camera.selectionMaximum',
     ))
     require("src/controller/mcstructurevolumesource.cpp", (
         'bl::nbt::parse_one',
