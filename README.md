@@ -9,7 +9,7 @@ An Android Minecraft Bedrock world editor adapted from the existing BedrockMap o
 - Android target: arm64-v8a, Android 9 or newer, matching the upstream Android target.
 - Compatibility is determined by actual LevelDB/chunk formats and regression tests, not by changing a displayed version number.
 
-**Current status: the pinned Qt/C++ editor has compiled successfully for Android arm64-v8a. GitHub Actions also successfully prepared the Qt Android deployment project and passed a Gradle `help` configuration check using the Qt 6.11.1 wrapper. The generated project contains the BedrockMap launcher, Android world-file access classes, SAF/Shizuku integration, and the branded app manifest. The custom launcher icon is copied into the Android resources and the manifest references it. The workflow also removes the upstream private-keystore requirement for a future debug build. No APK has been packaged yet, and this does not prove the app launches, opens a world, edits chunks, or supports a specific MCPE 1.26.x build.
+**Current status (2026-11-30):** GitHub Actions successfully compiled the pinned Qt/C++ editor for Android arm64-v8a, prepared and validated the Qt Android deployment project, packaged a debug APK, and uploaded it. The successful run is [46422858388](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46422858388), commit `6b2d7e378147a4fd29bf98a6983b4a56187ab663`. The build applies the Fit Explored Map UI patch and the libarchive ZIP64 streaming importer patch. The APK build passing proves compilation and packaging only; it does not prove installation, launch, actual large-world import, editing, save/reopen, or Minecraft 1.26.x compatibility on a phone.
 
 ## Reused editor code
 
@@ -51,11 +51,12 @@ This is source-level evidence only. No Android device interaction test has been 
 
 ## Remaining adaptation and test work
 
-1. Prepare and validate a debug APK packaging path without private signing credentials; the current Gradle `help` check validates configuration only and does not package the app.
-2. Measure and improve touch targets after testing the map, chunk editor, NBT editor and 3D controls on a real Android phone.
-3. Validate Android 15 SAF import/export, persistent folder access and the all-files-access permission flow. The upstream manifest declares `MANAGE_EXTERNAL_STORAGE`; the Java source also contains SAF support, but the complete permission and copy workflow still needs device verification.
-4. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds.
-5. Keep write operations disabled for unsupported or unverified formats. Do not claim compatibility with a specific 1.26.x build until tested.
+1. Install and launch the generated debug APK on the target Android 15 phone; verify startup, navigation and launcher icon.
+2. Test small `.mcworld` import, then a large ZIP64 `.mcworld` archive (including the user's approximately 2.7 GB case) on a copied world. The importer now uses libarchive seek callbacks with 64-bit offsets and 64 KB streamed extraction; no fixed 2 GB importer cap remains. This has compiled but has not yet been runtime-tested with a multi-gigabyte world.
+3. Measure and improve touch targets after testing the map, chunk editor, NBT editor and 3D controls on a real Android phone.
+4. Validate Android 15 SAF import/export, persistent folder access and the all-files-access permission flow. The complete permission and copy workflow still needs device verification.
+5. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds. Keep original worlds backed up.
+6. Do not claim compatibility with a specific 1.26.x build until tested.
 
 ## Android build pipeline
 
@@ -63,8 +64,12 @@ This is source-level evidence only. No Android device interaction test has been 
 - `scripts/apply_branding.sh` changes the Android application ID and display name, installs `assets/minecraft-map-editor-icon.png` as the launcher icon resource, and retains upstream Java component names and license notices.
 - `scripts/build_android_native.sh` configures Qt 6.11.1, explicitly selects Android NDK r30, compiles the ARM64 native editor library, and validates the generated deployment metadata.
 - `scripts/prepare_android_deployment.sh` uses Qt `androiddeployqt --aux-mode` to prepare the Android Gradle project, verifies the launcher/storage integration files and debug-signing cleanup, and deliberately does not build an APK.
-- `.github/workflows/android.yml` runs both stages on GitHub Actions and preserves the native build artifacts for diagnostics.
-- The latest fully successful pipeline run is [46403038819](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46403038819): archive-validator tests, pinned-source safety audit, ARM64 native compilation, Qt deployment preparation and Gradle `help` configuration validation all passed. It has not packaged an APK or tested installation/launch on a phone.
+- `scripts/patch_fit_explored_map.py` adds the non-destructive Fit Explored Map toolbar action.
+- `scripts/patch_large_mcworld_import.py` replaces the Qt private ZIP reader in the import path with pinned libarchive v3.7.7 ZIP/ZIP64 streaming extraction. SAF sequential streams are spooled in chunks to a temporary seekable file; seekable inputs are read directly. Each extracted file is written in 64 KB blocks. Path traversal, links, duplicate paths, encrypted entries, truncated files and incomplete worlds are rejected.
+- `.github/workflows/android.yml` runs archive tests, source-contract audits, ARM64 compilation, Qt deployment validation, APK packaging and artifact upload.
+- Latest successful APK build: [46422858388](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46422858388), commit `6b2d7e378147a4fd29bf98a6983b4a56187ab663`.
+- Import only is updated for large archives. The existing `.mcworld` export path has not been converted to ZIP64 streaming and may retain its previous size limitations.
+- No Android phone runtime test or actual 2.7 GB world import has yet passed.
 
 ## Safety
 
