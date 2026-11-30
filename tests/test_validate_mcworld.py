@@ -76,6 +76,27 @@ class McworldArchiveTests(unittest.TestCase):
             })
             self.assertEqual(MODULE.validate(str(path)), 1)
 
+    def test_rejects_encrypted_entries_without_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.make_archive(Path(tmp), {
+                "level.dat": b"level",
+                "db/CURRENT": b"MANIFEST-000001\\n",
+                "db/MANIFEST-000001": b"manifest",
+            })
+            data = bytearray(path.read_bytes())
+            # Set general-purpose bit 0 in both local-file and central-directory headers.
+            for signature, flag_offset in ((b"PK\\x03\\x04", 6), (b"PK\\x01\\x02", 8)):
+                cursor = 0
+                while True:
+                    index = data.find(signature, cursor)
+                    if index < 0:
+                        break
+                    flags = int.from_bytes(data[index + flag_offset:index + flag_offset + 2], "little")
+                    data[index + flag_offset:index + flag_offset + 2] = (flags | 1).to_bytes(2, "little")
+                    cursor = index + len(signature)
+            path.write_bytes(data)
+            self.assertEqual(MODULE.validate(str(path)), 1)
+
     def test_rejects_symbolic_link_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.mcworld"
