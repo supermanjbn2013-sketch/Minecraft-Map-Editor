@@ -144,3 +144,10 @@ Implementation findings and constraints:
 - This feature is not included in the current APK. No source-world area selection, vertical placement, 3D import preview, or natural edge blending is claimed until implemented and tested on copied worlds.
 
 Acceptance tests before release: source and destination remain unchanged; selected region bounds are exact; horizontal and vertical placement match between 2D and 3D previews; buildings and interiors in the protected core remain intact; destination structures outside the blend perimeter survive; seam blending is deterministic and adjustable; save/reopen succeeds; and Minecraft opens the exported merged copy.
+
+
+### Current build-area transfer workflow
+
+The current editor already supports a limited two-step transfer: open the source world, select its chunk area on the map, use the selection context menu to save it as a `.bchks` region, then open the destination world and place that saved region. The imported region can be moved horizontally in the 2D preview before confirmation. The source world is not modified by exporting its selected raw chunks.
+
+A maintained QML patch now renames the controls to **Save selected build area (.bchks)** and **Place saved build area (.bchks)** so this existing workflow is easier to find. This is a usability improvement to the existing chunk-region transfer, not yet the requested direct second-world browser, transformed 3D source preview, vertical positioning, or natural terrain-edge blending. The .bchks workflow must not be described as a complete city importer or seamless merge.
