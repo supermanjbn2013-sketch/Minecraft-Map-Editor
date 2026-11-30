@@ -31,6 +31,9 @@ jobs:
       - name: Patch ZIP64 streaming world importer
         run: python3 scripts/patch_large_mcworld_import.py
 
+      - name: Audit local structure import and placement contracts
+        run: python3 scripts/audit_local_structure_import.py
+
       - name: Audit upstream world-storage safety assumptions
         run: python3 scripts/audit_upstream_safety.py
 
