@@ -31,7 +31,10 @@ if [[ -z "$ANDROID_SDK" || ! -d "$ANDROID_SDK" ]]; then
   exit 1
 fi
 NDK_VERSION="${ANDROID_NDK_VERSION:-30.0.14904198}"
-ANDROID_NDK="${ANDROID_NDK_ROOT:-$ANDROID_SDK/ndk/$NDK_VERSION}"
+# CI runners may predefine ANDROID_NDK_ROOT to an older preinstalled NDK.
+# The explicitly requested version wins so CMake and Qt deployment metadata
+# cannot silently fall back to that runner default.
+ANDROID_NDK="$ANDROID_SDK/ndk/$NDK_VERSION"
 if [[ ! -f "$ANDROID_NDK/build/cmake/android.toolchain.cmake" ]]; then
   echo "Android NDK $NDK_VERSION was not found at $ANDROID_NDK." >&2
   exit 1
