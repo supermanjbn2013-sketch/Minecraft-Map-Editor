@@ -53,7 +53,7 @@ def validate_manifest(data: object) -> list[str]:
             errors.append(f"{where}.file must be a relative .mcstructure path")
         else:
             path = PurePosixPath(file_path)
-            if path.is_absolute() or ".." in path.parts or "\\\\" in file_path or not file_path.endswith(".mcstructure"):
+            if path.is_absolute() or ".." in path.parts or "\\" in file_path or not file_path.endswith(".mcstructure"):
                 errors.append(f"{where}.file must be a safe relative .mcstructure path")
         size = item.get("fileSizeBytes")
         if not isinstance(size, int) or isinstance(size, bool) or size < 1:
