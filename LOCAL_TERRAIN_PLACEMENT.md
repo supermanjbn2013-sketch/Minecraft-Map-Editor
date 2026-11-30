@@ -67,3 +67,24 @@ A simple rectangular paste with a dirt border is not acceptable as terrain blend
 ## Current delivery boundary
 
 The existing local `.mcstructure` preview-and-place path is the first usable foundation. Direct source-`.mcworld` terrain extraction, city/village library, transform panel, and natural edge blending are not yet shipped. The online catalog remains pending.
+
+
+## Additional architecture audit (2026-12-01)
+
+The pinned engine's existing `.bchks` transfer is a chunk-transfer pipeline, not a source-world region extractor:
+
+- `RegionImportController::loadFile` currently calls `DocumentIo::readAll`, then deserializes the complete payload into an `ExportedRegion`. This is not suitable for arbitrarily large source-world selections without a streaming redesign.
+- `ExportedRegion` stores complete `bl::raw_chunk` records. It preserves chunk payloads, but does not crop a chunk to a selected block-level rectangle or Y interval.
+- The destination map import controller consumes the serialized region and applies chunk-coordinate movement. It is useful as a destination-side foundation, but cannot by itself extract a city from a different world's LevelDB.
+- `WorldSession::open` creates an ordinary `AsyncLevelLoader`; `AsyncLevelLoader::open` delegates to `ChunkStorage::open`. The current session path is designed around an editable destination and its save lifecycle. A second source session must not be opened writable against the same world path, and must not share the destination loader/cache.
+- A proper source implementation therefore needs an explicit read-only storage contract in the storage layer, with independent loader/cache lifetime, source-world close/cancel handling, and no commit/write path. Only after that can a bounded selection be extracted and converted to a block-volume/structure payload.
+
+### Refined implementation gate
+
+1. Audit `ChunkStorage` and the underlying `bedrock_level` open/close API to establish whether true read-only open is supported. If it is not, implement it at the storage/backend boundary; do not simulate read-only by merely hiding Save in QML.
+2. Add a source-world controller whose loader is explicitly read-only and independent from the destination `WorldSession`.
+3. Add bounded block-level extraction (X/Y/Z) from source chunks, preserving block states, block entities and supported metadata. Do not transfer whole chunks when the user selected only part of a chunk.
+4. Stream archive extraction and selected chunk reads; avoid `readAll` and giant `QByteArray` allocations for multi-gigabyte `.mcworld` inputs.
+5. Feed the extracted block volume into the existing voxel preview/placement path, then add rotation and terrain blending as separate tested stages.
+
+This is a source-architecture audit and design refinement only. It does not claim that source-world extraction or read-only loading has been implemented.
