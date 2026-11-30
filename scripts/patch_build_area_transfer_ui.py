@@ -41,12 +41,12 @@ replace_once(
 
 replace_once(
     "src/qml/MapImportPlacementOverlay.qml",
-    `            RowLayout {
+    """            RowLayout {
                 Layout.fillWidth: true
                 AppButton {
                     Layout.fillWidth: true
-                    text: qsTr("Cancel")`,
-    `            Text {
+                    text: qsTr("Cancel")""",
+    """            Text {
                 Layout.fillWidth: true
                 text: root.regionImport ? qsTr("Destination X: %1 · Z: %2").arg(
                                               root.regionImport.targetX).arg(root.regionImport.targetZ) : ""
@@ -57,7 +57,7 @@ replace_once(
                 Layout.fillWidth: true
                 AppButton {
                     Layout.fillWidth: true
-                    text: qsTr("Cancel")`,
+                    text: qsTr("Cancel")""",
 )
 replace_once(
     "src/qml/MapImportPlacementOverlay.qml",
