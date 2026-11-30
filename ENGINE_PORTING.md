@@ -128,3 +128,15 @@ A viable journal must use an application-owned, versioned record format:
 - Repeat with normal filesystem access and Android SAF document-provider access; verify the provider's actual durability and replacement behavior.
 
 **Implementation status:** design only. No journal, automatic recovery, backup or failure-injection implementation has been added. The current upstream save code remains unchanged. This work must be implemented in a maintained patch/fork and tested against disposable real-world fixtures before enabling unrestricted editing.
+
+## Android SAF write-path constraint (2026-11-30)
+
+A further source review of the pinned Android VFS found that `SafTreeVfsBackend::writeStream()` explicitly returns an error stating that SAF directories are read-only. Its `copyDirectory()` implementation supports copying a selected SAF tree to a local destination, while `resolveNativeDirectory()` only yields a native path when the provider can be resolved to a real filesystem directory.
+
+This affects the recovery plan: a journal cannot simply be written beside a SAF-backed world through the current document VFS. Before implementing automatic recovery, the application must establish which storage mode is active:
+
+- **Resolved local directory:** use a journal and backup on the same native filesystem, with tested flush and replacement semantics.
+- **Unresolved SAF provider:** keep the provider source untouched, work on an app-private local copy, and export the completed copy through a separately verified SAF destination flow. Do not claim that a local temporary journal protects the original SAF tree.
+- **Unsupported or ambiguous provider behavior:** refuse in-place editing and preserve the source as read-only.
+
+The pinned SAF backend does not currently provide a general write-stream or atomic replacement API for arbitrary document providers. Therefore SAF persistence, backup durability and export replacement need explicit implementation and device tests; the save journal design is not yet safe to apply to every Android storage provider.
