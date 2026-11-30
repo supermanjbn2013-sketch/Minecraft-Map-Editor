@@ -85,7 +85,7 @@ class McworldArchiveTests(unittest.TestCase):
             })
             data = bytearray(path.read_bytes())
             # Set general-purpose bit 0 in both local-file and central-directory headers.
-            for signature, flag_offset in ((b"PK\\x03\\x04", 6), (b"PK\\x01\\x02", 8)):
+            for signature, flag_offset in ((bytes.fromhex("504b0304"), 6), (bytes.fromhex("504b0102"), 8)):
                 cursor = 0
                 while True:
                     index = data.find(signature, cursor)
