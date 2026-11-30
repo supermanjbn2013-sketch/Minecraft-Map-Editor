@@ -154,6 +154,7 @@ if "archive_read_next_header" not in old_function:
         const QString entryName = QString::fromUtf8(rawPath);
         const QString path = QDir::cleanPath(entryName);
         const mode_t fileType = archive_entry_filetype(entry);
+        if (fileType == AE_IFDIR && path == QStringLiteral(".")) continue;
         const bool isDirectory = fileType == AE_IFDIR;
         const bool isRegularFile = fileType == AE_IFREG;
         if (archive_entry_symlink(entry) || archive_entry_hardlink(entry) ||
@@ -182,7 +183,7 @@ if "archive_read_next_header" not in old_function:
 
         const la_int64_t expectedSize = archive_entry_size(entry);
         if (!archive_entry_size_is_set(entry) || expectedSize < 0 ||
-            archive_entry_is_encrypted(entry) == 1)
+            archive_entry_is_encrypted(entry) != 0)
             return QCoreApplication::translate("AppController", "The world archive contains an unsupported or damaged file: %1")
                 .arg(entryName);
         if (const QString error = io::DocumentIo::makeDirectory(fileUrl(QFileInfo(outputPath).absolutePath())); !error.isEmpty())
