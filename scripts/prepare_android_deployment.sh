@@ -71,6 +71,24 @@ if "BEDROCKMAP_KEYSTORE_" in text or "signingConfigs.bedrockmap" in text or "sig
 path.write_text(text, encoding="utf-8")
 PY
 
+# Qt's generated build.gradle declares Google and Maven Central at project
+# level. Its generated settings.gradle must therefore allow project repositories;
+# otherwise Gradle rejects the template before it can configure any task.
+if [[ -s "$DEPLOY_DIR/settings.gradle" ]]; then
+  python3 - "$DEPLOY_DIR/settings.gradle" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+text = text.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_PROJECT")
+text = text.replace("RepositoriesMode.PREFER_SETTINGS", "RepositoriesMode.PREFER_PROJECT")
+path.write_text(text, encoding="utf-8")
+if "RepositoriesMode.FAIL_ON_PROJECT_REPOS" in text or "RepositoriesMode.PREFER_SETTINGS" in text:
+    raise SystemExit("Generated Gradle settings still reject project-level repositories.")
+PY
+fi
+
 # Confirm that Qt copied the real upstream Android integration, not just the
 # native libraries. These checks are intentionally limited to deployment
 # preparation; they do not package or install an APK.
