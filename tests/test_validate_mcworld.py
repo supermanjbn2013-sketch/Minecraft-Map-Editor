@@ -21,6 +21,16 @@ class McworldArchiveTests(unittest.TestCase):
     def test_accepts_normal_nested_world_path(self):
         self.assertFalse(MODULE.is_unsafe_archive_path("db/000001.ldb"))
 
+    def test_rejects_backslashes_and_drive_prefixes(self):
+        self.assertTrue(MODULE.is_unsafe_archive_path(r"db\\file"))
+        self.assertTrue(MODULE.is_unsafe_archive_path("C:/outside.txt"))
+
+    def test_rejects_windows_ambiguous_path_components(self):
+        self.assertTrue(MODULE.is_unsafe_archive_path("db/name."))
+        self.assertTrue(MODULE.is_unsafe_archive_path("db/name "))
+        self.assertTrue(MODULE.is_unsafe_archive_path("db//name"))
+
+
     def make_archive(self, root: Path, entries: dict[str, bytes]) -> Path:
         path = root / "fixture.mcworld"
         with zipfile.ZipFile(path, "w") as archive:
