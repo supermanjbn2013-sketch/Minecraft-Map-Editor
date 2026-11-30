@@ -171,3 +171,16 @@ A deeper review of the pinned `SafTreeIo.copyTree()` implementation found that t
 A manifest and checksums can detect incomplete or altered copies, but they cannot guarantee a consistent snapshot if Minecraft is actively writing the source LevelDB. The workflow must require Minecraft to be closed and must still fail closed if the source changes during copying. SAF provider behavior and persistence must be tested on Android 15 before relying on it.
 
 This is a static source review. No working-copy manager, cleanup, manifest, checksum verification, source-change detection or Android runtime test has been implemented.
+
+## Correction: SAF import staging behavior (2026-11-30)
+
+A follow-up trace through the actual caller (`LevelOperator::copyToInternal()`) corrects the earlier isolated review of `SafTreeIo.copyTree()`:
+
+- `copyToInternal()` creates a unique `.import-<UUID>` staging directory before calling `DocumentIo::copyDirectory()`.
+- A scope guard recursively removes that staging directory on every return path unless publication succeeds.
+- The destination is then checked with `isCompleteWorld()` before it is renamed to the final internal-world path.
+- Therefore, for the normal SAF import path, a failed copy is already cleaned up by the caller. The earlier statement that the normal caller leaves partial staging behind was incorrect; the Java helper itself has no standalone rollback, but it is not called as a published destination.
+
+The remaining verified gap is that the SAF branch relies on this minimum `level.dat`/`db` validation and does not independently verify every copied file's bytes against a post-copy manifest/checksum. The helper checks names and recursion depth, but it does not perform an independent read-back digest or detect all possible source changes during the copy. The local-filesystem copy branch has per-file size and modification-time checks; the SAF helper currently does not.
+
+The next hardening step is to add per-file copy verification to the SAF helper and tests for interruption/provider errors, while retaining the existing caller-owned staging cleanup. This is still static source analysis; Android 15 provider behavior has not been runtime-tested.
