@@ -140,3 +140,17 @@ This affects the recovery plan: a journal cannot simply be written beside a SAF-
 - **Unsupported or ambiguous provider behavior:** refuse in-place editing and preserve the source as read-only.
 
 The pinned SAF backend does not currently provide a general write-stream or atomic replacement API for arbitrary document providers. Therefore SAF persistence, backup durability and export replacement need explicit implementation and device tests; the save journal design is not yet safe to apply to every Android storage provider.
+
+## World-open and recovery integration points (2026-11-30)
+
+The pinned editor source review identified the concrete lifecycle for a future recovery implementation:
+
+- `SessionController::openWorld()` canonicalizes the supplied path and constructs `WorldSession`.
+- `WorldSession::open()` starts a worker and calls `AsyncLevelLoader::open()`.
+- `AsyncLevelLoader::open()` delegates to `ChunkStorage::open()`, which opens the Bedrock LevelDB.
+- `WorldSession::commit()` collects pending global database changes and the optional `level.dat` snapshot, then invokes `AsyncLevelLoader::commitEdits()`.
+- `ChunkStorage::commit()` is the point where the LevelDB batch is written and the separate `level.dat` write follows.
+
+This means a pre-open recovery check must run before `AsyncLevelLoader::open()` is allowed to expose the world. The save journal must be created from the exact pending operations before `ChunkStorage::commit()` writes anything. Recovery must run on a closed database before LevelDB is opened; it must not copy or replace database files while the database has open handles.
+
+The session path is a canonical local path. The world-open path does not itself create a backup or app-private working copy. Android SAF tree access is handled elsewhere by the VFS and is not a transparent writable LevelDB directory. Therefore the next implementation must explicitly establish a local working-copy policy and map it to the selected source/destination before allowing edits. No recovery hook or copy-on-open behavior has been implemented in the pinned upstream code.
