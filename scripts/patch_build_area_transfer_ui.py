@@ -50,8 +50,8 @@ replace_once(
                 Layout.fillWidth: true
                 text: root.regionImport ? qsTr("Destination X: %1 · Z: %2").arg(
                                               root.regionImport.targetX).arg(root.regionImport.targetZ) : ""
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontSmall
+                color: Theme.text
+                font.pixelSize: 12
             }
             RowLayout {
                 Layout.fillWidth: true
