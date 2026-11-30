@@ -94,3 +94,7 @@ A static review of the pinned editor save path found that LevelDB changes are co
 ### SAF working-copy limitation
 
 The pinned Android SAF folder-copy routine is not yet safe to use as the editor's working-copy mechanism. A failed or interrupted copy can leave a partial destination; an existing destination can be merged into; and copied files are not verified with checksums or a complete source manifest. The next storage step is a separate staging-copy manager that refuses existing destinations, cleans up its own incomplete staging area, verifies the copied file set and contents, and only then opens the copy. It must also detect source changes during copying and require Minecraft to be closed. This manager is not implemented yet, and no Android 15 device test has been performed.
+
+### SAF import staging correction
+
+The full import caller already creates a unique `.import-<UUID>` staging directory, uses a scope guard to recursively remove it on failure, validates the staged world's `level.dat` and `db` directory, and only then renames it to the final internal path. The earlier isolated audit warning that the normal SAF import leaves partial staging behind was incorrect; caller-level cleanup exists. The remaining gap is that the SAF Java copy helper does not independently verify each copied file with a read-back checksum or robustly detect every source change during copying. Android 15 runtime testing remains outstanding.
