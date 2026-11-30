@@ -13,10 +13,10 @@ SPEC.loader.exec_module(MODULE)
 
 class McworldArchiveTests(unittest.TestCase):
     def test_rejects_embedded_null_in_archive_path(self):
-        self.assertTrue(MODULE.is_unsafe_archive_path("db/bad\\x00name"))
+        self.assertTrue(MODULE.is_unsafe_archive_path("db/bad\x00name"))
 
     def test_rejects_backslash_parent_traversal(self):
-        self.assertTrue(MODULE.is_unsafe_archive_path(r"..\\outside.txt"))
+        self.assertTrue(MODULE.is_unsafe_archive_path(r"..\outside.txt"))
 
     def test_accepts_normal_nested_world_path(self):
         self.assertFalse(MODULE.is_unsafe_archive_path("db/000001.ldb"))
