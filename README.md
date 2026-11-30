@@ -9,7 +9,7 @@ An Android Minecraft Bedrock world editor adapted from the existing BedrockMap o
 - Android target: arm64-v8a, Android 9 or newer, matching the upstream Android target.
 - Compatibility is determined by actual LevelDB/chunk formats and regression tests, not by changing a displayed version number.
 
-**Current status (2026-11-30):** GitHub Actions successfully compiled the pinned Qt/C++ editor for Android arm64-v8a, prepared and validated the Qt Android deployment project, packaged a debug APK, and uploaded it. The successful run is [46422858388](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46422858388), commit `6b2d7e378147a4fd29bf98a6983b4a56187ab663`. The build applies the Fit Explored Map UI patch and the libarchive ZIP64 streaming importer patch. The APK build passing proves compilation and packaging only; it does not prove installation, launch, actual large-world import, editing, save/reopen, or Minecraft 1.26.x compatibility on a phone.
+**Current status (2026-11-30):** GitHub Actions successfully compiled the pinned Qt/C++ editor for Android arm64-v8a, ran the `.mcworld` archive validator, prepared and validated the Qt Android deployment project, packaged a debug APK, and uploaded it. The latest successful run is [46441106855](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46441106855), commit `24cf004a3703da2693f89c2cb20441c1b7bc1b28`. The build applies the Fit Explored Map UI patch and the libarchive ZIP64 streaming importer patch. The APK build passing proves compilation and packaging only; it does not prove installation, launch, actual large-world import, editing, save/reopen, or Minecraft 1.26.x compatibility on a phone.
 
 ## Reused editor code
 
@@ -67,7 +67,7 @@ This is source-level evidence only. No Android device interaction test has been 
 - `scripts/patch_fit_explored_map.py` adds the non-destructive Fit Explored Map toolbar action.
 - `scripts/patch_large_mcworld_import.py` replaces the Qt private ZIP reader in the import path with pinned libarchive v3.7.7 ZIP/ZIP64 streaming extraction. SAF sequential streams are spooled in chunks to a temporary seekable file; seekable inputs are read directly. Each extracted file is written in 64 KB blocks. Path traversal, links, duplicate paths, encrypted entries, truncated files and incomplete worlds are rejected.
 - `.github/workflows/android.yml` runs archive tests, source-contract audits, ARM64 compilation, Qt deployment validation, APK packaging and artifact upload.
-- Latest successful APK build: [46422858388](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46422858388), commit `6b2d7e378147a4fd29bf98a6983b4a56187ab663`.
+- Latest successful APK build: [46441106855](https://github.com/supermanjbn2013-sketch/Minecraft-Map-Editor/actions/runs/46441106855), commit `24cf004a3703da2693f89c2cb20441c1b7bc1b28`. The debug APK artifact is `minecraft-map-editor-android-debug-apk` (about 31.9 MB; available from the workflow run for 7 days).
 - Import only is updated for large archives. The existing `.mcworld` export path has not been converted to ZIP64 streaming and may retain its previous size limitations.
 - No Android phone runtime test or actual 2.7 GB world import has yet passed.
 
