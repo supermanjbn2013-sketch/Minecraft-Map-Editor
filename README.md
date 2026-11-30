@@ -31,7 +31,7 @@ bash scripts/checkout_upstream.sh
 bash scripts/apply_branding.sh
 ```
 
-The earlier Kotlin archive/metadata app remains only as a temporary foundation and is not the main editor implementation.
+The older Kotlin archive/metadata screen under `app/src/main` is a prototype and is not the Android launcher used by the Qt deployment pipeline. The generated Qt project launches upstream `BedrockMapActivity`, which hosts the actual QML editor. Do not treat the Kotlin screen as the integrated editor.
 
 ## Licensing
 
