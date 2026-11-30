@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/minecraft-map-editor/world-catalog.schema.json",
+  "title": "Minecraft Map Editor online world catalog",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "worlds"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "worlds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/world"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "world": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "category",
+        "description",
+        "downloadUrl",
+        "creator",
+        "sourceUrl",
+        "license",
+        "fileFormat"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "enum": [
+            "city",
+            "town",
+            "village",
+            "castle",
+            "mansion",
+            "modern",
+            "medieval",
+            "survival",
+            "adventure",
+            "terrain",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "previewImageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "downloadUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileFormat": {
+          "const": "mcworld"
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "compatibility": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
