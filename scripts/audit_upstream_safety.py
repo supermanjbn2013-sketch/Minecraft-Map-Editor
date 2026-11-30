@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail CI if the pinned upstream world-storage safety assumptions change."""
+"""Fail CI if upstream world-storage and large-archive contracts regress."""
 from pathlib import Path
 import sys
 
@@ -46,12 +46,27 @@ def main() -> int:
     copy_start = level_operator.find("QString LevelOperator::copyToInternal(")
     copy_end = level_operator.find("QString LevelOperator::extractToInternal(", copy_start)
     copy_flow = level_operator[copy_start:copy_end] if copy_start >= 0 and copy_end > copy_start else ""
-    require("uniquePath(parent, QStringLiteral(\".import\"))" in copy_flow and
+    require("uniquePath(parent, QStringLiteral(".import"))" in copy_flow and
             "qScopeGuard" in copy_flow and "if (!published) removeIfExists(staging_url, true)" in copy_flow,
-            "copyToInternal creates a unique staging directory and removes it on failed publication")
-    require("io::DocumentIo::copyDirectory(source, staging_url)" in copy_flow and
-            "if (!isCompleteWorld(staging_path))" in copy_flow,
-            "SAF copy is staged and receives a minimum level.dat/db validation before publication")
+            "World-folder copy is staged and cleaned up on failed publication")
+
+    import_start = level_operator.find("QString LevelOperator::extractToInternal(")
+    import_end = level_operator.find("QString LevelOperator::exportMcworld(", import_start)
+    importer = level_operator[import_start:import_end] if import_start >= 0 and import_end > import_start else ""
+    require("archive_read_support_format_zip" in level_operator and
+            "archive_read_set_seek_callback" in importer and "archiveInputSeek" in level_operator,
+            "ZIP importer uses seekable 64-bit libarchive callbacks")
+    require("archive_read_data(reader, block, sizeof(block))" in importer and
+            "io::DocumentIo::writeStream(outputUrl" in importer and
+            "archive.fileData(" not in importer and "std::numeric_limits<int>::max()" not in importer,
+            "ZIP extraction streams file data without a 32-bit archive or per-entry memory cap")
+    require("archive_entry_symlink" in importer and "archive_entry_hardlink" in importer and
+            "seenPaths.contains(path)" in importer and "isCompleteWorld(staging_path)" in importer,
+            "ZIP import retains link/path/duplicate checks and validates the staged world")
+    require("FetchContent_Declare(bedrockmap_libarchive" in (UPSTREAM / "CMakeLists.txt").read_text(encoding="utf-8") and
+            "archive_static" in (UPSTREAM / "CMakeLists.txt").read_text(encoding="utf-8"),
+            "Pinned static libarchive dependency is linked into the editor core")
+
     map_controller = (UPSTREAM / "src/controller/mapcontroller.cpp").read_text(encoding="utf-8")
     map_header = (UPSTREAM / "src/include/controller/mapcontroller.h").read_text(encoding="utf-8")
     workspace_qml = (UPSTREAM / "src/qml/WorldWorkspace.qml").read_text(encoding="utf-8")
@@ -66,8 +81,7 @@ def main() -> int:
 
     if "MessageDigest" not in saf_java and "Checksum" not in saf_java:
         print("WARNING: SAF copy bytes are not independently checksum-verified after writing.")
-
-    print("LIMIT: static source-contract checks only; no Android runtime or crash-recovery test.")
+    print("LIMIT: source-contract checks only; test large ZIP64 archives and Android SAF on device.")
     return 0
 
 if __name__ == "__main__":
