@@ -154,3 +154,20 @@ The pinned editor source review identified the concrete lifecycle for a future r
 This means a pre-open recovery check must run before `AsyncLevelLoader::open()` is allowed to expose the world. The save journal must be created from the exact pending operations before `ChunkStorage::commit()` writes anything. Recovery must run on a closed database before LevelDB is opened; it must not copy or replace database files while the database has open handles.
 
 The session path is a canonical local path. The world-open path does not itself create a backup or app-private working copy. Android SAF tree access is handled elsewhere by the VFS and is not a transparent writable LevelDB directory. Therefore the next implementation must explicitly establish a local working-copy policy and map it to the selected source/destination before allowing edits. No recovery hook or copy-on-open behavior has been implemented in the pinned upstream code.
+
+
+## SAF copy failure-safety audit (2026-11-30)
+
+A deeper review of the pinned `SafTreeIo.copyTree()` implementation found that the current SAF-to-local copy is not yet a safe working-copy primitive:
+
+- It creates the destination directory and copies files directly into it while recursively traversing the provider tree.
+- If a later document cannot be read, a provider query fails, or the process is interrupted, the method returns an error but does not remove the files and directories already copied.
+- It accepts an already-existing destination directory through `mkdirs()` semantics and then merges into it, rejecting encountered filename collisions but not proving that the destination started empty.
+- It checks path names and limits nesting depth, but it does not compute per-file checksums or verify that the copied file set and contents match the source.
+- No source snapshot/lock is taken. A world changing during the copy could produce an inconsistent copy.
+
+**Decision:** do not use the current `copyTree()` directly as the editor's working-copy preparation step. Before integration, implement a dedicated copy-to-new-staging-directory flow that refuses pre-existing destinations, cleans up only its own staging directory on every failure, records a complete manifest (relative paths, entry types and sizes, with content hashes), verifies the staged copy, and only then marks it ready to open. The source must remain read-only throughout. The app must detect incomplete staging after process death and discard or resume it safely; it must never expose an unverified staging directory as a valid world.
+
+A manifest and checksums can detect incomplete or altered copies, but they cannot guarantee a consistent snapshot if Minecraft is actively writing the source LevelDB. The workflow must require Minecraft to be closed and must still fail closed if the source changes during copying. SAF provider behavior and persistence must be tested on Android 15 before relying on it.
+
+This is a static source review. No working-copy manager, cleanup, manifest, checksum verification, source-change detection or Android runtime test has been implemented.
