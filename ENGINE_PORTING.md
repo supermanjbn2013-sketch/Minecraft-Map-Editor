@@ -102,3 +102,29 @@ A static review of the pinned BedrockMap revision `bdd451016ffd68f31a4d7cf304b5e
 **Required safety work before general editing is enabled:** make edits against a disposable copy or a recoverable snapshot; add a save journal or coordinated staging/recovery strategy for LevelDB plus `level.dat`; test failures between the database and file writes; verify recovery after process termination; and only then allow export of the modified world. A successful LevelDB batch alone is not proof that the complete world save succeeded.
 
 This is a static source finding, not a reproduced runtime failure. No user world has been modified or uploaded to the repository.
+
+## Interrupted-save recovery design investigation (2026-11-30)
+
+The pinned backend's bundled LevelDB is version 1.23. Its `WriteBatch` public API exposes `Put`, `Delete`, `Append` and `Iterate(Handler*)`; it does not expose a public serialized `Contents()` / `SetContents()` pair. A recovery journal therefore cannot safely assume it can persist and reload LevelDB's private internal batch byte representation.
+
+A viable journal must use an application-owned, versioned record format:
+
+1. Before touching either store, enumerate the complete prepared LevelDB batch through `WriteBatch::Iterate` and encode each operation as a typed PUT or DELETE record with explicit key/value lengths. Include the complete serialized replacement `level.dat` bytes.
+2. Add a format version, operation count, total-size limits and an integrity checksum. Reject unknown versions, truncated records, duplicate/invalid fields and unreasonable lengths; never partially replay a malformed journal.
+3. Persist the complete journal through a storage API that provides documented durability for the selected storage provider. Do not assume a successful SAF stream close is equivalent to an fsync or atomic rename.
+4. Replay all journaled LevelDB operations as one batch using synchronous write options where supported. PUT and DELETE replay must be idempotent.
+5. Replace `level.dat` using a provider-supported safe replacement protocol. Keep the journal until both the database batch and the file replacement have been confirmed.
+6. On every world open, detect a pending journal before exposing the world for viewing or editing. Validate it, replay the batch, complete the `level.dat` replacement, then remove the journal. If recovery cannot finish, keep the world read-only and show a clear error; never silently discard the journal.
+7. Keep a recoverable pre-edit copy/snapshot until recovery and save/reopen checks have passed. A journal is not a substitute for a backup.
+
+### Required failure-injection tests
+
+- Terminate after journal persistence but before LevelDB write.
+- Terminate during/after LevelDB write but before `level.dat` replacement.
+- Simulate `level.dat` replacement failure and retry recovery.
+- Terminate after replacement but before journal deletion.
+- Corrupt/truncate the journal and verify fail-closed read-only behavior.
+- Run recovery twice and verify identical database and `level.dat` results.
+- Repeat with normal filesystem access and Android SAF document-provider access; verify the provider's actual durability and replacement behavior.
+
+**Implementation status:** design only. No journal, automatic recovery, backup or failure-injection implementation has been added. The current upstream save code remains unchanged. This work must be implemented in a maintained patch/fork and tested against disposable real-world fixtures before enabling unrestricted editing.
