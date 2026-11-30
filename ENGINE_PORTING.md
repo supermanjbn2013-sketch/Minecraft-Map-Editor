@@ -186,3 +186,16 @@ A follow-up trace through the actual caller (`LevelOperator::copyToInternal()`) 
 The remaining verified gap is that the SAF branch relies on this minimum `level.dat`/`db` validation and does not independently verify every copied file's bytes against a post-copy manifest/checksum. The helper checks names and recursion depth, but it does not perform an independent read-back digest or detect all possible source changes during the copy. The local-filesystem copy branch has per-file size and modification-time checks; the SAF helper currently does not.
 
 The next hardening step is to add per-file copy verification to the SAF helper and tests for interruption/provider errors, while retaining the existing caller-owned staging cleanup. This is still static source analysis; Android 15 provider behavior has not been runtime-tested.
+
+## Partial explored-map display investigation (2026-11-30)
+
+The user reports that only part of the already-explored map appears in the Android app. The pinned BedrockMap source was traced to distinguish a camera/viewport issue from missing chunk data:
+
+- `MapController::centerOnInitialMapPosition()` initially centers on the origin by default (the configurable alternatives are world spawn or local player). It does not fit the explored chunk bounds.
+- `MapViewState::DEFAULT_SCALE` is 64 pixels per chunk, so a phone viewport initially shows only a small number of chunks around that center.
+- The renderer has an overview mode, but it is a zoom/LOD mode; it does not automatically move the camera to encompass every explored chunk.
+- `ChunkCoordsIndex` maintains per-dimension explored-chunk bounds and can produce overview images for a requested chunk rectangle. The existing camera initialization does not use those bounds to fit the full explored area.
+
+This makes an initial camera/zoom explanation plausible, but it does not prove that the user's unseen chunks are indexed or rendered correctly. The map must be tested against the user's world or a disposable equivalent before calling this a confirmed root cause.
+
+**Next implementation:** add an explicit “Fit explored map” camera action that uses the current dimension's indexed chunk bounds, viewport dimensions and a safe padding factor. It must wait until coordinate preloading is complete, handle an empty dimension, clamp the resulting zoom to the overview renderer's supported minimum, and avoid changing world data. Consider invoking it automatically on first open only if it does not override a saved/user camera position. Add unit tests for single-chunk, wide/tall, negative-coordinate and empty-world bounds, then verify overview coverage on Android. No source change to the upstream renderer has been made yet; this is a documented finding and implementation plan, not a completed fix.
