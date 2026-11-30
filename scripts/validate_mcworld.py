@@ -24,6 +24,7 @@ def validate(path: str) -> int:
             if len(names) != len(set(names)):
                 problems.append("Archive contains duplicate entry names.")
 
+            encrypted_entries = False
             for info in infos:
                 name = info.filename
                 normalized = name.replace("\\", "/")
@@ -36,11 +37,15 @@ def validate(path: str) -> int:
                 if stat.S_IFMT(unix_mode) == stat.S_IFLNK:
                     problems.append(f"Symbolic links are not allowed in world archives: {name}")
                 if info.flag_bits & 0x1:
+                    encrypted_entries = True
                     problems.append(f"Encrypted ZIP entries are not supported: {name}")
 
-            bad_member = archive.testzip()
-            if bad_member:
-                problems.append(f"CRC check failed for: {bad_member}")
+            # testzip() attempts to decrypt entries and raises RuntimeError without a password.
+            # Encrypted entries are already rejected above, so only CRC-check unencrypted archives.
+            if not encrypted_entries:
+                bad_member = archive.testzip()
+                if bad_member:
+                    problems.append(f"CRC check failed for: {bad_member}")
 
             if "level.dat" not in files:
                 problems.append("level.dat is not at the archive root.")
