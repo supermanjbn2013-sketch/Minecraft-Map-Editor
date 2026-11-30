@@ -6,13 +6,13 @@ DEPLOY_DIR="$ROOT/build/android-deploy"
 OUTPUT_DIR="$ROOT/build/apk"
 GRADLE="$DEPLOY_DIR/gradlew"
 
-if [[ ! -x "$GRADLE" || ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/local.properties" ]]; then
+if [[ ! -x "$GRADLE" || ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/settings.gradle" || ! -s "$DEPLOY_DIR/local.properties" ]]; then
   echo "Prepared Qt Android Gradle project is incomplete. Run deployment preparation and Gradle validation first." >&2
   exit 1
 fi
 
 cd "$DEPLOY_DIR"
-./gradlew --no-daemon assembleDebug
+./gradlew --no-daemon --settings-file "$DEPLOY_DIR/settings.gradle" assembleDebug
 
 APK="$(find "$DEPLOY_DIR" -type f -path '*/build/outputs/apk/*/*.apk' -print -quit)"
 if [[ -z "$APK" || ! -s "$APK" ]]; then
