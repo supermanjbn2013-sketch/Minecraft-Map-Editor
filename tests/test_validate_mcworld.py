@@ -1,4 +1,5 @@
 import importlib.util
+import stat
 import tempfile
 import unittest
 import zipfile
@@ -53,6 +54,42 @@ class McworldArchiveTests(unittest.TestCase):
                 "db/CURRENT": b"MANIFEST-000001\n",
                 "db/MANIFEST-000001": b"manifest",
             })
+            self.assertEqual(MODULE.validate(str(path)), 1)
+
+    def test_rejects_windows_drive_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.make_archive(Path(tmp), {
+                "C:/outside.txt": b"bad",
+                "level.dat": b"level",
+                "db/CURRENT": b"MANIFEST-000001\\n",
+                "db/MANIFEST-000001": b"manifest",
+            })
+            self.assertEqual(MODULE.validate(str(path)), 1)
+
+    def test_rejects_backslash_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.make_archive(Path(tmp), {
+                "..\\\\outside.txt": b"bad",
+                "level.dat": b"level",
+                "db/CURRENT": b"MANIFEST-000001\\n",
+                "db/MANIFEST-000001": b"manifest",
+            })
+            self.assertEqual(MODULE.validate(str(path)), 1)
+
+    def test_rejects_symbolic_link_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture.mcworld"
+            with zipfile.ZipFile(path, "w") as archive:
+                for name, data in {
+                    "level.dat": b"level",
+                    "db/CURRENT": b"MANIFEST-000001\\n",
+                    "db/MANIFEST-000001": b"manifest",
+                }.items():
+                    archive.writestr(name, data)
+                link = zipfile.ZipInfo("db/link")
+                link.create_system = 3
+                link.external_attr = (stat.S_IFLNK | 0o777) << 16
+                archive.writestr(link, "outside.txt")
             self.assertEqual(MODULE.validate(str(path)), 1)
 
 
