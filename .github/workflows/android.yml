@@ -77,7 +77,6 @@ jobs:
       - name: Validate generated Android Gradle project (no APK)
         env:
           QT_ROOT_DIR: ${{ steps.qt.outputs.qt-root-dir }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
         run: bash scripts/validate_android_gradle.sh
 
       - name: Preserve native build artifact for diagnostics
