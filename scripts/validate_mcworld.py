@@ -7,9 +7,10 @@ open LevelDB, decode chunks, or prove compatibility with a particular game build
 from __future__ import annotations
 
 import argparse
+import stat
 import sys
 import zipfile
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, PureWindowsPath
 
 
 def validate(path: str) -> int:
@@ -26,8 +27,15 @@ def validate(path: str) -> int:
             for name in names:
                 normalized = name.replace("\\", "/")
                 parts = PurePosixPath(normalized).parts
-                if normalized.startswith("/") or ".." in parts:
+                windows_path = PureWindowsPath(name)
+                if (normalized.startswith("/") or ".." in parts or windows_path.is_absolute()
+                        or bool(windows_path.drive) or "\\x00" in name):
                     problems.append(f"Unsafe archive path: {name}")
+                unix_mode = info.external_attr >> 16
+                if stat.S_IFMT(unix_mode) == stat.S_IFLNK:
+                    problems.append(f"Symbolic links are not allowed in world archives: {name}")
+                if info.flag_bits & 0x1:
+                    problems.append(f"Encrypted ZIP entries are not supported: {name}")
 
             bad_member = archive.testzip()
             if bad_member:
