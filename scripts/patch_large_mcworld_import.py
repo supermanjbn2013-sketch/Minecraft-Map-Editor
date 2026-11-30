@@ -21,7 +21,7 @@ source = p.read_text(encoding="utf-8")
 if "archive_read_open(" not in source:
     source = source.replace(
         "#include <QtCore/private/qzipwriter_p.h>\n",
-        "#include <QtCore/private/qzipwriter_p.h>\n\n#include <archive.h>\n#include <archive_entry.h>\n",
+        "#include <QtCore/private/qzipwriter_p.h>\n\n#include <archive.h>\n#include <archive_entry.h>\n#include <cerrno>\n#include <cstdio>\n",
         1,
     )
     marker = "namespace {\n"
@@ -121,10 +121,10 @@ if "archive_read_next_header" not in old_function:
     archive_read_support_format_zip(reader);
 
     ArchiveInput input{archiveInput, {}};
-    if (archive_read_open(reader, &input, archiveInputOpen, archiveInputRead, archiveInputClose) != ARCHIVE_OK)
-        return QCoreApplication::translate("AppController", "The world archive is invalid or unsupported.");
     if (archive_read_set_seek_callback(reader, archiveInputSeek) != ARCHIVE_OK)
         return QCoreApplication::translate("AppController", "The world archive cannot be read with 64-bit offsets.");
+    if (archive_read_open(reader, &input, archiveInputOpen, archiveInputRead, archiveInputClose) != ARCHIVE_OK)
+        return QCoreApplication::translate("AppController", "The world archive is invalid or unsupported.");
 
     if (const QString error = prepareImportTarget(target); !error.isEmpty()) return error;
     const QString parent = QFileInfo(target).absolutePath();
