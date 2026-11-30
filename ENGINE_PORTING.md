@@ -76,3 +76,16 @@ The earlier bleveldb-only plan is no longer the primary route. It remains a fall
 6. Keep compatibility claims limited to exact 1.26.x builds that pass these tests.
 
 The existing Kotlin archive/metadata foundation is superseded by this adoption plan; do not continue expanding it as a separate editor engine.
+
+
+## Pinned backend format audit (2026-11-30)
+
+The pinned backend source at `dc219869e3b515689c95c3174e675982f37e80c9` was inspected after the Android ARM64 native build passed:
+
+- `SubChunkVersion` explicitly recognizes on-disk versions 1, 8 and 9. Its source comments associate v8 with Bedrock 1.2–1.17 and v9 with 1.18 onward.
+- Unknown subchunk version bytes are rejected by the parser rather than silently decoded. Truncated headers, missing layer data, invalid palette counts and incomplete palette data also fail parsing.
+- The code includes chunk-format marker handling, multi-layer palettes and the 1.18+ Y-index field.
+- The backend repository README still describes the library as an early demo with possible bugs and says it is only on MinGW64 (POSIX). Our pinned Qt application does compile for Android ARM64 using its supplied Android LevelDB library, but this build result does not remove the backend's documented maturity warning.
+- The upstream BedrockMap README claims all Bedrock versions from 1.2 onward, but the inspected source/tests do not establish that this exact backend revision has passed real Minecraft 1.26.x world fixtures.
+
+**Decision:** keep editing and export untrusted until a disposable 1.26.x fixture passes read-only open, chunk/subchunk decode, palette checks, save/reopen and Minecraft re-open tests. The v9 marker alone is not proof of complete 1.26.x compatibility.
