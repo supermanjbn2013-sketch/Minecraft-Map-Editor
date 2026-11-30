@@ -19,6 +19,9 @@ jobs:
       - name: Test .mcworld archive validator
         run: python3 -m unittest discover -s tests -v
 
+      - name: Validate empty local structure library manifest
+        run: python3 scripts/validate_local_structure_library.py
+
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
