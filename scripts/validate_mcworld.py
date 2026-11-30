@@ -13,6 +13,20 @@ import zipfile
 from pathlib import PurePosixPath, PureWindowsPath
 
 
+def is_unsafe_archive_path(name: str) -> bool:
+    """Reject paths that could escape the extracted world directory."""
+    normalized = name.replace("\\", "/")
+    parts = PurePosixPath(normalized).parts
+    windows_path = PureWindowsPath(name)
+    return (
+        normalized.startswith("/")
+        or ".." in parts
+        or windows_path.is_absolute()
+        or bool(windows_path.drive)
+        or "\x00" in name
+    )
+
+
 def validate(path: str) -> int:
     problems: list[str] = []
     try:
@@ -27,11 +41,7 @@ def validate(path: str) -> int:
             encrypted_entries = False
             for info in infos:
                 name = info.filename
-                normalized = name.replace("\\", "/")
-                parts = PurePosixPath(normalized).parts
-                windows_path = PureWindowsPath(name)
-                if (normalized.startswith("/") or ".." in parts or windows_path.is_absolute()
-                        or bool(windows_path.drive) or "\\x00" in name):
+                if is_unsafe_archive_path(name):
                     problems.append(f"Unsafe archive path: {name}")
                 unix_mode = info.external_attr >> 16
                 if stat.S_IFMT(unix_mode) == stat.S_IFLNK:
