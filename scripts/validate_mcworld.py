@@ -24,7 +24,8 @@ def validate(path: str) -> int:
             if len(names) != len(set(names)):
                 problems.append("Archive contains duplicate entry names.")
 
-            for name in names:
+            for info in infos:
+                name = info.filename
                 normalized = name.replace("\\", "/")
                 parts = PurePosixPath(normalized).parts
                 windows_path = PureWindowsPath(name)
