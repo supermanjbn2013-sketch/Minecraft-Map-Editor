@@ -200,6 +200,7 @@ void OnlineWorldCatalog::refreshCatalog() {
     setStatus(tr("Loading online catalog…"));
     QNetworkRequest request(catalogUrl);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setTransferTimeout(30000);
     auto* reply = network_.get(request);
     auto catalogBytes = std::make_shared<QByteArray>();
     connect(reply, &QNetworkReply::readyRead, this, [reply, catalogBytes] {
@@ -332,6 +333,7 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
     setStatus(tr("Downloading %1…").arg(item.value(QStringLiteral("title")).toString()));
     QNetworkRequest request(url);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setTransferTimeout(120000);
     activeReply_ = network_.get(request);
     connect(activeReply_, &QNetworkReply::readyRead, this, [this] {
         if (!activeReply_ || !activeFile_) return;
