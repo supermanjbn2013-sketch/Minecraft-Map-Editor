@@ -129,7 +129,7 @@ def build(index):
   ("terrain","Emerald Highland Terrain","Large sculpted mountain valley with layered ridges, river, waterfalls and cliffs."),
   ("terrain","Frostfall Mountain Terrain","High-altitude mountain basin with snow-capped ridges, steep slopes and river gorge.")]
  cat,title,desc=names[kind]; title+=f" {index+1:04d}"
- dim=(40,96,40) if kind==9 else (64,48,64)
+ dim=(40,96,40) if kind==9 else ((64,64,64) if kind in (7,8) else (64,48,64))
  b=Build(title,cat,dim,seed,desc); X,Y,Z=dim
  if kind in (0,1):
   b.fill(0,0,0,63,0,63,"minecraft:stone")
@@ -174,7 +174,7 @@ def build(index):
   for x,z in ((4,4),(59,4),(4,59),(59,59)):b.tree(x,z,9,(x+z+seed)%3)
  elif kind in (7,8):
   b.fill(0,0,0,63,0,63,"minecraft:polished_andesite");b.road(0,29,63,34);b.road(29,0,34,63)
-  towers=[(4,4,18,18,48+rng.randrange(-5,6)),(41,4,18,18,57+rng.randrange(-5,6)),(4,41,18,18,39+rng.randrange(-4,7)),(41,41,18,18,44+rng.randrange(-5,6))]
+  towers=[(4,4,18,18,42+seed%13),(41,4,18,18,45+(seed//3)%15),(4,41,18,18,37+(seed//5)%17),(41,41,18,18,39+(seed//7)%19)]
   for ti,(x,z,w,d,h) in enumerate(towers):
    mat=("minecraft:quartz_block","minecraft:concrete","minecraft:terracotta","minecraft:polished_andesite")[ti]
    b.fill(x,1,z,x+w-1,3,z+d-1,"minecraft:iron_block")
