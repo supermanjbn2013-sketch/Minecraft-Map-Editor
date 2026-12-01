@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the generated offline Bedrock structure pack, including its compressed NBT."""
 from __future__ import annotations
-import array, json, struct, sys, zlib
+import array, hashlib, json, struct, sys, zlib
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -81,7 +81,7 @@ def verify_structure(path,entry):
     if not inner.get("entities") or inner["entities"][0]!=10:
         raise ValueError(f"{path.name}: entity list is malformed")
     if len(raw)!=entry["fileSizeBytes"]:raise ValueError(f"{path.name}: manifest file size mismatch")
-    return len(raw)
+    return len(raw),hashlib.sha256(raw).hexdigest()
 
 def main():
     cmake=(ROOT/"upstream"/"BedrockMap"/"CMakeLists.txt").read_text(encoding="utf-8")
@@ -97,6 +97,8 @@ def main():
         "offline preview":"App.openFile(modelData.url)" in qml,
         "active-world placement":"App.importStructureIntoActiveWorld(modelData.url)" in qml,
         "virtualized list":"ListView {" in qml,
+        "readable category labels":'textRole: "text"' in qml and 'valueRole: "value"' in qml,
+        "bundled asset deletion guard":'modelData.importedAt !== "bundled"' in qml,
     }
     failed=[name for name,ok in contracts.items() if not ok]
     if failed:raise SystemExit(f"Offline library integration contract failed: {failed}")
@@ -108,7 +110,7 @@ def main():
     categories={e.get("category") for e in entries}
     missing=REQUIRED-categories
     if missing:raise SystemExit(f"Missing required build categories: {sorted(missing)}")
-    ids=set();total=0
+    ids=set();hashes=set();total=0
     for entry in entries:
         ident=entry.get("id")
         if not isinstance(ident,str) or ident in ids:raise SystemExit(f"Duplicate or invalid structure ID: {ident}")
@@ -117,8 +119,11 @@ def main():
             if not isinstance(entry.get(field),str) or not entry[field].strip():raise SystemExit(f"{ident}: missing {field}")
         if Path(entry["file"]).name!=entry["file"] or not entry["file"].endswith(".mcstructure"):
             raise SystemExit(f"{ident}: unsafe asset filename")
-        total+=verify_structure(PACK/entry["file"],entry)
+        file_size,digest=verify_structure(PACK/entry["file"],entry)
+        if digest in hashes:raise SystemExit(f"Duplicate structure data detected: {entry['file']}")
+        hashes.add(digest)
+        total+=file_size
     total+=manifest_path.stat().st_size
     if total>LIMIT:raise SystemExit(f"Offline pack uses {total:,} bytes; 10 MiB maximum is {LIMIT:,}")
-    print(f"Offline pack verified: {len(entries)} detailed structures, {len(categories)} categories, {total:,} bytes including manifest ({total/1048576:.2f} MiB).")
+    print(f"Offline pack verified: {len(entries)} distinct detailed structures, {len(categories)} categories, {total:,} bytes including manifest ({total/1048576:.2f} MiB).")
 if __name__=="__main__":main()
