@@ -82,6 +82,10 @@ def main() -> int:
         "Q_INVOKABLE void setImportPosition(const QVector3D& minimum);",
     ))
     require("src/qml/VoxelSelectionSection.qml", (
+        "property vector3d importSize: Qt.vector3d(0, 0, 0)",
+        "section.axisValue(section.importSize, axis)",
+    ))
+    require("src/qml/VoxelSelectionSection.qml", (
         'objectName: "voxelImportPlacementCoordinates"',
         'objectName: "voxelImportPosition" + ["X", "Y", "Z"][axis]',
         "section.camera.setImportPosition(Qt.vector3d(next[0], next[1], next[2]))",
