@@ -23,6 +23,110 @@ def replace_once(path: str, old: str, new: str) -> None:
 
 
 # WorldSession: make source status explicit and enforce it in the save/edit boundary.
+# Numeric X/Y/Z placement for an imported preview. The selection remains a
+# fixed-size box while its origin is adjusted; the bounds are clamped so the
+# destination import cannot exceed the loaded 3D area.
+replace_once(
+    "src/include/model/voxelviewstate.h",
+    "    bool activateImportSelection(const QVector3D& size);\n",
+    "    bool setImportPosition(const QVector3D& minimum, const QVector3D& modelSize);\n"
+    "    bool activateImportSelection(const QVector3D& size);\n",
+)
+replace_once(
+    "src/model/voxelviewstate.cpp",
+    "bool VoxelViewState::activateImportSelection(const QVector3D& size) {\n",
+    "bool VoxelViewState::setImportPosition(const QVector3D& minimum, const QVector3D& modelSize) {\n"
+    "    if (!selection_locked_ || !selection_.bounds.is_valid()) return false;\n"
+    "    if (!std::isfinite(minimum.x()) || !std::isfinite(minimum.y()) || !std::isfinite(minimum.z())) return false;\n"
+    "    const auto size = selection_.bounds.max_pos - selection_.bounds.min_pos;\n"
+    "    const bl::block_box requested{{qRound(minimum.x()), qRound(minimum.y()), qRound(minimum.z())},\n"
+    "                                   {qRound(minimum.x()) + size.x, qRound(minimum.y()) + size.y, qRound(minimum.z()) + size.z}};\n"
+    "    const auto bounds = voxel_selection::clamp(requested, modelSize);\n"
+    "    if (!bounds.is_valid() || bounds.size_x() != size.x || bounds.size_y() != size.y || bounds.size_z() != size.z ||\n"
+    "        (bounds.min_pos == selection_.bounds.min_pos && bounds.max_pos == selection_.bounds.max_pos)) return false;\n"
+    "    selection_.bounds = bounds;\n"
+    "    selection_.active = VoxelSelectionHandle::None;\n"
+    "    selection_drag_ = {};\n"
+    "    return true;\n"
+    "}\n\n"
+    "bool VoxelViewState::activateImportSelection(const QVector3D& size) {\n",
+)
+replace_once(
+    "src/qml/voxelquickitem.h",
+    "    Q_INVOKABLE void activateImportSelection(const QVector3D& size);\n",
+    "    Q_INVOKABLE void setImportPosition(const QVector3D& minimum);\n"
+    "    Q_INVOKABLE void activateImportSelection(const QVector3D& size);\n",
+)
+replace_once(
+    "src/qml/voxelquickitem.cpp",
+    "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
+    "void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {\n"
+    "    if (!scene_ || !view_state_.setImportPosition(minimum, scene_->modelSize)) return;\n"
+    "    emit selectionChanged();\n"
+    "}\n\n"
+    "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
+)
+replace_once(
+    "src/qml/VoxelSelectionSection.qml",
+    "    component AxisCaption: Text {\n",
+    "    component ImportPositionCoordinate: AppSpinBox {\n"
+    "        required property int axis\n"
+    "        readonly property int origin: section.worldOrigin[axis]\n"
+    "        readonly property int lower: section.axisValue(section.camera.selectionMinimum, axis)\n"
+    "        readonly property int available: Math.round(section.axisValue(section.camera.modelSize, axis) -\n"
+    "                                                       section.axisValue(section.camera.controller.importSize, axis))\n"
+    "        Layout.fillWidth: true\n"
+    "        Layout.minimumWidth: 0\n"
+    "        Layout.preferredWidth: 110\n"
+    "        from: origin\n"
+    "        to: Math.max(from, origin + available)\n"
+    "        value: Math.max(from, Math.min(to, origin + lower))\n"
+    "        onValueModified: {\n"
+    "            const current = section.camera.selectionMinimum\n"
+    "            const next = [current.x, current.y, current.z]\n"
+    "            next[axis] = value - origin\n"
+    "            section.camera.setImportPosition(Qt.vector3d(next[0], next[1], next[2]))\n"
+    "        }\n"
+    "        Accessible.name: qsTr(\"Placement\") + \" \" + [\"X\", \"Y\", \"Z\"][axis]\n"
+    "    }\n\n"
+    "    component AxisCaption: Text {\n",
+)
+replace_once(
+    "src/qml/VoxelSelectionSection.qml",
+    "        }\n    }\n}\n",
+    "        }\n\n"
+    "        GridLayout {\n"
+    "            objectName: \"voxelImportPlacementCoordinates\"\n"
+    "            Layout.fillWidth: true\n"
+    "            Layout.minimumWidth: 0\n"
+    "            visible: section.importPreviewActive\n"
+    "            columns: 4\n"
+    "            columnSpacing: Theme.gapSmall\n"
+    "            rowSpacing: Theme.gapSmall\n"
+    "            Item {}\n"
+    "            Repeater {\n"
+    "                model: [\"X\", \"Y\", \"Z\"]\n"
+    "                delegate: AxisCaption {\n"
+    "                    required property string modelData\n"
+    "                    Layout.fillWidth: true\n"
+    "                    Layout.minimumWidth: 0\n"
+    "                    text: modelData\n"
+    "                    horizontalAlignment: Text.AlignHCenter\n"
+    "                }\n"
+    "            }\n"
+    "            AxisCaption { text: qsTr(\"Place at\") }\n"
+    "            Repeater {\n"
+    "                model: 3\n"
+    "                delegate: ImportPositionCoordinate {\n"
+    "                    required property int index\n"
+    "                    axis: index\n"
+    "                    objectName: \"voxelImportPosition\" + [\"X\", \"Y\", \"Z\"][axis]\n"
+    "                }\n"
+    "            }\n"
+    "        }\n"
+    "    }\n"
+    "}\n",
+)
 # The 3D editor must also become view/export-only in a source session.
 replace_once(
     "src/include/controller/blockvolumecontroller.h",
