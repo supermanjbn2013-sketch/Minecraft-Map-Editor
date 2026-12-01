@@ -177,3 +177,8 @@ The Android build generates and bundles a curated offline pack of 1,008 substant
 The generator enforces a 10 MiB maximum for the combined structure files. CI parses every generated version-2 compressed Bedrock NBT file, checks its block-index volume against its dimensions, checks the palette, validates all 1,008 entries and categories, rejects duplicate structure data, and includes the manifest in the final pack-size check. The app expands the compressed structure payload at its parser boundary before passing it to the pinned Bedrock structure parser, so the private offline library retains the compact files instead of expanding them to hundreds of megabytes. CI reports the generated pack size. APK packaging is intentionally deferred until the requested feature work is complete.
 
 On first launch, bundled structures are copied into the app-private structure library. They are available offline for search, category filtering, preview, and placement into the currently open destination world through the existing XYZ placement and terrain-edge blending workflow. Bundled entries are protected from accidental deletion; user-imported structures can be removed from the private library.
+
+
+## Selected-area entity deletion
+
+In the 3D editor, highlight a block-volume selection and choose **Delete entities** to remove only entities whose world-space positions fall inside that selected area. This action preserves blocks and block entities. The separate **Delete blocks** action remains available. Entity deletion applies to the currently opened destination world and is written through the normal world-chunk commit path.
