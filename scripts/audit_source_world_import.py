@@ -27,6 +27,16 @@ def main() -> int:
         "void BlockVolumeController::setReadOnlySource(bool value)",
         "if (!blockVolumeEditingEnabled() || !source_ || !volume_ || !import_volume_ || busy()) return false;",
     ))
+    require("src/include/controller/globaldatacontroller.h", (
+        "void setReadOnly(bool value);",
+        "bool read_only_{false};",
+    ))
+    require("src/controller/globaldatacontroller.cpp", (
+        "void GlobalDataController::setReadOnly(bool value)",
+        "document->setReadOnly(true)",
+        "preview->setReadOnlySource(true)",
+        "structure_preview_->setReadOnlySource(document_->readOnly())",
+    ))
     require("src/include/controller/worldsession.h", (
         "Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)",
         "bool readOnlySource() const { return read_only_source_; }",
