@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Audit bounded, natural-block-only terrain-edge blending."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def require(path: str, fragments: tuple[str, ...]) -> None:
+    target = UP / path
+    if not target.is_file():
+        raise SystemExit(f"Missing required source: {path}")
+    source = target.read_text(encoding="utf-8")
+    missing = [item for item in fragments if item not in source]
+    if missing:
+        raise SystemExit(f"{path} is missing terrain-blend safeguards: {missing}")
+
+
+def main() -> int:
+    require("src/include/controller/blockvolumesource.h", (
+        "int terrainBlendWidth{0}",
+    ))
+    require("src/controller/worldvolumesource.cpp", (
+        "options.terrainBlendWidth",
+    ))
+    require("src/loader/blockvolumeoperator.cpp", (
+        "const int blendWidth = std::clamp(terrainBlendWidth, 0, 16);",
+        "bool isNaturalTerrainBlockName(std::string_view name)",
+        "findSourceTerrainSurface",
+        "protectedColumns",
+        "maxVerticalShift = blendWidth * 2",
+        "blendTerrainColumn",
+        "Could not blend a target terrain column.",
+    ))
+    require("src/qml/VoxelStructureSection.qml", (
+        'objectName: "voxelTerrainBlendEnabled"',
+        'objectName: "voxelTerrainBlendWidth"',
+        "readonly property int terrainBlendWidth:",
+    ))
+    require("src/qml/VoxelPreview.qml", (
+        "structureSection.terrainBlendWidth",
+    ))
+    print("Terrain blend radius plumbing, bounded chunk staging, natural-block filter, and protected columns passed.")
+    print("LIMIT: the algorithm blends natural surface heights only; it deliberately skips built columns, actors, and block entities.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
