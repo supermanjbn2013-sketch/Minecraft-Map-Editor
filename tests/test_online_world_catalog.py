@@ -39,6 +39,22 @@ class OnlineWorldCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "safe"):
             MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
 
+    def test_rejects_boolean_schema_version(self):
+        with self.assertRaisesRegex(ValueError, "schemaVersion"):
+            MODULE.validate({"schemaVersion": True, "worlds": []})
+
+    def test_rejects_non_string_category(self):
+        entry = {"id": "bad-category", "title": "A", "creator": "B", "category": [],
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "category"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_credentials_in_download_url(self):
+        entry = {"id": "credential-url", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://user:pass@example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
 
 if __name__ == "__main__":
     unittest.main()
