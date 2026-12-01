@@ -9,7 +9,7 @@ header = r"""#ifndef BEDROCKMAP_STRUCTURELIBRARY_H
 #define BEDROCKMAP_STRUCTURELIBRARY_H
 #include <QObject>
 #include <QUrl>
-#include <QVariantList>
+#include <QVariantList>\n#include <QJsonArray>
 
 class StructureLibrary final : public QObject {
     Q_OBJECT
@@ -55,11 +55,12 @@ const QStringList allowedCategories{QStringLiteral("house"), QStringLiteral("cas
     QStringLiteral("village"), QStringLiteral("city"), QStringLiteral("tower"), QStringLiteral("modern"),
     QStringLiteral("medieval"), QStringLiteral("other")};
 QString cleanTitle(QString value) {
-    value.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
+    value.replace(QLatin1Char('\\\\'), QLatin1Char('_'));
+    value.replace(QRegularExpression(QStringLiteral("[/:*?<>|]")), QStringLiteral("_"));
+    for (QChar& ch : value) if (ch.unicode() < 32) ch = QLatin1Char('_');
     value = value.trimmed().left(80);
     return value.isEmpty() ? QStringLiteral("Structure") : value;
-}
-}
+}}
 
 StructureLibrary::StructureLibrary(QObject* parent) : QObject(parent) { QDir().mkpath(rootDirectory()); }
 QString StructureLibrary::rootDirectory() const {
