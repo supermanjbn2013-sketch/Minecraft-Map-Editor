@@ -37,16 +37,57 @@ intro=r'''
                 GradientStop { position: 1.0; color: "#9ab27a" }
             }
         }
-        // Layered block-world hills.
-        Rectangle {
-            width: parent.width * 0.92; height: parent.height * 0.26
-            radius: height * 0.45; x: -parent.width * 0.14; y: parent.height * 0.39
-            color: "#526e60"; opacity: 0.88; rotation: -7
+        // Stepped voxel hills made from individual grass and dirt blocks.
+        Item {
+            id: rearVoxelHills
+            anchors.fill: parent
+            Repeater {
+                model: Math.ceil(startupIntro.width / 52) + 2
+                delegate: Item {
+                    required property int index
+                    width: 52
+                    height: startupIntro.height * 0.34
+                    x: index * 52 - 52
+                    y: startupIntro.height * 0.37 + Math.abs((index % 9) - 4) * 7
+                    Rectangle {
+                        width: parent.width; height: 13
+                        color: index % 3 === 0 ? "#82ad52" : "#6f9848"
+                        border.width: 1; border.color: "#547b3d"
+                    }
+                    Rectangle {
+                        y: 13; width: parent.width; height: parent.height - 13
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#765238" }
+                            GradientStop { position: 1; color: "#493324" }
+                        }
+                        border.width: 1; border.color: "#61442f"
+                    }
+                }
+            }
         }
-        Rectangle {
-            width: parent.width * 0.82; height: parent.height * 0.24
-            radius: height * 0.42; x: parent.width * 0.38; y: parent.height * 0.44
-            color: "#3d6847"; opacity: 0.94; rotation: 7
+        Item {
+            id: frontVoxelHills
+            anchors.fill: parent
+            Repeater {
+                model: Math.ceil(startupIntro.width / 68) + 2
+                delegate: Item {
+                    required property int index
+                    width: 68
+                    height: startupIntro.height * 0.25
+                    x: index * 68 - 34
+                    y: startupIntro.height * 0.49 + Math.abs((index % 7) - 3) * 6
+                    Rectangle {
+                        width: parent.width; height: 15
+                        color: index % 2 === 0 ? "#527f3e" : "#659447"
+                        border.width: 1; border.color: "#3e6532"
+                    }
+                    Rectangle {
+                        y: 15; width: parent.width; height: parent.height - 15
+                        color: "#62452f"
+                        border.width: 1; border.color: "#4c3829"
+                    }
+                }
+            }
         }
         // Floating voxel tiles animate subtly behind the title.
         Repeater {
