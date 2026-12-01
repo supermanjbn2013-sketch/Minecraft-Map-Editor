@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Source-contract audit for protected cross-world source sessions."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def require(path: str, fragments: tuple[str, ...]) -> None:
+    target = UP / path
+    if not target.is_file():
+        raise SystemExit(f"Missing required source: {path}")
+    source = target.read_text(encoding="utf-8")
+    missing = [item for item in fragments if item not in source]
+    if missing:
+        raise SystemExit(f"{path} is missing source-world safeguards: {missing}")
+
+
+def main() -> int:
+    require("src/include/controller/worldsession.h", (
+        "Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)",
+        "bool readOnlySource() const { return read_only_source_; }",
+        "bool canSave() const { return !read_only_source_",
+        "return !read_only_source_;",
+    ))
+    require("src/controller/worldsession.cpp", (
+        "void WorldSession::setReadOnlySource(bool value)",
+        "map_controller_.setEditingBlocked(read_only_source_);",
+        "if (read_only_source_) {",
+        "This source world is read-only.",
+    ))
+    require("src/include/controller/appcontroller.h", (
+        "Q_INVOKABLE void openSourceMcworldFile(const QUrl& url);",
+        "bool source_world_pending_{false};",
+    ))
+    require("src/controller/appcontroller.cpp", (
+        "void AppController::openSourceMcworldFile(const QUrl& url)",
+        "source_world_pending_ = true;",
+        "world->setReadOnlySource(true);",
+        "source_world_pending_ = false;",
+        "LevelOperator::extractToInternal(url, target)",
+    ))
+    require("src/qml/WorldListPage.qml", (
+        'id: sourceWorldDialog',
+        'nameFilters: FileDialogSupport.mcworldFilters',
+        "App.openSourceMcworldFile(selectedUrl)",
+        'label: qsTr("Import source world")',
+    ))
+    print("Read-only source-world entry point, save guard, and picker contracts passed.")
+    print("LIMIT: this opens an app-private extracted source copy; block-level region export/placement remains the next integration stage.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
