@@ -91,7 +91,7 @@ QString safeName(QString value) {
 }
 bool unsafeArchivePath(const QString& name) {
     if (name.isEmpty() || name.startsWith(QLatin1Char('/')) ||
-        name.contains(QLatin1Char('\\\\')) || name.contains(QLatin1Char(':'))) return true;
+        name.contains(QLatin1Char('\\')) || name.contains(QLatin1Char(':'))) return true;
     QString normalized = name;
     while (normalized.endsWith(QLatin1Char('/'))) normalized.chop(1);
     if (normalized.isEmpty()) return true;
@@ -501,7 +501,7 @@ bool OnlineWorldCatalog::removeDownload(const QString& id) {
 }
 """
 # Include all Qt declarations used by the generated source.
-source = source.replace("#include <QNetworkReply>\n", "#include <QNetworkReply>\n#include <QRegularExpression>\n#include <QSet>\n#include <QTimer>\n")
+source = source.replace("#include <QNetworkReply>\n", "#include <QNetworkReply>\n#include <memory>\n#include <QRegularExpression>\n#include <QSet>\n#include <QTimer>\n")
 
 def write(path, content):
     target = UP / path
