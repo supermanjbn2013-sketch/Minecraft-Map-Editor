@@ -62,6 +62,8 @@ source = require(
     "100000",
     "2LL * 1024 * 1024 * 1024",
     "saveManifest(updated)",
+    "Removed a missing world entry from My World Library",
+    "!QFileInfo(path).isFile()",
     "https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/worlds.json",
 )
 if "QCryptographicHash::hash(QFile(finalPath).readAll()" in source:
