@@ -316,4 +316,22 @@ replace_once(
     "            controller.commitImport(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities,\n"
     "                                    structureSection.replaceNonAirBlocks, structureSection.terrainBlendWidth)\n",
 )
+# Report placement rejection instead of silently leaving the import preview open.
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    '    function confirmImport() {\n'
+    '        if (importPreviewActive && !controller.importing)\n'
+    '            controller.commitImport(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities,\n'
+    '                                    structureSection.replaceNonAirBlocks, structureSection.terrainBlendWidth)\n'
+    '    }\n',
+    '    function confirmImport() {\n'
+    '        if (importPreviewActive && !controller.importing &&\n'
+    '                !controller.commitImport(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities,\n'
+    '                                         structureSection.replaceNonAirBlocks, structureSection.terrainBlendWidth)) {\n'
+    '            App.notifications.error(qsTr("Import failed"), "",\n'
+    '                                    qsTr("The imported area does not fit inside the loaded destination preview. Load a larger area and try again."))\n'
+    '        }\n'
+    '    }\n',
+)
+
 print("Conservative natural-block terrain-edge blending and radius controls integrated.")
