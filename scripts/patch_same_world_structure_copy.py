@@ -39,7 +39,7 @@ replace_once(
     '            wrapMode: Text.WordWrap\n'
     '            color: Theme.textSecondary\n'
     '            font.pixelSize: 12\n'
-    '            text: qsTr("Select an area in the 3D view, copy it, then paste it to create a movable preview. Adjust X, Y and Z before confirming.")\n'
+    '            text: qsTr("1. Enable selection and drag the box around the blocks, or set the Start and End X/Y/Z values. 2. Tap Copy selected area. 3. Tap Paste copied area. 4. Set Place at X and Z for the destination; change Y to raise or lower the structure. 5. Enable terrain blending and set its width, then tap Confirm import.")\n'
     '        }\n\n'
     '        RowLayout {\n            objectName: "voxelOperationActions"',
 )
