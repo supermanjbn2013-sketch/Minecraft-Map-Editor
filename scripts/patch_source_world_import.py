@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Add a protected source-world session entry point for cross-world region extraction.
+
+The source .mcworld is extracted to the app's internal import area by the existing
+streaming importer. Its opened session is marked read-only: map editing is blocked,
+Save is hidden/disabled, and WorldSession refuses commits. The destination session
+remains independently editable.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def replace_once(path: str, old: str, new: str) -> None:
+    target = UP / path
+    source = target.read_text(encoding="utf-8")
+    if new in source:
+        return
+    if old not in source:
+        raise SystemExit(f"Patch context not found in {path}: {old!r}")
+    target.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
+# WorldSession: make source status explicit and enforce it in the save/edit boundary.
+replace_once(
+    "src/include/controller/worldsession.h",
+    '    Q_PROPERTY(bool canSave READ canSave NOTIFY canSaveChanged)\n',
+    '    Q_PROPERTY(bool canSave READ canSave NOTIFY canSaveChanged)\n'
+    '    Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)\n',
+)
+replace_once(
+    "src/include/controller/worldsession.h",
+    '    bool canSave() const { return ready() && !saving() && !voxel_view_.busy() && !voxel_view_.importPreviewActive(); }\n',
+    '    bool canSave() const { return !read_only_source_ && ready() && !saving() && !voxel_view_.busy() && !voxel_view_.importPreviewActive(); }\n'
+    '    bool readOnlySource() const { return read_only_source_; }\n'
+    '    void setReadOnlySource(bool value);\n',
+)
+replace_once(
+    "src/include/controller/worldsession.h",
+    '    void canSaveChanged();\n',
+    '    void canSaveChanged();\n    void readOnlySourceChanged();\n',
+)
+replace_once(
+    "src/include/controller/worldsession.h",
+    '    bool closing_{false};\n',
+    '    bool closing_{false};\n    bool read_only_source_{false};\n',
+)
+replace_once(
+    "src/include/controller/worldsession.h",
+    '    [[nodiscard]] bool titleBarSaveVisible() const override { return true; }\n',
+    '    [[nodiscard]] bool titleBarSaveVisible() const override { return !read_only_source_; }\n',
+)
+replace_once(
+    "src/controller/worldsession.cpp",
+    '    const auto refreshVoxelEditingState = [this] {\n',
+    '    const auto refreshVoxelEditingState = [this] {\n',
+)
+replace_once(
+    "src/controller/worldsession.cpp",
+    '        map_controller_.setEditingBlocked(closing_ || saving() || (voxel_view_.busy() && !voxel_view_.loading()) ||\n'
+    '                                          voxel_view_.importPreviewActive());\n',
+    '        map_controller_.setEditingBlocked(read_only_source_ || closing_ || saving() ||\n'
+    '                                          (voxel_view_.busy() && !voxel_view_.loading()) || voxel_view_.importPreviewActive());\n',
+)
+replace_once(
+    "src/controller/worldsession.cpp",
+    '    map_controller_.setLevelLoader(loader_.get());\n',
+    '    map_controller_.setLevelLoader(loader_.get());\n'
+    '    map_controller_.setEditingBlocked(read_only_source_);\n',
+)
+replace_once(
+    "src/controller/worldsession.cpp",
+    'bool WorldSession::commit() {\n    if (closing_ || saving()) return false;\n',
+    'bool WorldSession::commit() {\n'
+    '    if (read_only_source_) {\n'
+    '        emit saveFailed(tr("This source world is read-only. Switch back to the destination world to apply changes."));\n'
+    '        return true;\n'
+    '    }\n'
+    '    if (closing_ || saving()) return false;\n',
+)
+replace_once(
+    "src/controller/worldsession.cpp",
+    'void WorldSession::setState(State state) {\n',
+    'void WorldSession::setReadOnlySource(bool value) {\n'
+    '    if (read_only_source_ == value) return;\n'
+    '    read_only_source_ = value;\n'
+    '    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
+    '    else map_controller_.setEditingBlocked(closing_ || saving());\n'
+    '    emit readOnlySourceChanged();\n'
+    '    emit canSaveChanged();\n'
+    '    emit titleBarActionsChanged();\n'
+    '}\n\n'
+    'void WorldSession::setState(State state) {\n',
+)
+
+# AppController: use the existing streamed .mcworld importer, then protect the
+# resulting app-private source copy as a non-editable source session.
+replace_once(
+    "src/include/controller/appcontroller.h",
+    '    Q_INVOKABLE void openMcworldFile(const QUrl& url);\n',
+    '    Q_INVOKABLE void openMcworldFile(const QUrl& url);\n'
+    '    Q_INVOKABLE void openSourceMcworldFile(const QUrl& url);\n',
+)
+replace_once(
+    "src/include/controller/appcontroller.h",
+    '    WorldFileCompletion world_file_completion_;\n',
+    '    WorldFileCompletion world_file_completion_;\n'
+    '    bool source_world_pending_{false};\n',
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    '    if (auto* session = sessions_.openWorld(path, title)) {\n'
+    '        if (auto* world = qobject_cast<WorldSession*>(session)) world->ensureTerrainData();\n'
+    '        setWorkspaceOpen(true);\n'
+    '    }\n',
+    '    if (auto* session = sessions_.openWorld(path, title)) {\n'
+    '        if (auto* world = qobject_cast<WorldSession*>(session)) {\n'
+    '            world->ensureTerrainData();\n'
+    '            if (source_world_pending_) {\n'
+    '                world->setReadOnlySource(true);\n'
+    '                notifications_.info(tr("Source world opened read-only. Select an area and export it as a structure, then switch back to your destination world."));\n'
+    '                source_world_pending_ = false;\n'
+    '            }\n'
+    '        }\n'
+    '        setWorkspaceOpen(true);\n'
+    '    }\n',
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    'void AppController::openMcworldFile(const QUrl& url) { importWorldToInternal(url, true); }\n',
+    'void AppController::openMcworldFile(const QUrl& url) { importWorldToInternal(url, true); }\n'
+    'void AppController::openSourceMcworldFile(const QUrl& url) {\n'
+    '    if (url.isEmpty() || !checkWorldFileOperationIdle()) return;\n'
+    '    source_world_pending_ = true;\n'
+    '    importWorldToInternal(url, true);\n'
+    '}\n',
+)
+# Clear the pending mode if the import fails, so a later ordinary world is not
+# accidentally marked read-only.
+replace_once(
+    "src/controller/appcontroller.cpp",
+    '            if (!error.isEmpty()) {\n'
+    '                notifications_.error(tr("Import failed"), import_name, error);\n'
+    '                return;\n'
+    '            }\n',
+    '            if (!error.isEmpty()) {\n'
+    '                source_world_pending_ = false;\n'
+    '                notifications_.error(tr("Import failed"), import_name, error);\n'
+    '                return;\n'
+    '            }\n',
+)
+
+# Add a dedicated source-world picker to the world landing screen.
+replace_once(
+    "src/qml/WorldListPage.qml",
+    '    FileUrlDialog {\n'
+    '        id: openFileDialog\n'
+    '        title: qsTr("Open file")\n'
+    '        fileMode: FileDialog.OpenFile\n'
+    '        nameFilters: FileDialogSupport.minecraftFileFilters\n'
+    '        onAccepted: App.openFile(selectedUrl)\n'
+    '    }\n',
+    '    FileUrlDialog {\n'
+    '        id: openFileDialog\n'
+    '        title: qsTr("Open file")\n'
+    '        fileMode: FileDialog.OpenFile\n'
+    '        nameFilters: FileDialogSupport.minecraftFileFilters\n'
+    '        onAccepted: App.openFile(selectedUrl)\n'
+    '    }\n\n'
+    '    FileUrlDialog {\n'
+    '        id: sourceWorldDialog\n'
+    '        title: qsTr("Choose source .mcworld")\n'
+    '        fileMode: FileDialog.OpenFile\n'
+    '        nameFilters: FileDialogSupport.mcworldFilters\n'
+    '        onAccepted: App.openSourceMcworldFile(selectedUrl)\n'
+    '    }\n',
+)
+replace_once(
+    "src/qml/WorldListPage.qml",
+    '                AppListRow {\n'
+    '                    width: welcomeActions.actionWidth\n'
+    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
+    '                    stacked: Theme.compact\n'
+    '                    iconName: "new_file"\n',
+    '                AppListRow {\n'
+    '                    width: welcomeActions.actionWidth\n'
+    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
+    '                    stacked: Theme.compact\n'
+    '                    iconName: "world_list"\n'
+    '                    label: qsTr("Import source world")\n'
+    '                    detail: Theme.compact ? "" : qsTr("Open another .mcworld read-only to extract a region")\n'
+    '                    onClicked: sourceWorldDialog.open()\n'
+    '                }\n'
+    '                AppListRow {\n'
+    '                    width: welcomeActions.actionWidth\n'
+    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
+    '                    stacked: Theme.compact\n'
+    '                    iconName: "new_file"\n',
+)
+print("Read-only source-world import entry point and landing-page action integrated.")
