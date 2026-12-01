@@ -152,7 +152,7 @@ marker="""\nvoid BlockVolumeController::applyMutation(const BlockVolumeMutationR
 method="""\nbool BlockVolumeController::deleteEntitiesInVolumeAsync(const QVector3D& minimum, const QVector3D& maximum) {
     const auto bounds = selectionBounds(minimum, maximum);
     if (!blockVolumeEditingEnabled() || busy() || !bounds) return false;
-    logBlockBoundsEvent(loguru::Verbosity_INFO, "started", "entity delete", *bounds);
+    LOG_F(INFO, "3D entity delete started: bounds=%s", bounds->to_string().c_str());
     auto* source = source_.get();
     const auto finish = [this](const BlockVolumeMutationResult& result) {
         applyMutation(result, tr("Could not delete entities in the selected area."), false);
