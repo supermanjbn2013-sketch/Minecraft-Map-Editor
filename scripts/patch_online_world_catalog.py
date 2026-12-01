@@ -42,6 +42,7 @@ signals:
     void downloadingChanged();
     void downloadProgressChanged();
     void statusChanged();
+    void worldReadyToOpen(const QString& localUrl);
 private:
     QString rootDirectory() const;
     QString manifestPath() const;
@@ -531,7 +532,8 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     } else {
         library_ = updated;
         emit downloadedWorldsChanged();
-        setStatus(tr("%1 added to My World Library.").arg(item.value(QStringLiteral("title")).toString()));
+        setStatus(tr("%1 added to My World Library. Opening it now…").arg(item.value(QStringLiteral("title")).toString()));
+        emit worldReadyToOpen(QUrl::fromLocalFile(finalPath).toString());
     }
     setDownloading(false);
 }
@@ -613,6 +615,10 @@ panel = r"""
                 implicitHeight: onlineCatalogColumn.implicitHeight + Theme.gapLarge * 2
                 Column {
                     id: onlineCatalogColumn
+                    Connections {
+                        target: App.onlineWorldCatalog
+                        function onWorldReadyToOpen(localUrl) { App.openFile(localUrl) }
+                    }
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
@@ -707,7 +713,7 @@ panel = r"""
                                 }
                                 Button {
                                     id: onlineDownloadButton
-                                    text: qsTr("Download")
+                                    text: qsTr("Download & Open")
                                     enabled: !App.onlineWorldCatalog.downloading
                                     anchors.verticalCenter: parent.verticalCenter
                                     onClicked: App.onlineWorldCatalog.downloadWorld(modelData.id)
