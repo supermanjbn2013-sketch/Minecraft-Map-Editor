@@ -60,6 +60,10 @@ jobs:
 
       - name: Audit animated app intro and selectable themes
         run: python3 scripts/audit_opening_animation_and_themes.py
+      - name: Add selected-area entity deletion
+        run: python3 scripts/patch_entity_area_deletion.py
+      - name: Audit selected-area entity deletion
+        run: python3 scripts/audit_entity_area_deletion.py
 
       - name: Add local structure library screen
         run: python3 scripts/patch_local_structure_library_ui.py
