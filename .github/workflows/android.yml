@@ -55,6 +55,8 @@ jobs:
         run: python3 scripts/patch_source_world_import.py
       - name: Add direct source-region handoff
         run: python3 scripts/patch_source_region_handoff.py
+      - name: Clarify same-world structure copy and paste
+        run: python3 scripts/patch_same_world_structure_copy.py
       - name: Add top-down 2D placement preview
         run: python3 scripts/patch_placement_2d_preview.py
       - name: Add terrain-edge blending
@@ -66,6 +68,8 @@ jobs:
         run: python3 scripts/audit_placement_2d_preview.py
       - name: Audit direct source-region handoff
         run: python3 scripts/audit_source_region_handoff.py
+      - name: Audit same-world structure copy and XYZ placement
+        run: python3 scripts/audit_same_world_structure_copy.py
 
       - name: Audit read-only source-world import safeguards
         run: python3 scripts/audit_source_world_import.py
@@ -152,7 +156,7 @@ jobs:
         run: bash scripts/package_android_debug.sh
 
       - name: Upload installable debug APK (final release only)
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: minecraft-map-editor-android-debug-apk
