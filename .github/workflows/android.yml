@@ -45,6 +45,11 @@ jobs:
         run: python3 scripts/patch_source_region_handoff.py
       - name: Add top-down 2D placement preview
         run: python3 scripts/patch_placement_2d_preview.py
+      - name: Add terrain-edge blending
+        run: python3 scripts/patch_terrain_edge_blending.py
+
+      - name: Audit terrain-edge blending
+        run: python3 scripts/audit_terrain_edge_blending.py
       - name: Audit top-down 2D placement preview
         run: python3 scripts/audit_placement_2d_preview.py
       - name: Audit direct source-region handoff
