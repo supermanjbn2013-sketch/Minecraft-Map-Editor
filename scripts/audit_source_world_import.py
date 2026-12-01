@@ -70,8 +70,6 @@ def main() -> int:
         "world->setReadOnlySource(true);",
         "source_world_pending_ = false;",
         "LevelOperator::extractToInternal(url, target)",
-        "source_world_pending_ = false;\n                notifications_.error(tr(\"Import failed\"), import_name, error);",
-        "source_world_pending_ = false;\n        notifications_.error(tr(\"Import failed\"), {}, tr(\"No source file was provided.\"));",
     ))
     require("src/include/model/voxelviewstate.h", (
         "bool setImportPosition(const QVector3D& minimum, const QVector3D& modelSize);",
