@@ -268,7 +268,7 @@ void OnlineWorldCatalog::refreshCatalog() {
             static const QSet<QString> categories{QStringLiteral("city"), QStringLiteral("village"),
                 QStringLiteral("castle"), QStringLiteral("terrain"), QStringLiteral("structure"), QStringLiteral("other")};
             const bool invalidPreview = item.contains(QStringLiteral("previewImageUrl")) &&
-                (!item.value(QStringLiteral("previewImageUrl")).isString() ||
+                (!item.value(QStringLiteral("previewImageUrl")).isString() || !preview.isValid() ||
                  preview.scheme() != QStringLiteral("https") || preview.host().isEmpty() || !preview.userInfo().isEmpty());
             const bool invalidChecksum = item.contains(QStringLiteral("sha256")) &&
                 (!item.value(QStringLiteral("sha256")).isString() || !validHash.match(checksum).hasMatch());
@@ -277,7 +277,7 @@ void OnlineWorldCatalog::refreshCatalog() {
                 description.size() > 1000 || !item.value(QStringLiteral("description")).isString() ||
                 !item.value(QStringLiteral("creator")).isString() || !item.value(QStringLiteral("title")).isString() ||
                 !categories.contains(category) || invalidChecksum ||
-                invalidPreview || download.scheme() != QStringLiteral("https") || download.host().isEmpty() ||
+                invalidPreview || !download.isValid() || download.scheme() != QStringLiteral("https") || download.host().isEmpty() ||
                 !download.userInfo().isEmpty()) {
                 setStatus(tr("The online catalog contains an invalid or duplicate entry."));
                 return;
@@ -304,8 +304,8 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
     }
     const QUrl url(item.value(QStringLiteral("downloadUrl")).toString());
     static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
-    if (item.isEmpty() || !validId.match(id).hasMatch() ||
-        url.scheme() != QStringLiteral("https") || url.host().isEmpty()) {
+    if (item.isEmpty() || !validId.match(id).hasMatch() || !url.isValid() ||
+        url.scheme() != QStringLiteral("https") || url.host().isEmpty() || !url.userInfo().isEmpty()) {
         setStatus(tr("This catalog entry has no valid HTTPS download."));
         return;
     }
