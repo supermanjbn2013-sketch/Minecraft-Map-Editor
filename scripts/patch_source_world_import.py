@@ -161,6 +161,7 @@ replace_once(
     '            world->ensureTerrainData();\n'
     '            if (source_world_pending_) {\n'
     '                world->setReadOnlySource(true);\n'
+    '                world->setTitle(tr("Source: %1").arg(world->title()));\n'
     '                notifications_.info(tr("Source world opened read-only. Select an area and export it as a structure, then switch back to your destination world."));\n'
     '                source_world_pending_ = false;\n'
     '            }\n'
@@ -180,6 +181,33 @@ replace_once(
     '    importWorldToInternal(url, true);\n'
     '}\n',
 )
+# Clear the pending flag on validation failures before an asynchronous
+# extraction is started.
+replace_once(
+    "src/controller/appcontroller.cpp",
+    '    if (url.isEmpty()) {\n'
+    '        notifications_.error(tr("Import failed"), {}, tr("No source file was provided."));\n',
+    '    if (url.isEmpty()) {\n'
+    '        source_world_pending_ = false;\n'
+    '        notifications_.error(tr("Import failed"), {}, tr("No source file was provided."));\n',
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    '    if (source.isEmpty()) {\n'
+    '        notifications_.error(tr("Import failed"), import_name, tr("The selected file location could not be identified."));\n',
+    '    if (source.isEmpty()) {\n'
+    '        source_world_pending_ = false;\n'
+    '        notifications_.error(tr("Import failed"), import_name, tr("The selected file location could not be identified."));\n',
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    '    if (target.isEmpty()) {\n'
+    '        notifications_.error(tr("Import failed"), import_name, tr("Could not create a destination path for the imported world."));\n',
+    '    if (target.isEmpty()) {\n'
+    '        source_world_pending_ = false;\n'
+    '        notifications_.error(tr("Import failed"), import_name, tr("Could not create a destination path for the imported world."));\n',
+)
+
 # Clear the pending mode if this specific import fails, so a later ordinary
 # world is not accidentally marked read-only.
 replace_once(
