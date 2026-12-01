@@ -167,14 +167,22 @@ bool StructureLibrary::removeStructure(const QString& id) {
         fileName.contains(QLatin1Char('\\'))) { setError(tr("The selected structure was not found or its path is unsafe.")); return false; }
     const QString root = QFileInfo(rootDirectory()).canonicalFilePath();
     const QString path = QFileInfo(QDir(rootDirectory()).filePath(fileName)).canonicalFilePath();
-    if (path.isEmpty() || !path.startsWith(root + QLatin1Char('/')) || !QFile::remove(path)) {
-        setError(tr("Could not safely delete the library copy.")); return false;
+    if (path.isEmpty() || !path.startsWith(root + QLatin1Char('/')) || !QFileInfo(path).isFile()) {
+        setError(tr("Could not safely locate the library copy.")); return false;
+    }
+    const QString stagedPath = path + QStringLiteral(".deleting");
+    if (QFile::exists(stagedPath) || !QFile::rename(path, stagedPath)) {
+        setError(tr("Could not stage the library copy for deletion.")); return false;
     }
     QSaveFile manifest(manifestPath());
     const auto bytes = QJsonDocument(QJsonObject{{QStringLiteral("schemaVersion"), 1},
         {QStringLiteral("structures"), kept}}).toJson(QJsonDocument::Indented);
     if (!manifest.open(QIODevice::WriteOnly) || manifest.write(bytes) != bytes.size() || !manifest.commit()) {
+        QFile::rename(stagedPath, path);
         setError(tr("Could not update the structure library index.")); return false;
+    }
+    if (!QFile::remove(stagedPath)) {
+        setError(tr("The structure was removed from the library, but its private file could not be cleaned up."));
     }
     emit entriesChanged();
     return true;
