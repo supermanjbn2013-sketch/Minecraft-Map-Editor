@@ -58,7 +58,7 @@ A simple rectangular paste with a dirt border is not acceptable as terrain blend
 
 ### D. Safety and compatibility gates
 
-- Work on a copy or recoverable snapshot, never the only copy of the user's world.
+- Apply edits directly to the currently opened destination world. Do not create a second edited world or an automatic backup; the user keeps their own backup before importing.
 - Preflight every affected chunk and fail the whole placement before mutating if any required chunk cannot be read.
 - Add deterministic tests for negative coordinates, chunk boundaries, height ranges, rotation, block entities, malformed source data, and blend-band protection.
 - Test save, close, reopen, and Minecraft load on disposable worlds from the exact target Bedrock version.
