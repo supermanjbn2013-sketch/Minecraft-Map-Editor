@@ -136,19 +136,27 @@ replace_once(
     '    importWorldToInternal(url, true);\n'
     '}\n',
 )
-# Clear the pending mode if the import fails, so a later ordinary world is not
-# accidentally marked read-only.
+# Clear the pending mode if this specific import fails, so a later ordinary
+# world is not accidentally marked read-only.
 replace_once(
     "src/controller/appcontroller.cpp",
+    '        [this, target, import_name](const QString& error) {\n'
     '            if (!error.isEmpty()) {\n'
     '                notifications_.error(tr("Import failed"), import_name, error);\n'
     '                return;\n'
-    '            }\n',
+    '            }\n'
+    '            notifications_.info(tr("Import successful"));\n'
+    '            openWorld(target);\n'
+    '        },\n',
+    '        [this, target, import_name](const QString& error) {\n'
     '            if (!error.isEmpty()) {\n'
     '                source_world_pending_ = false;\n'
     '                notifications_.error(tr("Import failed"), import_name, error);\n'
     '                return;\n'
-    '            }\n',
+    '            }\n'
+    '            notifications_.info(tr("Import successful"));\n'
+    '            openWorld(target);\n'
+    '        },\n',
 )
 
 # Add a dedicated source-world picker to the world landing screen.
