@@ -1,0 +1,44 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("catalog_validator", ROOT / "scripts" / "validate_online_world_catalog.py")
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class OnlineWorldCatalogTests(unittest.TestCase):
+    def test_initial_catalog_is_valid_and_empty(self):
+        data = __import__("json").loads((ROOT / "catalog" / "worlds.json").read_text(encoding="utf-8"))
+        MODULE.validate(data)
+        self.assertEqual(data["worlds"], [])
+
+    def test_valid_entry(self):
+        MODULE.validate({"schemaVersion": 1, "worlds": [{
+            "id": "starter-city-01", "title": "Starter City", "creator": "User",
+            "category": "city", "description": "Example listing.",
+            "downloadUrl": "https://example.org/starter-city.mcworld"
+        }]})
+
+    def test_rejects_duplicate_ids(self):
+        entry = {"id": "same", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry, dict(entry)]})
+
+    def test_rejects_non_https_download(self):
+        entry = {"id": "unsafe", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "http://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_unsafe_id(self):
+        entry = {"id": "../escape", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "safe"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+
+if __name__ == "__main__":
+    unittest.main()
