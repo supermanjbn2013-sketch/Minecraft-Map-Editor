@@ -198,13 +198,19 @@ void OnlineWorldCatalog::refreshCatalog() {
         catalogBytes->append(chunk);
     });
     connect(reply, &QNetworkReply::finished, this, [this, reply, catalogBytes] {
-        catalogBytes->append(reply->readAll());
+        const QByteArray tail = reply->readAll();
+        constexpr qsizetype maximumCatalogBytes = 1024 * 1024;
+        if (catalogBytes->size() > maximumCatalogBytes - tail.size())
+            reply->setProperty("catalogTooLarge", true);
+        else
+            catalogBytes->append(tail);
         const auto data = *catalogBytes;
         const auto error = reply->error();
         const auto message = reply->errorString();
+        const bool catalogTooLarge = reply->property("catalogTooLarge").toBool();
         reply->deleteLater();
         setLoading(false);
-        if (reply->property("catalogTooLarge").toBool()) {
+        if (catalogTooLarge) {
             setStatus(tr("Catalog rejected: manifest exceeds the 1 MiB size limit."));
             return;
         }
@@ -221,6 +227,10 @@ void OnlineWorldCatalog::refreshCatalog() {
             return;
         }
         const QJsonArray incoming = doc.object().value(QStringLiteral("worlds")).toArray();
+        if (incoming.size() > 5000) {
+            setStatus(tr("Catalog rejected: no more than 5,000 entries are allowed."));
+            return;
+        }
         QSet<QString> ids;
         for (const auto& value : incoming) {
             if (!value.isObject()) {
@@ -241,13 +251,17 @@ void OnlineWorldCatalog::refreshCatalog() {
             static const QSet<QString> categories{QStringLiteral("city"), QStringLiteral("village"),
                 QStringLiteral("castle"), QStringLiteral("terrain"), QStringLiteral("structure"), QStringLiteral("other")};
             const bool invalidPreview = item.contains(QStringLiteral("previewImageUrl")) &&
-                (preview.scheme() != QStringLiteral("https") || preview.host().isEmpty());
+                (!item.value(QStringLiteral("previewImageUrl")).isString() ||
+                 preview.scheme() != QStringLiteral("https") || preview.host().isEmpty() || !preview.userInfo().isEmpty());
+            const bool invalidChecksum = item.contains(QStringLiteral("sha256")) &&
+                (!item.value(QStringLiteral("sha256")).isString() || !validHash.match(checksum).hasMatch());
             if (!validId.match(id).hasMatch() || ids.contains(id) || title.trimmed().isEmpty() ||
                 title.size() > 120 || creator.trimmed().isEmpty() || creator.size() > 80 ||
                 description.size() > 1000 || !item.value(QStringLiteral("description")).isString() ||
                 !item.value(QStringLiteral("creator")).isString() || !item.value(QStringLiteral("title")).isString() ||
-                !categories.contains(category) || (!checksum.isEmpty() && !validHash.match(checksum).hasMatch()) ||
-                invalidPreview || download.scheme() != QStringLiteral("https") || download.host().isEmpty()) {
+                !categories.contains(category) || invalidChecksum ||
+                invalidPreview || download.scheme() != QStringLiteral("https") || download.host().isEmpty() ||
+                !download.userInfo().isEmpty()) {
                 setStatus(tr("The online catalog contains an invalid or duplicate entry."));
                 return;
             }
