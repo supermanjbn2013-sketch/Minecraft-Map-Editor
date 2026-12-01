@@ -61,6 +61,37 @@ class OnlineWorldCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid port"):
             MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
 
+    def test_rejects_unknown_listing_fields(self):
+        entry = {"id": "unknown-field", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld", "extra": "not allowed"}
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_empty_title(self):
+        entry = {"id": "empty-title", "title": " ", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "title"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_oversized_description(self):
+        entry = {"id": "long-description", "title": "A", "creator": "B", "category": "other",
+                 "description": "x" * 1001, "downloadUrl": "https://example.org/a.mcworld"}
+        with self.assertRaisesRegex(ValueError, "description"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_invalid_sha256(self):
+        entry = {"id": "bad-sha", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld", "sha256": "1234"}
+        with self.assertRaisesRegex(ValueError, "sha256"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_non_https_preview_image(self):
+        entry = {"id": "bad-preview", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org/a.mcworld",
+                 "previewImageUrl": "http://example.org/preview.png"}
+        with self.assertRaisesRegex(ValueError, "previewImageUrl"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
     def test_rejects_credentials_in_download_url(self):
         entry = {"id": "credential-url", "title": "A", "creator": "B", "category": "other",
                  "description": "", "downloadUrl": "https://user:pass@example.org/a.mcworld"}
