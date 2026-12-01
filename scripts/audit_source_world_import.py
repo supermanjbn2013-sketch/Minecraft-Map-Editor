@@ -50,6 +50,21 @@ def main() -> int:
         "source_world_pending_ = false;",
         "LevelOperator::extractToInternal(url, target)",
     ))
+    require("src/include/model/voxelviewstate.h", (
+        "bool setImportPosition(const QVector3D& minimum, const QVector3D& modelSize);",
+    ))
+    require("src/model/voxelviewstate.cpp", (
+        "bool VoxelViewState::setImportPosition(const QVector3D& minimum, const QVector3D& modelSize)",
+        "voxel_selection::clamp(requested, modelSize)",
+    ))
+    require("src/qml/voxelquickitem.h", (
+        "Q_INVOKABLE void setImportPosition(const QVector3D& minimum);",
+    ))
+    require("src/qml/VoxelSelectionSection.qml", (
+        'objectName: "voxelImportPlacementCoordinates"',
+        'objectName: "voxelImportPosition" + ["X", "Y", "Z"][axis]',
+        "section.camera.setImportPosition(Qt.vector3d(next[0], next[1], next[2]))",
+    ))
     require("src/qml/VoxelStructureSection.qml", (
         "signal importWorldRequested",
         'objectName: "voxelImportWorld"',
