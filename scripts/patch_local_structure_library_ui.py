@@ -43,7 +43,7 @@ dialogs = r"""
         fileMode: FileDialog.OpenFile
         nameFilters: FileDialogSupport.mcstructureFilters
         onAccepted: {
-            const importedId = App.structureLibrary.importStructure(selectedUrl, "", structureCategory.currentText)
+            const importedId = App.structureLibrary.importStructure(selectedUrl, "", structureCategory.currentValue)
             if (!importedId)
                 App.notifications.error(qsTr("Structure import failed"), "", App.structureLibrary.lastError)
             else
@@ -127,7 +127,17 @@ ui = r"""
                         }
                         ComboBox {
                             id: structureCategory
-                            model: ["village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress", "other"]
+                            model: [
+                                {text: qsTr("Villages"), value: "village"}, {text: qsTr("Cities"), value: "city"},
+                                {text: qsTr("Mansions"), value: "mansion"}, {text: qsTr("Castles"), value: "castle"},
+                                {text: qsTr("Modern mansions"), value: "modern_mansion"}, {text: qsTr("Modern cities"), value: "modern_city"},
+                                {text: qsTr("Big houses"), value: "big_house"}, {text: qsTr("Beautiful terrain"), value: "terrain"},
+                                {text: qsTr("Skyscrapers"), value: "skyscraper"}, {text: qsTr("Underground cities"), value: "underground_city"},
+                                {text: qsTr("Tree houses"), value: "tree_house"}, {text: qsTr("Medieval villages"), value: "medieval_village"},
+                                {text: qsTr("Fortresses"), value: "fortress"}, {text: qsTr("Other"), value: "other"}
+                            ]
+                            textRole: "text"
+                            valueRole: "value"
                             currentIndex: 0
                             width: Math.min(parent.width - 80, Theme.ui(190))
                         }
@@ -147,10 +157,20 @@ ui = r"""
                         }
                         ComboBox {
                             id: structureFilterCategory
-                            model: ["all", "village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress"]
+                            model: [
+                                {text: qsTr("All categories"), value: "all"}, {text: qsTr("Villages"), value: "village"},
+                                {text: qsTr("Cities"), value: "city"}, {text: qsTr("Mansions"), value: "mansion"},
+                                {text: qsTr("Castles"), value: "castle"}, {text: qsTr("Modern mansions"), value: "modern_mansion"},
+                                {text: qsTr("Modern cities"), value: "modern_city"}, {text: qsTr("Big houses"), value: "big_house"},
+                                {text: qsTr("Beautiful terrain"), value: "terrain"}, {text: qsTr("Skyscrapers"), value: "skyscraper"},
+                                {text: qsTr("Underground cities"), value: "underground_city"}, {text: qsTr("Tree houses"), value: "tree_house"},
+                                {text: qsTr("Medieval villages"), value: "medieval_village"}, {text: qsTr("Fortresses"), value: "fortress"}
+                            ]
+                            textRole: "text"
+                            valueRole: "value"
                             currentIndex: 0
                             width: Math.min(parent.width - 60, Theme.ui(220))
-                            onCurrentTextChanged: page.structureFilterCategory = currentText
+                            onCurrentValueChanged: page.structureFilterCategory = currentValue
                         }
                     }
                     Text {
