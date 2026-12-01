@@ -70,6 +70,69 @@ replace_once(
     "}\n\n"
     "void GlobalDataController::start(AsyncLevelLoader* loader, bl::nbt::compound_tag* level_dat_root) {\n",
 )
+# Protect chunk-editor NBT documents and hardcoded-spawn-area edits too.
+replace_once(
+    "src/include/controller/chunkeditorcontroller.h",
+    "    Q_PROPERTY(bool hasChunk READ hasChunk NOTIFY chunkChanged)\n",
+    "    Q_PROPERTY(bool hasChunk READ hasChunk NOTIFY chunkChanged)\n"
+    "    Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)\n",
+)
+replace_once(
+    "src/include/controller/chunkeditorcontroller.h",
+    "    void setLoader(AsyncLevelLoader* loader);\n",
+    "    void setLoader(AsyncLevelLoader* loader);\n    void setReadOnlySource(bool value);\n"
+    "    [[nodiscard]] bool readOnlySource() const { return read_only_source_; }\n",
+)
+replace_once(
+    "src/include/controller/chunkeditorcontroller.h",
+    "    void chunkChanged();\n",
+    "    void chunkChanged();\n    void readOnlySourceChanged();\n",
+)
+replace_once(
+    "src/include/controller/chunkeditorcontroller.h",
+    "    bool hsa_dirty_{false};\n",
+    "    bool hsa_dirty_{false};\n    bool read_only_source_{false};\n",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "void ChunkEditorController::setLoader(AsyncLevelLoader* loader) {\n",
+    "void ChunkEditorController::setReadOnlySource(bool value) {\n"
+    "    if (read_only_source_ == value) return;\n"
+    "    read_only_source_ = value;\n"
+    "    entities_document_.setReadOnly(value);\n"
+    "    block_entities_document_.setReadOnly(value);\n"
+    "    pending_ticks_document_.setReadOnly(value);\n"
+    "    emit readOnlySourceChanged();\n"
+    "}\n\n"
+    "void ChunkEditorController::setLoader(AsyncLevelLoader* loader) {\n",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "    if (!has_chunk_ || !supportedHsaType(static_cast<bl::HSAType>(type))",
+    "    if (read_only_source_ || !has_chunk_ || !supportedHsaType(static_cast<bl::HSAType>(type))",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "    if (!has_chunk_ || index < 0 || index >= static_cast<int>(hsa_areas_.size()) || minX > maxX",
+    "    if (read_only_source_ || !has_chunk_ || index < 0 || index >= static_cast<int>(hsa_areas_.size()) || minX > maxX",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "    if (!has_chunk_ || index < 0 || index >= static_cast<int>(hsa_areas_.size())) return false;\n"
+    "    if (!supportedHsaType(static_cast<bl::HSAType>(type))) return false;\n",
+    "    if (read_only_source_ || !has_chunk_ || index < 0 || index >= static_cast<int>(hsa_areas_.size())) return false;\n"
+    "    if (!supportedHsaType(static_cast<bl::HSAType>(type))) return false;\n",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "bool ChunkEditorController::removeHsa(int index) {\n    if (!has_chunk_",
+    "bool ChunkEditorController::removeHsa(int index) {\n    if (read_only_source_ || !has_chunk_",
+)
+replace_once(
+    "src/controller/chunkeditorcontroller.cpp",
+    "bool ChunkEditorController::saveToCache() {\n    if (!dirty()) return true;\n",
+    "bool ChunkEditorController::saveToCache() {\n    if (read_only_source_) return false;\n    if (!dirty()) return true;\n",
+)
 # WorldSession: make source status explicit and enforce it in the save/edit boundary.
 # Numeric X/Y/Z placement for an imported preview. The selection remains a
 # fixed-size box while its origin is adjusted; the bounds are clamped so the
@@ -279,7 +342,7 @@ replace_once(
     'void WorldSession::setReadOnlySource(bool value) {\n'
     '    if (read_only_source_ == value) return;\n'
     '    read_only_source_ = value;\n'
-    '    voxel_view_.setReadOnlySource(read_only_source_);\n    global_data_.setReadOnly(read_only_source_);\n    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
+    '    voxel_view_.setReadOnlySource(read_only_source_);\n    global_data_.setReadOnly(read_only_source_);\n    chunk_editor_.setReadOnlySource(read_only_source_);\n    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
     '    else map_controller_.setEditingBlocked(closing_ || saving());\n'
     '    emit readOnlySourceChanged();\n'
     '    emit canSaveChanged();\n'
