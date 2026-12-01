@@ -29,7 +29,7 @@ def main() -> int:
         "source_world_session_ = world",
         "bool AppController::sendSourceSelectionToDestination(",
         "sourceVoxel->exportMcstructure(output, minimum, maximum, options)",
-        "destination->voxelView()->importStructure(output)",
+        "destinationVoxel->importStructure(output)",
         "sessions_.setActiveIndex(index)",
     ))
     require("src/qml/VoxelStructureSection.qml", (
