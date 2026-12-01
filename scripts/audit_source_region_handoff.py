@@ -27,6 +27,7 @@ def main() -> int:
     require("src/controller/appcontroller.cpp", (
         "source_world_session_ = nullptr;",
         "source_world_destination_ = qobject_cast<WorldSession*>(sessions_.activeSession())",
+        "Open and load the destination world before choosing a source world.",
         "source_world_session_ = world",
         "if (source_world_destination_ == world)",
         "The selected source world is already the destination world.",
