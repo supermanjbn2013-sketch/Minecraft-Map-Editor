@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Fail CI if the online world catalog patch is incomplete or unsafe."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def require(path, *needles):
+    file = UP / path
+    if not file.is_file():
+        raise SystemExit(f"Missing generated integration file: {path}")
+    data = file.read_text(encoding="utf-8")
+    for needle in needles:
+        if needle not in data:
+            raise SystemExit(f"Missing catalog integration contract in {path}: {needle}")
+    return data
+
+
+header = require(
+    "src/include/controller/onlineworldcatalog.h",
+    "Q_PROPERTY(QVariantList worlds",
+    "Q_PROPERTY(QVariantList downloadedWorlds",
+    "Q_INVOKABLE void refreshCatalog()",
+    "Q_INVOKABLE void downloadWorld(const QString& id)",
+    "Q_INVOKABLE bool removeDownload(const QString& id)",
+)
+source = require(
+    "src/controller/onlineworldcatalog.cpp",
+    "NoLessSafeRedirectPolicy",
+    "QCryptographicHash::Sha256",
+    "activeFile_->cancelWriting()",
+    "QZipReader zip",
+    "level.dat",
+    "db/",
+    "saveManifest(updated)",
+    "https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/worlds.json",
+)
+if "QCryptographicHash::hash(QFile(finalPath).readAll()" in source:
+    raise SystemExit("The saved-library SHA-256 must read an opened file.")
+if "QSet<QString> ids" not in source or "validId.match(id)" not in source:
+    raise SystemExit("Catalog IDs must be validated and unique.")
+
+app_header = require(
+    "src/include/controller/appcontroller.h",
+    '#include "controller/onlineworldcatalog.h"',
+    "Q_PROPERTY(OnlineWorldCatalog* onlineWorldCatalog READ onlineWorldCatalog CONSTANT)",
+    "OnlineWorldCatalog* onlineWorldCatalog()",
+    "OnlineWorldCatalog online_world_catalog_",
+)
+app_cpp = require("src/controller/appcontroller.cpp", "online_world_catalog_(this)")
+qml = require(
+    "src/qml/WorldListPage.qml",
+    "Online World Catalog",
+    "My World Library",
+    "App.onlineWorldCatalog.refreshCatalog()",
+    "App.onlineWorldCatalog.downloadWorld(modelData.id)",
+    "App.openMcworldFile(modelData.localUrl)",
+    "App.onlineWorldCatalog.removeDownload(modelData.id)",
+)
+print("Online catalog source integration contracts passed.")
