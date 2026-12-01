@@ -9,7 +9,8 @@ header = r"""#ifndef BEDROCKMAP_STRUCTURELIBRARY_H
 #define BEDROCKMAP_STRUCTURELIBRARY_H
 #include <QObject>
 #include <QUrl>
-#include <QVariantList>\n#include <QJsonArray>
+#include <QVariantList>
+#include <QJsonArray>
 
 class StructureLibrary final : public QObject {
     Q_OBJECT
