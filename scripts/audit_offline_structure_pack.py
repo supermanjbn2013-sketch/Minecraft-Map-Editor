@@ -84,6 +84,22 @@ def verify_structure(path,entry):
     return len(raw)
 
 def main():
+    cmake=(ROOT/"upstream"/"BedrockMap"/"CMakeLists.txt").read_text(encoding="utf-8")
+    service=(ROOT/"upstream"/"BedrockMap"/"src/controller/structurelibrary.cpp").read_text(encoding="utf-8")
+    header=(ROOT/"upstream"/"BedrockMap"/"src/include/controller/structurelibrary.h").read_text(encoding="utf-8")
+    qml=(ROOT/"upstream"/"BedrockMap"/"src/qml/WorldListPage.qml").read_text(encoding="utf-8")
+    contracts={
+        "CMake resource glob":"BEDROCKMAP_STRUCTURE_RESOURCE_FILES" in cmake and "list(APPEND BEDROCKMAP_RESOURCE_FILES" in cmake,
+        "private-library seeding":"void StructureLibrary::installBundledStructures()" in service and "installBundledStructures();" in header,
+        "qrc asset source":'":/bedrockmap/structures/manifest.json"' in service,
+        "search field":"property string structureSearch" in qml and "TextField {" in qml,
+        "category filter":"structureFilterCategory" in qml and "page.filteredStructureEntries" in qml,
+        "offline preview":"App.openFile(modelData.url)" in qml,
+        "active-world placement":"App.importStructureIntoActiveWorld(modelData.url)" in qml,
+        "virtualized list":"ListView {" in qml,
+    }
+    failed=[name for name,ok in contracts.items() if not ok]
+    if failed:raise SystemExit(f"Offline library integration contract failed: {failed}")
     manifest_path=PACK/"manifest.json"
     data=json.loads(manifest_path.read_text(encoding="utf-8"))
     entries=data.get("structures",[])
