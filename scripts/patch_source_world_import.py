@@ -23,6 +23,48 @@ def replace_once(path: str, old: str, new: str) -> None:
 
 
 # WorldSession: make source status explicit and enforce it in the save/edit boundary.
+# The 3D editor must also become view/export-only in a source session.
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    '    Q_PROPERTY(bool blockVolumeEditingEnabled READ blockVolumeEditingEnabled CONSTANT)\n',
+    '    Q_PROPERTY(bool blockVolumeEditingEnabled READ blockVolumeEditingEnabled NOTIFY editingEnabledChanged)\n',
+)
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    '    void setLoader(AsyncLevelLoader* loader);\n',
+    '    void setLoader(AsyncLevelLoader* loader);\n'
+    '    void setReadOnlySource(bool value);\n',
+)
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    '    [[nodiscard]] bool blockVolumeEditingEnabled() const { return source_ && source_->blockEditingEnabled(); }\n',
+    '    [[nodiscard]] bool blockVolumeEditingEnabled() const { return source_ && source_->blockEditingEnabled() && !read_only_source_; }\n',
+)
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    '    void operationChanged();\n',
+    '    void operationChanged();\n    void editingEnabledChanged();\n',
+)
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    '    QString error_;\n',
+    '    QString error_;\n    bool read_only_source_{false};\n',
+)
+replace_once(
+    "src/controller/blockvolumecontroller.cpp",
+    '    if (!source_ || !volume_ || !import_volume_ || busy()) return false;\n',
+    '    if (!blockVolumeEditingEnabled() || !source_ || !volume_ || !import_volume_ || busy()) return false;\n',
+)
+replace_once(
+    "src/controller/blockvolumecontroller.cpp",
+    'void BlockVolumeController::setLoader(AsyncLevelLoader* loader) {\n',
+    'void BlockVolumeController::setReadOnlySource(bool value) {\n'
+    '    if (read_only_source_ == value) return;\n'
+    '    read_only_source_ = value;\n'
+    '    emit editingEnabledChanged();\n'
+    '}\n\n'
+    'void BlockVolumeController::setLoader(AsyncLevelLoader* loader) {\n',
+)
 replace_once(
     "src/include/controller/worldsession.h",
     '    Q_PROPERTY(bool canSave READ canSave NOTIFY canSaveChanged)\n',
@@ -85,7 +127,7 @@ replace_once(
     'void WorldSession::setReadOnlySource(bool value) {\n'
     '    if (read_only_source_ == value) return;\n'
     '    read_only_source_ = value;\n'
-    '    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
+    '    voxel_view_.setReadOnlySource(read_only_source_);\n    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
     '    else map_controller_.setEditingBlocked(closing_ || saving());\n'
     '    emit readOnlySourceChanged();\n'
     '    emit canSaveChanged();\n'
