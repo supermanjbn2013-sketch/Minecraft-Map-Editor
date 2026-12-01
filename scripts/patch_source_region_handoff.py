@@ -216,4 +216,16 @@ replace_once(
     "                    onImportWorldRequested: root.chooseSourceWorld()\n"
     "                    onSendSelectionRequested: App.sendSourceSelectionToDestination(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities, structureSection.includeAir, structureSection.includeStructureVoid, structureSection.newFormat)\n",
 )
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    "    Connections {\n        target: root.controller\n        function onImportPreviewChanged() {\n",
+    "    Component.onCompleted: {\n"
+    "        if (root.importPreviewActive && root.controller)\n"
+    "            root.camera.activateImportSelection(root.controller.importSize)\n"
+    "    }\n\n"
+    "    Connections {\n"
+    "        target: root.controller\n"
+    "        function onImportPreviewChanged() {\n",
+)
+
 print("Direct selected-region handoff to the open destination session integrated.")
