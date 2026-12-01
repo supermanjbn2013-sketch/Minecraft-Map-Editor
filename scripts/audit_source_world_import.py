@@ -58,6 +58,14 @@ def main() -> int:
         "voxel_selection::clamp(requested, modelSize)",
     ))
     require("src/qml/voxelquickitem.h", (
+        "Q_PROPERTY(QVector3D importSize READ importSize NOTIFY sceneChanged)",
+        "Q_INVOKABLE void setImportPosition(const QVector3D& minimum);",
+    ))
+    require("src/qml/voxelquickitem.cpp", (
+        'controller_->property("importSize").value<QVector3D>()',
+        "emit sceneChanged();",
+    ))
+    require("src/qml/voxelquickitem.h", (
         "Q_INVOKABLE void setImportPosition(const QVector3D& minimum);",
     ))
     require("src/qml/VoxelSelectionSection.qml", (
