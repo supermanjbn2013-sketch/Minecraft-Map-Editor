@@ -43,6 +43,8 @@ def main() -> int:
     ))
     require("src/qml/VoxelPreview.qml", (
         "onSendSelectionRequested: App.sendSourceSelectionToDestination(",
+        "Component.onCompleted:",
+        "root.camera.activateImportSelection(root.controller.importSize)",
     ))
     print("Direct source-region export, destination-session handoff, and import-preview contracts passed.")
     print("LIMIT: the user still confirms placement and saves the edited destination world; Minecraft PE runtime appearance is verified by the user after the final app build.")
