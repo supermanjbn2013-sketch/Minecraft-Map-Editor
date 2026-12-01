@@ -43,8 +43,12 @@ def validate(data):
                 continue
             value = item[field]
             parsed = urlparse(value) if isinstance(value, str) else None
-            if not parsed or parsed.scheme != "https" or not parsed.netloc or parsed.username is not None or parsed.password is not None:
-                raise ValueError(f"{label}.{field} must be an HTTPS URL.")
+            if not parsed or parsed.scheme != "https" or not parsed.hostname or parsed.username is not None or parsed.password is not None:
+                raise ValueError(f"{label}.{field} must be an HTTPS URL with a valid hostname.")
+            try:
+                parsed.port
+            except ValueError as exc:
+                raise ValueError(f"{label}.{field} has an invalid port.") from exc
         if "sha256" in item and (not isinstance(item["sha256"], str) or not SHA256.fullmatch(item["sha256"])):
             raise ValueError(f"{label}.sha256 must contain 64 hexadecimal characters.")
 
