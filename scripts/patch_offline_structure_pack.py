@@ -13,11 +13,31 @@ addition=anchor+'''
 file(GLOB_RECURSE BEDROCKMAP_STRUCTURE_RESOURCE_FILES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/res/structures/*.mcstructure"
     "${PROJECT_SOURCE_DIR}/res/structures/manifest.json"
-)
-list(APPEND BEDROCKMAP_RESOURCE_FILES ${BEDROCKMAP_STRUCTURE_RESOURCE_FILES})'''
+)'''
 if "BEDROCKMAP_STRUCTURE_RESOURCE_FILES" not in s:
     if anchor not in s: raise SystemExit("CMake resource glob anchor missing")
     s=s.replace(anchor,addition,1)
+resource_anchor='''qt_add_resources(BedrockMap app_assets
+    PREFIX "${BEDROCKMAP_RESOURCE_PREFIX}"
+    BASE "${PROJECT_SOURCE_DIR}/res"
+    FILES ${BEDROCKMAP_RESOURCE_FILES}
+    OPTIONS ${BEDROCKMAP_ASSET_COMPRESSION_OPTIONS}
+)'''
+resource_add=resource_anchor+'''
+
+# These .mcstructure files already contain zlib-compressed Bedrock NBT. Keep
+# their bytes intact in Qt resources instead of recompressing every asset.
+qt_add_resources(BedrockMap offline_structure_assets
+    PREFIX "${BEDROCKMAP_RESOURCE_PREFIX}"
+    BASE "${PROJECT_SOURCE_DIR}/res"
+    FILES ${BEDROCKMAP_STRUCTURE_RESOURCE_FILES}
+)'''
+if "BEDROCKMAP_STRUCTURE_RESOURCE_FILES" not in s:
+    if anchor not in s: raise SystemExit("CMake resource glob anchor missing")
+    s=s.replace(anchor,addition,1)
+if "offline_structure_assets" not in s:
+    if resource_anchor not in s: raise SystemExit("CMake app resource target anchor missing")
+    s=s.replace(resource_anchor,resource_add,1)
 cmake.write_text(s,encoding="utf-8")
 
 header=UP/"src/include/controller/structurelibrary.h"
