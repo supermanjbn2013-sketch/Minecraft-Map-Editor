@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 UP=ROOT/"upstream"/"BedrockMap"
 files={
     "operator":(UP/"src/loader/blockvolumeoperator.cpp").read_text(encoding="utf-8"),
+    "chunk_header":(UP/"bedrock-level/src/include/chunk.h").read_text(encoding="utf-8"),
     "operator_header":(UP/"src/include/loader/blockvolumeoperator.h").read_text(encoding="utf-8"),
     "source_interface":(UP/"src/include/controller/blockvolumesource.h").read_text(encoding="utf-8"),
     "world_source_header":(UP/"src/include/controller/worldvolumesource.h").read_text(encoding="utf-8"),
@@ -17,6 +18,7 @@ files={
 }
 checks={
     "dedicated entity storage operation":"BlockVolumeOperator::deleteWorldEntities" in files["operator"],
+    "mutable actor ownership access":"std::vector<bl::actor*>& entities() &" in files["chunk_header"],
     "half-open selected block bounds":"blockBounds.contains(blockPosition)" in files["operator"] and "std::floor(position.x)" in files["operator"] and "std::floor(position.y)" in files["operator"] and "std::floor(position.z)" in files["operator"],
     "actor ownership released safely":"delete actor;" in files["operator"] and "actors.erase(it)" in files["operator"],
     "no block fill in entity-only operation":files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1].count("fill_blocks") == 0,
