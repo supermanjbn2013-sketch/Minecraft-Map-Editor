@@ -616,7 +616,7 @@ panel = r"""
                                     id: libraryOpen
                                     text: qsTr("Open")
                                     anchors.verticalCenter: parent.verticalCenter
-                                    onClicked: App.openMcworldFile(modelData.localUrl)
+                                    onClicked: App.openFile(modelData.localUrl)
                                 }
                                 Button {
                                     id: libraryRemove
