@@ -62,6 +62,8 @@ jobs:
         run: python3 scripts/audit_opening_animation_and_themes.py
       - name: Replace startup screen with Minecraft voxel cinematic intro
         run: python3 scripts/patch_minecraft_cinematic_intro.py
+      - name: Add main menu and next section navigation
+        run: python3 scripts/patch_main_menu_navigation.py
 
       - name: Audit Minecraft voxel cinematic intro and block palette
         run: python3 scripts/audit_minecraft_cinematic_intro.py
