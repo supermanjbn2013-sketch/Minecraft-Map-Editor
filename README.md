@@ -125,47 +125,48 @@ The Android build now applies a small maintained patch to the pinned BedrockMap 
 The patch is applied by `scripts/patch_fit_explored_map.py` after the pinned source checkout. CI source-contract checks verify the command and toolbar action are present. This is not yet an Android runtime confirmation that every explored chunk in the user's world is indexed or painted correctly. The control fits the indexed bounding rectangle, including empty space between distant explored areas; it does not imply those intervening chunks were explored.
 
 
-## Planned feature: Import City, Village, or Terrain with Natural Edge Blending (not implemented yet)
+## ## Structure copy, cross-world import, XYZ placement, and terrain blending
 
-The requested feature is a **build/terrain importer**, not simply a whole-world overwrite. The user should be able to take a city, village, town, castle, or landscape from another Bedrock world and integrate the selected area into an existing destination world so the join does not look like a rectangular pasted cut-out.
+The editor now has source-level integrations for two structure workflows that both commit into the currently opened destination world.
 
-Required user workflow:
+### Copy and paste within the same world
 
-1. Open the destination world and choose **Import from another world**.
-2. Select a second `.mcworld` archive or accessible Bedrock world folder. Open it as a read-only source; never edit the source world.
-3. Browse the source world and select only the desired rectangular or chunk-aligned region containing the city, village, structures, or terrain. Support selecting a large area; do not require importing the entire source world.
-4. Preview the selected region over the destination map in 2D. Show its footprint, source/destination coordinates, dimension, terrain height, and collision/overlap information.
-5. Open a 3D placement preview. Allow horizontal movement and vertical height offset, with numeric controls as well as touch gestures. Keep the preview transform synchronized between 2D and 3D.
-6. Preserve the imported town/city itself: buildings, roads, interiors, decorations, and their block entities should remain intact unless the user explicitly chooses otherwise.
-7. Blend the outer terrain boundary into the destination landscape. The goal is a natural-looking transition, not a visible rectangular wall or abrupt cut line. Provide adjustable blend width and a preview before applying. Blend terrain height and surface layers (for example grass, dirt, stone, sand, and snow) with biome-aware handling where possible. Do not destructively blend through protected structures or roads inside the selected build.
-8. Require explicit confirmation and create a separate destination working copy/backup. The original destination and source worlds must remain unchanged.
-9. Apply the merge to the working copy, refresh the 2D/3D views, save, reopen, and validate the result. Export the merged world as a new `.mcworld`.
+1. Open the destination world and load a 3D area containing the structure.
+2. Enable selection in the 3D view. Drag the selection box around the desired blocks, or adjust the Start and End X/Y/Z coordinates.
+3. Tap **Copy selected area**. The selected blocks are written to the app's structure clipboard.
+4. Tap **Paste copied area**. The clipboard data opens as a movable import preview; the original blocks remain in place until confirmation.
+5. Adjust **Place at X**, **Y**, and **Z**. X and Z move the structure horizontally; Y raises or lowers it within the loaded destination model bounds.
+6. Optionally enable **Blend surrounding terrain edges** and set the blend width (0–16 blocks; default 6).
+7. Tap **Confirm import** to apply the structure and any requested terrain transition to the active destination world. Cancel discards the pending preview.
 
-Important blending behavior:
+The copy and paste actions use the same structure clipboard and import/commit path. The same terrain-blending setting is passed to clipboard pastes as well as file/source-world imports. No separate edited world is created by this workflow.
 
-- The imported build area should be treated as a protected core; blending should happen in a configurable perimeter around it.
-- Terrain transition should account for both source and destination elevations, not merely replace boundary chunks.
-- A gradual height transition can use a distance-based blend from the imported terrain edge toward the destination terrain. The user should be able to preview the proposed transition and adjust its width/strength.
-- Surface material and biome transitions should avoid obvious stripes and abrupt material changes. Biome blending must respect Bedrock's actual biome storage format.
-- Existing destination structures outside the selected perimeter must be preserved. Block entities, entities, and structure data must not be silently discarded.
-- If a safe blend cannot be produced for a particular edge, report that edge and allow placement without blending rather than corrupting world data.
+### Import a selected area from another world
 
-Implementation findings and constraints:
+1. Open and load the destination world first.
+2. Choose **Import from another world** and select a source `.mcworld`. The source session is opened read-only.
+3. Load the source 3D area and select the city, village, buildings, or terrain area with the 3D selection controls.
+4. Choose **Send selected area to destination**. The selected region is exported temporarily as a structure and handed to the already-open destination session.
+5. In the destination preview, adjust X/Y/Z and optional terrain blending, then confirm or cancel.
 
-- The pinned upstream editor already has a `.bchks` region import preview with 2D horizontal placement and drag-to-move. Its current `RegionImportController` stores target X/Z only.
-- The current commit path relocates each raw chunk horizontally and writes it into the destination. It does not load a second complete world as a source, select arbitrary source-world areas, support vertical offset, or blend terrain edges.
-- The existing 3D voxel view is a view of the destination area's blocks, not yet a transformed source-world placement preview.
-- A vertical offset cannot safely be implemented by merely changing a chunk coordinate. It must reindex subchunks and correctly transform Y-dependent terrain metadata and block/entity data, with world-height bounds and format validation.
-- Boundary blending must be a separate, testable operation around a protected build core. A simple chunk overwrite is not terrain blending and must never be presented as such.
-- This feature is not included in the current APK. No source-world area selection, vertical placement, 3D import preview, or natural edge blending is claimed until implemented and tested on copied worlds.
+The source session is not the destination. The selected source region is transferred as structure data; this is not a whole-world merge. The original source archive is not edited.
 
-Acceptance tests before release: source and destination remain unchanged; selected region bounds are exact; horizontal and vertical placement match between 2D and 3D previews; buildings and interiors in the protected core remain intact; destination structures outside the blend perimeter survive; seam blending is deterministic and adjustable; save/reopen succeeds; and Minecraft opens the exported merged copy.
+### What the placement and blending controls do
 
+- The placement preview has perspective **3D** and orthographic top-down **2D** viewing modes.
+- X/Y/Z controls reposition the preview within the loaded destination 3D model bounds.
+- Terrain blending uses the copied/imported structure's terrain surface to form a gradual height transition around its footprint.
+- Blending is bounded by the configured width (0–16 blocks). The implementation protects columns containing player-built blocks, entities, or block entities rather than treating the entire perimeter as disposable natural terrain.
+- The blend operation is applied during confirmation; the current preview modes show the structure placement, not a fully simulated rendering of every final blended terrain block.
+- This path transfers block/structure data. Do not assume biome data is copied or blended.
 
-### Current build-area transfer workflow
+### Verification status and limits
 
-The current editor already supports a limited two-step transfer: open the source world, select its chunk area on the map, use the selection context menu to save it as a `.bchks` region, then open the destination world and place that saved region. The imported region can be moved horizontally in the 2D preview before confirmation. The source world is not modified by exporting its selected raw chunks.
+The same-world clipboard, XYZ placement, source-world handoff, and terrain-blending source audits have passed. The Android ARM64 native engine compilation has also passed. The generated Android Gradle validation has encountered Maven Central HTTP 429 rate limiting while resolving build dependencies; it is being retried. No final APK has been built for these latest changes, and no Minecraft PE runtime test has been performed. The user will verify the completed app in Minecraft PE after the final APK is available.
 
-A maintained QML patch now renames the controls to **Save selected build area (.bchks)** and **Place saved build area (.bchks)** so this existing workflow is easier to find. This is a usability improvement to the existing chunk-region transfer, not yet the requested direct second-world browser, transformed 3D source preview, vertical positioning, or natural terrain-edge blending. The .bchks workflow must not be described as a complete city importer or seamless merge.
+These source-level checks do not replace the final on-device acceptance test: copy a structure, paste it at a different X/Y/Z position, try blending on and off, save the destination world, reopen it, and verify the result in Minecraft PE.
 
-The Android map view now includes a visible touch selection toolbar: enable Select chunks, drag across the map to highlight the desired chunk rectangle, then use the selected-chunk deletion command. Clear removes the current selection.
+### Existing chunk-selection workflow
+
+The Android map view includes a visible touch selection toolbar: enable **Select chunks**, drag across the map to highlight the desired chunk rectangle, then use the selected-chunk deletion command. **Clear** removes the current selection. Deletion removes selected chunk records; Minecraft PE is responsible for regenerating missing chunks when the world is reopened or the area is revisited.
+
