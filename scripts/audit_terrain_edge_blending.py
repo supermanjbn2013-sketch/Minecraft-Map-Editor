@@ -33,6 +33,8 @@ def main() -> int:
         "target.get_block_raw(localX, destinationY, localZ, 1)",
         "maxVerticalShift = blendWidth * 2",
         "blendTerrainColumn",
+        "sourceSurfaceName",
+        "sourceSurfaceName == \"minecraft:sand\"",
         "Could not blend a target terrain column.",
     ))
     require("src/qml/VoxelStructureSection.qml", (
