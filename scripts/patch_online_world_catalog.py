@@ -13,6 +13,7 @@ header = r"""#ifndef BEDROCKMAP_ONLINEWORLDCATALOG_H
 #include <QNetworkReply>
 #include <QSaveFile>
 #include <QJsonArray>
+#include <QJsonObject>
 #include <memory>
 
 class OnlineWorldCatalog final : public QObject {
@@ -174,7 +175,26 @@ void OnlineWorldCatalog::refreshCatalog() {
             setStatus(tr("The online catalog format is invalid."));
             return;
         }
-        catalog_ = doc.object().value(QStringLiteral("worlds")).toArray();
+        const QJsonArray incoming = doc.object().value(QStringLiteral("worlds")).toArray();
+        QSet<QString> ids;
+        for (const auto& value : incoming) {
+            if (!value.isObject()) {
+                setStatus(tr("The online catalog contains an invalid entry."));
+                return;
+            }
+            const QJsonObject item = value.toObject();
+            const QString id = item.value(QStringLiteral("id")).toString();
+            const QString title = item.value(QStringLiteral("title")).toString();
+            const QUrl download(item.value(QStringLiteral("downloadUrl")).toString());
+            static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
+            if (!validId.match(id).hasMatch() || ids.contains(id) || title.trimmed().isEmpty() ||
+                download.scheme() != QStringLiteral("https") || download.host().isEmpty()) {
+                setStatus(tr("The online catalog contains an invalid or duplicate entry."));
+                return;
+            }
+            ids.insert(id);
+        }
+        catalog_ = incoming;
         emit worldsChanged();
         setStatus(catalog_.isEmpty() ? tr("Catalog is empty. Add your own entries to catalog/worlds.json.") :
                                       tr("%1 worlds available.").arg(catalog_.size()));
@@ -188,7 +208,9 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
         if (candidate.value(QStringLiteral("id")).toString() == id) { item = candidate; break; }
     }
     const QUrl url(item.value(QStringLiteral("downloadUrl")).toString());
-    if (item.isEmpty() || url.scheme() != QStringLiteral("https") || url.host().isEmpty()) {
+    static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
+    if (item.isEmpty() || !validId.match(id).hasMatch() ||
+        url.scheme() != QStringLiteral("https") || url.host().isEmpty()) {
         setStatus(tr("This catalog entry has no valid HTTPS download."));
         return;
     }
@@ -232,7 +254,13 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     QString error;
     if (reply->error() != QNetworkReply::NoError) error = reply->errorString();
     if (reply->property("writeFailed").toBool()) error = tr("Could not write the downloaded file.");
-    if (activeFile_ && !activeFile_->commit() && error.isEmpty()) error = tr("Could not finish saving the download.");
+    if (activeFile_) {
+        if (error.isEmpty()) {
+            if (!activeFile_->commit()) error = tr("Could not finish saving the download.");
+        } else {
+            activeFile_->cancelWriting();
+        }
+    }
     delete activeFile_; activeFile_ = nullptr;
     const QString finalName = safeName(id) + QStringLiteral(".mcworld");
     const QString finalPath = QDir(rootDirectory()).filePath(finalName);
@@ -289,7 +317,25 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     QJsonObject saved = item;
     saved.insert(QStringLiteral("file"), finalName);
     saved.insert(QStringLiteral("fileSizeBytes"), static_cast<double>(info.size()));
-    saved.insert(QStringLiteral("sha256"), QString::fromLatin1(QCryptographicHash::hash(QFile(finalPath).readAll(), QCryptographicHash::Sha256).toHex()));
+    QFile savedFile(finalPath);
+    if (!savedFile.open(QIODevice::ReadOnly)) {
+        QFile::remove(finalPath);
+        setStatus(tr("Could not verify the saved library file."));
+        setDownloading(false);
+        return;
+    }
+    QCryptographicHash savedHash(QCryptographicHash::Sha256);
+    while (!savedFile.atEnd()) {
+        const QByteArray block = savedFile.read(1024 * 1024);
+        if (block.isEmpty() && savedFile.error() != QFile::NoError) {
+            QFile::remove(finalPath);
+            setStatus(tr("Could not verify the saved library file."));
+            setDownloading(false);
+            return;
+        }
+        savedHash.addData(block);
+    }
+    saved.insert(QStringLiteral("sha256"), QString::fromLatin1(savedHash.result().toHex()));
     saved.insert(QStringLiteral("downloadedAt"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
     updated.append(saved);
     if (!saveManifest(updated)) {
@@ -325,8 +371,8 @@ bool OnlineWorldCatalog::removeDownload(const QString& id) {
     return true;
 }
 """
-# Include missing Qt declarations used by the generated source.
-source = source.replace("#include <QNetworkReply>\n", "#include <QNetworkReply>\n#include <QRegularExpression>\n#include <QTimer>\n")
+# Include all Qt declarations used by the generated source.
+source = source.replace("#include <QNetworkReply>\n", "#include <QNetworkReply>\n#include <QRegularExpression>\n#include <QSet>\n#include <QTimer>\n")
 
 def write(path, content):
     target = UP / path
