@@ -374,14 +374,31 @@ replace_once(
     '            OperationButton {\n'
     '                objectName: "voxelPaste"\n',
     '            OperationButton {\n'
-    '                objectName: "voxelImportWorld"\n'
-    '                visible: section.editingEnabled\n'
-    '                text: qsTr("From world")\n'
+    '                objectName: "voxelPaste"\n',
+)
+replace_once(
+    "src/qml/VoxelStructureSection.qml",
+    '        RowLayout {\n'
+    '            Layout.fillWidth: true\n'
+    '            Layout.minimumWidth: 0\n'
+    '            visible: section.importPreviewActive\n',
+    '        RowLayout {\n'
+    '            objectName: "voxelImportWorldActionRow"\n'
+    '            Layout.fillWidth: true\n'
+    '            Layout.minimumWidth: 0\n'
+    '            visible: section.editingEnabled\n'
+    '            AppButton {\n'
+    '                Layout.fillWidth: true\n'
+    '                compact: true\n'
+    '                text: qsTr("Import from another world")\n'
     '                enabled: section.operationsEnabled\n'
     '                onClicked: section.importWorldRequested()\n'
     '            }\n'
-    '            OperationButton {\n'
-    '                objectName: "voxelPaste"\n',
+    '        }\n\n'
+    '        RowLayout {\n'
+    '            Layout.fillWidth: true\n'
+    '            Layout.minimumWidth: 0\n'
+    '            visible: section.importPreviewActive\n',
 )
 replace_once(
     "src/qml/VoxelPreview.qml",
