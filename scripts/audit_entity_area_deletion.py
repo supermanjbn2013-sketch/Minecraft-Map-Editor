@@ -30,7 +30,7 @@ checks={
     "QML handler uses current selection":"deleteEntitiesInVolumeAsync(camera.selectionMinimum, camera.selectionMaximum)" in files["preview"],
     "separate delete entities button":'objectName: "voxelDeleteEntities"' in files["section"] and 'text: section.controller && section.controller.deleting ? qsTr("Deleting…") : qsTr("Delete entities")' in files["section"],
     "selection-gated action":"enabled: section.operationsEnabled && section.selectionEnabled" in files["section"],
-    "separate QML signal":"signal deleteEntitiesRequested" in files["section"] and "onDeleteEntitiesRequested: deleteEntitiesSelection()" in files["preview"],
+    "separate QML signal":"signal deleteEntitiesRequested" in files["section"] and "onDeleteEntitiesRequested: root.deleteEntitiesSelection()" in files["preview"],
 }
 failed=[name for name,ok in checks.items() if not ok]
 if failed:raise SystemExit(f"Selected-area entity deletion audit failed: {failed}")
