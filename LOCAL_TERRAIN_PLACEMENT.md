@@ -27,7 +27,7 @@ Implemented in the repository patch and covered by CI:
 4. Toggle perspective 3D and orthographic top-down 2D placement preview modes.
 5. Enable or disable conservative terrain-edge blending and set its radius from 0 to 16 blocks (default 6). The blend affects natural ground outside the imported footprint and protects non-natural top surfaces, actors, block entities, and secondary-layer surface decorations.
 6. Apply the import to the currently opened destination world. No second edited destination world or automatic backup is created; the user's own backup remains their responsibility.
-7. The local structure library screen and service are present. It remains empty for the user to populate; the online catalog remains paused.
+7. The local structure library screen and service are present. The Android build bundles 1,008 substantial offline structures across the requested categories and seeds them into the app-private library on first launch. The user-managed local import manifest remains empty for user-added structures. The online world catalog is integrated and intentionally empty until the user populates it.
 
 Remaining refinements:
 
@@ -44,7 +44,7 @@ Remaining refinements:
 
 ## Current delivery boundary
 
-The cross-world region import, direct destination handoff, numeric XYZ placement, top-down 2D/perspective 3D preview, and conservative natural terrain-edge blending are implemented in the Android source patch and have passed CI compilation. The online catalog remains pending by the user's instruction. Minecraft PE device verification is intentionally deferred until the complete feature set is ready.
+The cross-world region import, direct destination handoff, numeric XYZ placement, top-down 2D/perspective 3D preview, and conservative natural terrain-edge blending are implemented in the Android source patch and have passed CI compilation. The online catalog is integrated with an intentionally empty user-managed catalog manifest. Minecraft PE device verification is intentionally deferred until the complete feature set is ready.
 ## Additional architecture audit (2026-12-01)
 
 The existing `.bchks` transfer is still a chunk-transfer pipeline, not the source-region workflow. The implemented source workflow uses a different path:
