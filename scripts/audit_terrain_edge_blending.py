@@ -33,6 +33,8 @@ def main() -> int:
         "target.get_block_raw(localX, destinationY, localZ, 1)",
         "maxVerticalShift = blendWidth * 2",
         "blendTerrainColumn",
+        "for (int y = destinationY + 1; y <= desiredY; ++y)",
+        "if (!isAirBlockName(name) && !isNaturalTerrainBlockName(name)) return true;",
         "sourceSurfaceName",
         "sourceSurfaceName == \"minecraft:sand\"",
         "Could not blend a target terrain column.",
