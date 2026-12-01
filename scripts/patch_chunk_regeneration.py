@@ -33,7 +33,7 @@ replace_once(
     '''        AppMenuItem {
             text: qsTr("Delete outside selection")''',
     '''        AppMenuItem {
-            text: qsTr("Regenerate selected chunks")
+            text: qsTr("Delete selected chunks")
             enabled: root.operationEnabled
             onTriggered: root.regenerateSelectionRequested()
         }
@@ -76,7 +76,7 @@ replace_once(
         id: biomeDialog''',
     '''    Dialog {
         id: regenerateConfirmDialog
-        title: qsTr("Regenerate selected chunks?")
+        title: qsTr("Delete selected chunks?")
         modal: true
         standardButtons: Dialog.Ok | Dialog.Cancel
         contentItem: Label {
