@@ -61,7 +61,10 @@ class PlacementGeometryTests(unittest.TestCase):
                        for d in range(1, width + 1)]
             self.assertTrue(all(a > b for a, b in zip(weights, weights[1:])))
             self.assertGreater(weights[0], 0.0)
-            self.assertLess(weights[-1], weights[0])
+            if width > 1:
+                self.assertLess(weights[-1], weights[0])
+            else:
+                self.assertEqual(weights[-1], weights[0])
 
     def test_zero_width_disables_blending(self):
         self.assertEqual(smooth_blend_weight(1, 0), 0.0)
