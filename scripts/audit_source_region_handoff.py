@@ -27,6 +27,8 @@ def main() -> int:
     require("src/controller/appcontroller.cpp", (
         "source_world_destination_ = qobject_cast<WorldSession*>(sessions_.activeSession())",
         "source_world_session_ = world",
+        "if (source_world_destination_ == world)",
+        "The selected source world is already the destination world.",
         "bool AppController::sendSourceSelectionToDestination(",
         "sourceVoxel->exportMcstructure(output, minimum, maximum, options)",
         "destinationVoxel->importStructure(output)",
