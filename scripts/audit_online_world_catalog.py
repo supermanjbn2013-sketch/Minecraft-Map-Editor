@@ -24,6 +24,7 @@ header = require(
     "Q_INVOKABLE void refreshCatalog()",
     "Q_INVOKABLE void downloadWorld(const QString& id)",
     "Q_INVOKABLE bool removeDownload(const QString& id)",
+    "void worldReadyToOpen(const QString& localUrl);",
     "bool manifest_valid_{true};",
 )
 source = require(
@@ -47,6 +48,7 @@ source = require(
     "maximumDownloadBytes",
     "downloadTooLarge",
     "A library file with this ID already exists",
+    "emit worldReadyToOpen(QUrl::fromLocalFile(finalPath).toString())",
     "#include <archive.h>",
     "archive_read_open_filename",
     "archive_read_next_header",
@@ -92,6 +94,8 @@ qml = require(
     "My World Library",
     "App.onlineWorldCatalog.refreshCatalog()",
     "App.onlineWorldCatalog.downloadWorld(modelData.id)",
+    "function onWorldReadyToOpen(localUrl) { App.openFile(localUrl) }",
+    "Download & Open",
     "App.openFile(modelData.localUrl)",
     "App.onlineWorldCatalog.removeDownload(modelData.id)",
 )
