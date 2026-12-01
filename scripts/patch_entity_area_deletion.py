@@ -16,6 +16,14 @@ def replace(path, old, new, label):
 
 # Storage operation: only actors whose floored world-space position lies in
 # the half-open selected block box are erased. Blocks and block entities stay.
+# Expose the chunk's owned actor vector by reference so the operation can
+# erase and free selected actor records rather than mutating a temporary copy.
+replace("bedrock-level/src/include/chunk.h",
+"""        std::vector<bl::actor*> entities() & { return this->entities_; }
+""",
+"""        std::vector<bl::actor*>& entities() & { return this->entities_; }
+""","Bedrock chunk mutable actor-vector accessor")
+
 p=UP/"src/loader/blockvolumeoperator.cpp"
 s=p.read_text(encoding="utf-8")
 anchor="""bool BlockVolumeOperator::deleteWorldBlocks(AsyncLevelLoader& loader, int dim, const bl::block_box& blockBounds, bool deleteEntities) {
