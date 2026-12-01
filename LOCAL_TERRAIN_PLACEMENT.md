@@ -81,7 +81,14 @@ The first source-world workflow stage is now wired into the Android build patch:
 - The destination preview has numeric X/Y/Z placement fields and touch-drag positioning. The imported volume keeps its dimensions; positions outside the loaded destination preview are rejected.
 - The import preview has perspective 3D and orthographic top-down 2D modes. The 2D mode shows the selected destination area and imported volume from above.
 
-Natural terrain-edge blending remains unfinished. The current workflow transfers blocks and optional entities/block entities; it does not yet smooth the surrounding terrain or provide a blend-radius preview. This stage still needs the later full application test.
+Terrain-edge blending is implemented in the import operator and exposed in the destination import controls:
+
+- Enabled by default with a 6-block radius; the checkbox can disable it and the radius can be set from 0 to 16 blocks.
+- The operator stages the chunks surrounding the imported footprint and applies a smooth height transition from the source edge terrain toward the destination terrain.
+- It only adjusts recognized natural ground surfaces. It skips columns whose top surface is not in the natural-material allowlist, and skips columns containing actors or block entities. It also refuses to remove non-natural blocks while lowering terrain.
+- The blend affects the same opened destination world and is saved through the normal world commit path. No second destination world or automatic backup is created.
+
+This is a conservative height/material blend, not a full biome blend or a guarantee that every rocky, watery, built, or decorated edge can be changed. Those columns are intentionally skipped to protect player builds. The user will verify the visual result in Minecraft PE after the requested features are complete and the final APK is built.
 
 ## Additional architecture audit (2026-12-01)
 
