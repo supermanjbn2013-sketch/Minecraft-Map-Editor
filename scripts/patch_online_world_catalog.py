@@ -186,12 +186,28 @@ void OnlineWorldCatalog::refreshCatalog() {
     QNetworkRequest request(catalogUrl);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = network_.get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
-        const auto data = reply->readAll();
+    auto catalogBytes = std::make_shared<QByteArray>();
+    connect(reply, &QNetworkReply::readyRead, this, [reply, catalogBytes] {
+        constexpr qsizetype maximumCatalogBytes = 1024 * 1024;
+        const QByteArray chunk = reply->readAll();
+        if (catalogBytes->size() > maximumCatalogBytes - chunk.size()) {
+            reply->setProperty("catalogTooLarge", true);
+            reply->abort();
+            return;
+        }
+        catalogBytes->append(chunk);
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, catalogBytes] {
+        catalogBytes->append(reply->readAll());
+        const auto data = *catalogBytes;
         const auto error = reply->error();
         const auto message = reply->errorString();
         reply->deleteLater();
         setLoading(false);
+        if (reply->property("catalogTooLarge").toBool()) {
+            setStatus(tr("Catalog rejected: manifest exceeds the 1 MiB size limit."));
+            return;
+        }
         if (error != QNetworkReply::NoError) {
             setStatus(tr("Catalog unavailable: %1").arg(message));
             return;
@@ -214,6 +230,8 @@ void OnlineWorldCatalog::refreshCatalog() {
             const QJsonObject item = value.toObject();
             const QString id = item.value(QStringLiteral("id")).toString();
             const QString title = item.value(QStringLiteral("title")).toString();
+            const QString creator = item.value(QStringLiteral("creator")).toString();
+            const QString description = item.value(QStringLiteral("description")).toString();
             const QString category = item.value(QStringLiteral("category")).toString();
             const QString checksum = item.value(QStringLiteral("sha256")).toString();
             const QUrl download(item.value(QStringLiteral("downloadUrl")).toString());
@@ -225,6 +243,9 @@ void OnlineWorldCatalog::refreshCatalog() {
             const bool invalidPreview = item.contains(QStringLiteral("previewImageUrl")) &&
                 (preview.scheme() != QStringLiteral("https") || preview.host().isEmpty());
             if (!validId.match(id).hasMatch() || ids.contains(id) || title.trimmed().isEmpty() ||
+                title.size() > 120 || creator.trimmed().isEmpty() || creator.size() > 80 ||
+                description.size() > 1000 || !item.value(QStringLiteral("description")).isString() ||
+                !item.value(QStringLiteral("creator")).isString() || !item.value(QStringLiteral("title")).isString() ||
                 !categories.contains(category) || (!checksum.isEmpty() && !validHash.match(checksum).hasMatch()) ||
                 invalidPreview || download.scheme() != QStringLiteral("https") || download.host().isEmpty()) {
                 setStatus(tr("The online catalog contains an invalid or duplicate entry."));
@@ -347,16 +368,22 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     }
     if (error.isEmpty()) {
         QZipReader zip(activeTempPath_);
-        bool levelDat = false, database = false;
+        bool levelDat = false, databaseCurrent = false, databaseManifest = false;
+        qint64 expandedBytes = 0;
+        qsizetype entryCount = 0;
         for (const auto& entry : zip.fileInfoList()) {
             const QString name = entry.filePath;
-            if (unsafeArchivePath(name) || entry.isSymLink || (!entry.isDir && !entry.isFile) || entry.size < 0) {
-                error = tr("Unsafe or unsupported entry found in the world archive."); break;
+            ++entryCount;
+            if (unsafeArchivePath(name) || entry.isSymLink || (!entry.isDir && !entry.isFile) || entry.size < 0 ||
+                entryCount > 100000 || expandedBytes > (2LL * 1024 * 1024 * 1024) - entry.size) {
+                error = tr("Unsafe, oversized, or unsupported entry found in the world archive."); break;
             }
+            if (entry.isFile) expandedBytes += entry.size;
             if (entry.isFile && name == QStringLiteral("level.dat")) levelDat = true;
-            if (entry.isFile && name.startsWith(QStringLiteral("db/"))) database = true;
+            if (entry.isFile && name == QStringLiteral("db/CURRENT")) databaseCurrent = true;
+            if (entry.isFile && name.startsWith(QStringLiteral("db/MANIFEST-"))) databaseManifest = true;
         }
-        if (zip.status() != QZipReader::NoError || !levelDat || !database)
+        if (zip.status() != QZipReader::NoError || !levelDat || !databaseCurrent || !databaseManifest)
             if (error.isEmpty()) error = tr("The archive is damaged or is not a complete Bedrock world.");
         zip.close();
     }
