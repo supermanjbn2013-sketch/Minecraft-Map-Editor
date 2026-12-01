@@ -39,11 +39,11 @@ replace_once(
 )
 replace_once(
     "src/qml/voxelquickitem.cpp",
-    'void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {\n',
+    'void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n',
     'QVector3D VoxelQuickItem::importSize() const {\n'
     '    return controller_ ? controller_->property("importSize").value<QVector3D>() : QVector3D{};\n'
     '}\n\n'
-    'void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {\n',
+    'void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n',
 )
 replace_once(
     "src/qml/voxelquickitem.cpp",
