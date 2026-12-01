@@ -14,8 +14,8 @@
         "required": ["id", "title", "creator", "category", "description", "downloadUrl"],
         "properties": {
           "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
-          "title": {"type": "string", "minLength": 1, "maxLength": 120},
-          "creator": {"type": "string", "minLength": 1, "maxLength": 80},
+          "title": {"type": "string", "minLength": 1, "maxLength": 120, "pattern": ".*\\S.*"},
+          "creator": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": ".*\\S.*"},
           "category": {"type": "string", "enum": ["city", "village", "castle", "terrain", "structure", "other"]},
           "description": {"type": "string", "maxLength": 1000},
           "downloadUrl": {"type": "string", "format": "uri", "pattern": "^https://"},
