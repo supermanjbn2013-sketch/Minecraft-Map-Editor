@@ -34,6 +34,9 @@ jobs:
       - name: Patch ZIP64 streaming world importer
         run: python3 scripts/patch_large_mcworld_import.py
 
+      - name: Integrate persistent local structure library service
+        run: python3 scripts/patch_local_structure_library.py
+
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
