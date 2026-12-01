@@ -135,8 +135,22 @@ bool OnlineWorldCatalog::loadManifest(QJsonArray& items) const {
     if (!file.open(QIODevice::ReadOnly)) return false;
     QJsonParseError error;
     const auto doc = QJsonDocument::fromJson(file.readAll(), &error);
-    if (error.error != QJsonParseError::NoError || !doc.isObject()) return false;
-    items = doc.object().value(QStringLiteral("worlds")).toArray();
+    if (error.error != QJsonParseError::NoError || !doc.isObject() ||
+        doc.object().value(QStringLiteral("schemaVersion")).toInt() != 1 ||
+        !doc.object().value(QStringLiteral("worlds")).isArray()) return false;
+    const QJsonArray stored = doc.object().value(QStringLiteral("worlds")).toArray();
+    QSet<QString> ids;
+    static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
+    for (const auto& value : stored) {
+        if (!value.isObject()) return false;
+        const QJsonObject item = value.toObject();
+        const QString id = item.value(QStringLiteral("id")).toString();
+        const QString name = item.value(QStringLiteral("file")).toString();
+        if (!validId.match(id).hasMatch() || ids.contains(id) ||
+            name != safeName(id) + QStringLiteral(".mcworld")) return false;
+        ids.insert(id);
+    }
+    items = stored;
     return true;
 }
 bool OnlineWorldCatalog::saveManifest(const QJsonArray& items) const {
