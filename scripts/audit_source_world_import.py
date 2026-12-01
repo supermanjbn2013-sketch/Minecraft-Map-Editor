@@ -50,6 +50,17 @@ def main() -> int:
         "source_world_pending_ = false;",
         "LevelOperator::extractToInternal(url, target)",
     ))
+    require("src/qml/VoxelStructureSection.qml", (
+        "signal importWorldRequested",
+        'objectName: "voxelImportWorld"',
+        "section.importWorldRequested()",
+    ))
+    require("src/qml/VoxelPreview.qml", (
+        "function chooseSourceWorld()",
+        "onImportWorldRequested: root.chooseSourceWorld()",
+        'objectName: "voxelSourceWorldImportDialog"',
+        "App.openSourceMcworldFile(selectedUrl)",
+    ))
     require("src/qml/WorldListPage.qml", (
         'id: sourceWorldDialog',
         'nameFilters: FileDialogSupport.mcworldFilters',
