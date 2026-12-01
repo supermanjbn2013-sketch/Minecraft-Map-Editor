@@ -43,6 +43,7 @@ def main() -> int:
     ))
     require("src/qml/VoxelPreview.qml", (
         "onSendSelectionRequested: App.sendSourceSelectionToDestination(",
+        "importSize: root.controller ? root.controller.importSize : Qt.vector3d(0, 0, 0)",
         "Component.onCompleted:",
         "root.camera.activateImportSelection(root.controller.importSize)",
     ))
