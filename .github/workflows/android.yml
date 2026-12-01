@@ -43,6 +43,8 @@ jobs:
         run: python3 scripts/patch_source_world_import.py
       - name: Add direct source-region handoff
         run: python3 scripts/patch_source_region_handoff.py
+      - name: Add top-down 2D placement preview
+        run: python3 scripts/patch_placement_2d_preview.py
       - name: Audit direct source-region handoff
         run: python3 scripts/audit_source_region_handoff.py
 
