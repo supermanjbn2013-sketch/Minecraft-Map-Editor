@@ -344,13 +344,6 @@ replace_once(
 )
 replace_once(
     "src/qml/VoxelStructureSection.qml",
-    '            OperationButton {\n'
-    '                objectName: "voxelPaste"\n',
-    '            OperationButton {\n'
-    '                objectName: "voxelPaste"\n',
-)
-replace_once(
-    "src/qml/VoxelStructureSection.qml",
     '        RowLayout {\n'
     '            Layout.fillWidth: true\n'
     '            Layout.minimumWidth: 0\n'
