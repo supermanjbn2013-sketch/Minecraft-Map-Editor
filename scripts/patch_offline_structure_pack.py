@@ -32,9 +32,6 @@ qt_add_resources(BedrockMap offline_structure_assets
     BASE "${PROJECT_SOURCE_DIR}/res"
     FILES ${BEDROCKMAP_STRUCTURE_RESOURCE_FILES}
 )'''
-if "BEDROCKMAP_STRUCTURE_RESOURCE_FILES" not in s:
-    if anchor not in s: raise SystemExit("CMake resource glob anchor missing")
-    s=s.replace(anchor,addition,1)
 if "offline_structure_assets" not in s:
     if resource_anchor not in s: raise SystemExit("CMake app resource target anchor missing")
     s=s.replace(resource_anchor,resource_add,1)
