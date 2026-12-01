@@ -85,7 +85,25 @@ gradle.settingsEvaluated { settings ->
     )
 }
 GRADLE
-./gradlew --no-daemon --init-script validate-repositories.init.gradle help
+# Maven Central can temporarily rate-limit shared CI runners. Retry only
+# clearly transient repository/network failures; fail immediately for source,
+# Gradle configuration, or dependency-version errors.
+gradle_log="$DEPLOY_DIR/gradle-validation.log"
+attempt=1
+while true; do
+  if ./gradlew --no-daemon --init-script validate-repositories.init.gradle help >"$gradle_log" 2>&1; then
+    cat "$gradle_log"
+    break
+  fi
+  status=$?
+  cat "$gradle_log"
+  if (( attempt >= 3 )) || ! grep -Eqi 'HTTP response code (429|5[0-9][0-9])|status code (429|5[0-9][0-9])|temporarily unavailable|connection reset|timed out|Could not GET' "$gradle_log"; then
+    exit "$status"
+  fi
+  echo "Transient dependency repository failure; retrying Gradle validation (attempt $((attempt + 1))/3)." >&2
+  attempt=$((attempt + 1))
+  sleep $((attempt * 15))
+done
 if find "$DEPLOY_DIR" -type f -name '*.apk' -print -quit | grep -q .; then
   echo "Unexpected APK output during Gradle help validation." >&2
   exit 1
