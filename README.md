@@ -170,3 +170,10 @@ These source-level checks do not replace the final on-device acceptance test: co
 
 The Android map view includes a visible touch selection toolbar: enable **Select chunks**, drag across the map to highlight the desired chunk rectangle, then use the selected-chunk deletion command. **Clear** removes the current selection. Deletion removes selected chunk records; Minecraft PE is responsible for regenerating missing chunks when the world is reopened or the area is revisited.
 
+## Offline large-build library
+
+The Android build generates and bundles a curated offline pack of 1,000 substantial .mcstructure builds. Its categories are villages, cities, mansions, castles, modern mansions, modern cities, big houses, terrain, skyscrapers, underground cities, tree houses, medieval villages, and fortresses. The pack generator varies building layouts, facades, heights, materials, terrain profiles, and district arrangements; it does not fill the library with small decorations.
+
+The generator enforces a 10 MiB maximum for the combined structure files. CI parses every generated version-2 compressed Bedrock NBT file, checks its block-index volume against its dimensions, checks the palette, validates all 1,000 entries and categories, and includes the manifest in the final pack-size check. The current generated pack size is reported by CI; the final APK resource size is separately verified by the Android build.
+
+On first launch, bundled structures are copied into the app-private structure library. They are available offline for search, category filtering, preview, and placement into the currently open destination world through the existing XYZ placement and terrain-edge blending workflow. The user may remove bundled entries from their private library; this does not change the original bundled APK assets.
