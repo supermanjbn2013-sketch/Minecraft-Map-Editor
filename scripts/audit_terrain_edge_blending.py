@@ -27,6 +27,7 @@ def main() -> int:
     require("src/loader/blockvolumeoperator.cpp", (
         "const int blendWidth = std::clamp(terrainBlendWidth, 0, 16);",
         "bool isNaturalTerrainBlockName(std::string_view name)",
+        "\"minecraft:grass\"",
         "findSourceTerrainSurface",
         "protectedColumns",
         "surfaceDecoration",
