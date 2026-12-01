@@ -13,7 +13,7 @@ NAMES=[
 "minecraft:cracked_stone_bricks","minecraft:oak_planks","minecraft:spruce_planks",
 "minecraft:dark_oak_planks","minecraft:birch_planks","minecraft:glass",
 "minecraft:bricks","minecraft:brick_block","minecraft:quartz_block",
-"minecraft:smooth_quartz","minecraft:polished_andesite","minecraft:deepslate_bricks",
+"minecraft:smooth_quartz","minecraft:polished_andesite","minecraft:concrete","minecraft:deepslate_bricks",
 "minecraft:polished_deepslate","minecraft:sandstone","minecraft:smooth_sandstone",
 "minecraft:prismarine","minecraft:dark_prismarine","minecraft:oak_log",
 "minecraft:spruce_log","minecraft:dark_oak_log","minecraft:oak_leaves",
