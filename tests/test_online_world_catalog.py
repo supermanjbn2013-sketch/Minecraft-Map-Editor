@@ -49,6 +49,18 @@ class OnlineWorldCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "category"):
             MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
 
+    def test_rejects_https_url_without_hostname(self):
+        entry = {"id": "empty-host", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://:443/world.mcworld"}
+        with self.assertRaisesRegex(ValueError, "hostname"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
+    def test_rejects_invalid_https_url_port(self):
+        entry = {"id": "bad-port", "title": "A", "creator": "B", "category": "other",
+                 "description": "", "downloadUrl": "https://example.org:invalid/world.mcworld"}
+        with self.assertRaisesRegex(ValueError, "invalid port"):
+            MODULE.validate({"schemaVersion": 1, "worlds": [entry]})
+
     def test_rejects_credentials_in_download_url(self):
         entry = {"id": "credential-url", "title": "A", "creator": "B", "category": "other",
                  "description": "", "downloadUrl": "https://user:pass@example.org/a.mcworld"}
