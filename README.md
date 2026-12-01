@@ -70,7 +70,7 @@ python3 scripts/validate_online_world_catalog.py
 
 Each listing requires a unique safe `id`, `title`, `creator`, `category`, `description`, and an HTTPS `downloadUrl` pointing to a Bedrock `.mcworld` archive. Optional fields are `sha256` (64 hexadecimal characters) and `previewImageUrl` (HTTPS). Supported categories are `city`, `village`, `castle`, `terrain`, `structure`, and `other`. The complete JSON Schema is [catalog/worlds.schema.json](catalog/worlds.schema.json).
 
-Downloads are streamed into app-private storage, checked for an optional SHA-256 digest and basic Bedrock archive layout, then indexed in the app's local library. **Open** passes the downloaded archive through the editor's normal world-import path; **Delete** removes only the app-library copy. It does not delete a Minecraft world already imported elsewhere. Catalog downloads require an internet connection; the local library remains available without one.
+Downloads are streamed into app-private storage, checked for an optional SHA-256 digest, and fully streamed through libarchive to verify ZIP entry data/CRC, safe unique paths, size and entry-count limits, and the required root `level.dat` plus LevelDB files before they are indexed in the app's local library. **Open** passes the downloaded archive through the editor's normal world-import path; **Delete** removes only the app-library copy. It does not delete a Minecraft world already imported elsewhere. Catalog downloads require an internet connection; the local library remains available without one.
 
 CI validates the manifest and audits the Qt/QML integration. A successful Android compile is still not proof of a successful live catalog refresh, download, archive import, or Minecraft in-game launch; those require runtime testing on Android.
 
@@ -89,7 +89,7 @@ CI validates the manifest and audits the Qt/QML integration. A successful Androi
 
 ## Safety
 
-Always test on a duplicate world. Do not use the original Minecraft world as a test fixture. Keep automatic backups and verify the edited copy opens in Minecraft before relying on it.
+World editing is applied to the selected destination world. Make your own backup before editing if you want a rollback copy; the editor does not create a separate edited world or automatically preserve an original copy.
 
 ## Project requirements
 
