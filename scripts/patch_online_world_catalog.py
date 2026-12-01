@@ -418,6 +418,7 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
             QSet<QString> seenPaths;
             bool levelDat = false, databaseCurrent = false, databaseManifest = false;
             qint64 expandedBytes = 0;
+            qint64 actualExpandedBytes = 0;
             qsizetype entryCount = 0;
             while (error.isEmpty()) {
                 struct archive_entry* entry = nullptr;
@@ -462,11 +463,13 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
                         break;
                     }
                     if (count == 0) break;
-                    if (actualSize > std::numeric_limits<la_int64_t>::max() - count) {
-                        error = tr("The world archive contains an oversized entry: %1").arg(name);
+                    if (actualSize > std::numeric_limits<la_int64_t>::max() - count ||
+                        actualExpandedBytes > (2LL * 1024 * 1024 * 1024) - count) {
+                        error = tr("The world archive exceeds the 2 GiB expanded-size limit.");
                         break;
                     }
                     actualSize += count;
+                    actualExpandedBytes += count;
                 }
                 if (error.isEmpty() && isRegularFile && actualSize != expectedSize)
                     error = tr("The world archive contains a truncated entry: %1").arg(name);
