@@ -212,6 +212,13 @@ replace_once(
 )
 replace_once(
     "src/qml/VoxelPreview.qml",
+    "                    importPreviewActive: root.importPreviewActive\n                    enabled: root.sectionsEnabled\n",
+    "                    importPreviewActive: root.importPreviewActive\n"
+    "                    importSize: root.controller ? root.controller.importSize : Qt.vector3d(0, 0, 0)\n"
+    "                    enabled: root.sectionsEnabled\n",
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
     "                    onImportWorldRequested: root.chooseSourceWorld()\n",
     "                    onImportWorldRequested: root.chooseSourceWorld()\n"
     "                    onSendSelectionRequested: App.sendSourceSelectionToDestination(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities, structureSection.includeAir, structureSection.includeStructureVoid, structureSection.newFormat)\n",
