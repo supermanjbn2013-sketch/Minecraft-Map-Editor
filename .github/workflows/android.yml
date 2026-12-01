@@ -60,6 +60,11 @@ jobs:
 
       - name: Audit animated app intro and selectable themes
         run: python3 scripts/audit_opening_animation_and_themes.py
+      - name: Replace startup screen with Minecraft voxel cinematic intro
+        run: python3 scripts/patch_minecraft_cinematic_intro.py
+
+      - name: Audit Minecraft voxel cinematic intro and block palette
+        run: python3 scripts/audit_minecraft_cinematic_intro.py
       - name: Add selected-area entity deletion
         run: python3 scripts/patch_entity_area_deletion.py
       - name: Audit selected-area entity deletion
