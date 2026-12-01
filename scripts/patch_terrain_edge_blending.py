@@ -258,6 +258,21 @@ replace_once(
     "    for (const auto& [worldX, worldY, worldZ] : acceptedColumns) {\n",
 )
 
+# Keep loose source surface materials continuous when the blend band raises
+# a target column; grass/dirt terrain still uses the natural dirt filler.
+replace_once(
+    "src/loader/blockvolumeoperator.cpp",
+    '                if (!blendTerrainColumn(target, localX, localZ, destinationY, desiredY, sourceIt->second->block,\n'
+    '                                        dirt.get(), air.get(), columnChanged)) {\n',
+    '                const auto sourceSurfaceName = blockName(sourceIt->second->block);\n'
+    '                const auto* filler = dirt.get();\n'
+    '                if (sourceSurfaceName == "minecraft:sand" || sourceSurfaceName == "minecraft:red_sand" ||\n'
+    '                    sourceSurfaceName == "minecraft:gravel" || sourceSurfaceName == "minecraft:clay" ||\n'
+    '                    sourceSurfaceName == "minecraft:mud") filler = sourceIt->second->block;\n'
+    '                if (!blendTerrainColumn(target, localX, localZ, destinationY, desiredY, sourceIt->second->block,\n'
+    '                                        filler, air.get(), columnChanged)) {\n',
+)
+
 # Expose a simple opt-in switch and radius in the import UI. Default is six
 # blocks; setting the checkbox off sends a radius of zero to the operator.
 replace_once(
