@@ -188,17 +188,22 @@ def build(index):
   if kind==8:b.fill(0,1,58,63,3,63,"minecraft:water");b.fill(0,4,55,63,4,57,"minecraft:prismarine")
  elif kind==9:
   b.fill(0,0,0,39,0,39,"minecraft:polished_andesite")
-  floors=22+seed%7
+  floors=20+seed%11
+  facade=("minecraft:concrete","minecraft:terracotta","minecraft:quartz_block","minecraft:deepslate_bricks")[seed%4]
+  window_step=2+seed%3
   for f in range(floors):
    y=6+f*3;b.fill(5,y,5,34,y,34,"minecraft:quartz_block")
-   b.wall(5,y+1,5,34,min(y+2,93),34,"minecraft:concrete")
+   b.wall(5,y+1,5,34,min(y+2,93),34,facade)
    b.fill(6,y+1,6,33,min(y+2,93),33,"minecraft:air")
-   for xx in range(7,34,3):
+   for xx in range(6+seed%window_step,34,window_step):
     b.fill(xx,y+1,5,xx,y+2,5,"minecraft:glass");b.fill(xx,y+1,34,xx,y+2,34,"minecraft:glass")
-   for zz in range(7,34,3):
+   for zz in range(6+(seed//3)%window_step,34,window_step):
     b.fill(5,y+1,zz,5,y+2,zz,"minecraft:glass");b.fill(34,y+1,zz,34,y+2,zz,"minecraft:glass")
-  roof=min(6+floors*3,91);b.fill(17,6,17,22,roof,22,"minecraft:quartz_block")
-  b.fill(10,roof+1,10,29,roof+3,29,"minecraft:iron_block");b.fill(14,roof+4,14,25,min(roof+9,95),25,"minecraft:glass")
+  roof=min(6+floors*3,91);cx=16+seed%3;cz=16+(seed//3)%3
+  b.fill(cx,6,cz,cx+5,roof,cz+5,"minecraft:quartz_block")
+  crown=8+seed%5
+  b.fill(20-crown//2,roof+1,20-crown//2,20+crown//2,roof+3,20+crown//2,"minecraft:iron_block")
+  b.fill(20-3,roof+4,20-3,20+3,min(roof+9,95),20+3,"minecraft:glass")
  elif kind==10:
   b.fill(0,0,0,63,0,63,"minecraft:deepslate_bricks");b.fill(0,1,0,63,47,63,"minecraft:stone")
   for y in range(5,39):
