@@ -25,6 +25,15 @@ jobs:
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
+      - name: Validate user-managed online world catalog
+        run: python3 scripts/validate_online_world_catalog.py
+
+      - name: Integrate online world catalog and persistent download library
+        run: python3 scripts/patch_online_world_catalog.py
+
+      - name: Audit online world catalog integration
+        run: python3 scripts/audit_online_world_catalog.py
+
       - name: Patch explored-map fit control
         run: python3 scripts/patch_fit_explored_map.py
 
