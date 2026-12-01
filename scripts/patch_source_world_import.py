@@ -22,6 +22,54 @@ def replace_once(path: str, old: str, new: str) -> None:
     target.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
+# Also lock global NBT editors and their structure-preview controllers in
+# source sessions; this prevents metadata edits from becoming dirty in memory.
+replace_once(
+    "src/include/controller/globaldatacontroller.h",
+    "    void start(AsyncLevelLoader* loader, bl::nbt::compound_tag* level_dat_root);\n",
+    "    void setReadOnly(bool value);\n"
+    "    void start(AsyncLevelLoader* loader, bl::nbt::compound_tag* level_dat_root);\n",
+)
+replace_once(
+    "src/include/controller/globaldatacontroller.h",
+    "    std::vector<OverlayRect> village_rects_;\n",
+    "    std::vector<OverlayRect> village_rects_;\n    bool read_only_{false};\n",
+)
+replace_once(
+    "src/controller/globaldatacontroller.cpp",
+    "    map_preview_ = std::make_unique<MapItemController>(document_);\n",
+    "    map_preview_ = std::make_unique<MapItemController>(document_);\n",
+)
+replace_once(
+    "src/controller/globaldatacontroller.cpp",
+    "    structure_preview_ = std::make_unique<BlockVolumeController>(std::make_unique<McstructureVolumeSource>(), context_);\n",
+    "    structure_preview_ = std::make_unique<BlockVolumeController>(std::make_unique<McstructureVolumeSource>(), context_);\n"
+    "    structure_preview_->setReadOnlySource(document_->readOnly());\n",
+)
+replace_once(
+    "src/controller/globaldatacontroller.cpp",
+    "GlobalNbtSection* GlobalDataController::addSection(std::unique_ptr<GlobalNbtSection> section) {\n"
+    "    auto* section_ptr = section.get();\n",
+    "GlobalNbtSection* GlobalDataController::addSection(std::unique_ptr<GlobalNbtSection> section) {\n"
+    "    auto* section_ptr = section.get();\n"
+    "    if (read_only_) {\n"
+    "        if (auto* document = section_ptr->document()) document->setReadOnly(true);\n"
+    "        if (auto* preview = section_ptr->structurePreview()) preview->setReadOnlySource(true);\n"
+    "    }\n",
+)
+replace_once(
+    "src/controller/globaldatacontroller.cpp",
+    "void GlobalDataController::start(AsyncLevelLoader* loader, bl::nbt::compound_tag* level_dat_root) {\n",
+    "void GlobalDataController::setReadOnly(bool value) {\n"
+    "    if (read_only_ == value) return;\n"
+    "    read_only_ = value;\n"
+    "    for (const auto& section : sections_storage_) {\n"
+    "        if (auto* document = section->document()) document->setReadOnly(value);\n"
+    "        if (auto* preview = section->structurePreview()) preview->setReadOnlySource(value);\n"
+    "    }\n"
+    "}\n\n"
+    "void GlobalDataController::start(AsyncLevelLoader* loader, bl::nbt::compound_tag* level_dat_root) {\n",
+)
 # WorldSession: make source status explicit and enforce it in the save/edit boundary.
 # Numeric X/Y/Z placement for an imported preview. The selection remains a
 # fixed-size box while its origin is adjusted; the bounds are clamped so the
@@ -231,7 +279,7 @@ replace_once(
     'void WorldSession::setReadOnlySource(bool value) {\n'
     '    if (read_only_source_ == value) return;\n'
     '    read_only_source_ = value;\n'
-    '    voxel_view_.setReadOnlySource(read_only_source_);\n    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
+    '    voxel_view_.setReadOnlySource(read_only_source_);\n    global_data_.setReadOnly(read_only_source_);\n    if (read_only_source_) map_controller_.setEditingBlocked(true);\n'
     '    else map_controller_.setEditingBlocked(closing_ || saving());\n'
     '    emit readOnlySourceChanged();\n'
     '    emit canSaveChanged();\n'
