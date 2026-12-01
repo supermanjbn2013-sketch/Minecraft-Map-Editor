@@ -20,7 +20,7 @@ def require(path: str, fragments: tuple[str, ...]) -> None:
 def main() -> int:
     require("src/qml/MapContextMenu.qml", (
         "signal regenerateSelectionRequested",
-        'text: qsTr("Regenerate selected chunks")',
+        'text: qsTr("Delete selected chunks")',
         "onTriggered: root.regenerateSelectionRequested()",
     ))
     require("src/qml/MapCanvas.qml", (
