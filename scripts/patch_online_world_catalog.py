@@ -137,9 +137,11 @@ bool OnlineWorldCatalog::loadManifest(QJsonArray& items) const {
     QJsonParseError error;
     const auto doc = QJsonDocument::fromJson(file.readAll(), &error);
     if (error.error != QJsonParseError::NoError || !doc.isObject() ||
-        doc.object().value(QStringLiteral("schemaVersion")).toInt() != 1 ||
+        (!doc.object().value(QStringLiteral("schemaVersion")).isDouble() ||
+         doc.object().value(QStringLiteral("schemaVersion")).toDouble() != 1.0) ||
         !doc.object().value(QStringLiteral("worlds")).isArray()) return false;
     const QJsonArray stored = doc.object().value(QStringLiteral("worlds")).toArray();
+    if (stored.size() > 5000) return false;
     QSet<QString> ids;
     static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
     for (const auto& value : stored) {
@@ -147,8 +149,20 @@ bool OnlineWorldCatalog::loadManifest(QJsonArray& items) const {
         const QJsonObject item = value.toObject();
         const QString id = item.value(QStringLiteral("id")).toString();
         const QString name = item.value(QStringLiteral("file")).toString();
-        if (!validId.match(id).hasMatch() || ids.contains(id) ||
-            name != safeName(id) + QStringLiteral(".mcworld")) return false;
+        const QString title = item.value(QStringLiteral("title")).toString();
+        const QString creator = item.value(QStringLiteral("creator")).toString();
+        const QString category = item.value(QStringLiteral("category")).toString();
+        const QString description = item.value(QStringLiteral("description")).toString();
+        static const QSet<QString> allowedCategories{QStringLiteral("city"), QStringLiteral("village"),
+            QStringLiteral("castle"), QStringLiteral("terrain"), QStringLiteral("structure"), QStringLiteral("other")};
+        if (!item.value(QStringLiteral("id")).isString() || !item.value(QStringLiteral("file")).isString() ||
+            !item.value(QStringLiteral("title")).isString() || !item.value(QStringLiteral("creator")).isString() ||
+            !item.value(QStringLiteral("category")).isString() || !item.value(QStringLiteral("description")).isString() ||
+            !validId.match(id).hasMatch() || ids.contains(id) ||
+            name != safeName(id) + QStringLiteral(".mcworld") ||
+            title.trimmed().isEmpty() || title.size() > 120 ||
+            creator.trimmed().isEmpty() || creator.size() > 80 || description.size() > 1000 ||
+            !allowedCategories.contains(category)) return false;
         ids.insert(id);
     }
     items = stored;
