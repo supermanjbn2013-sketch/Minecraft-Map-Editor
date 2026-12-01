@@ -41,6 +41,8 @@ jobs:
         run: python3 scripts/patch_local_structure_library_ui.py
       - name: Add read-only source-world import workflow
         run: python3 scripts/patch_source_world_import.py
+      - name: Add direct source-region handoff
+        run: python3 scripts/patch_source_region_handoff.py
 
       - name: Audit read-only source-world import safeguards
         run: python3 scripts/audit_source_world_import.py
