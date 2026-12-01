@@ -44,6 +44,14 @@ def main() -> int:
         "if (entry.shouldDelete)",
         "raw.write(batch, true)",
     ))
+    require("bedrock-level/src/raw_chunk.cpp", (
+        "bool raw_chunk::write(leveldb::WriteBatch& batch, bool clear)",
+        "if (clear || raw.empty())",
+        "batch.Delete(key.to_raw())",
+        "if (clear)",
+        "batch.Delete(std::string(storage_key::actor) + uid)",
+        "batch.Delete(digest_key.to_raw())",
+    ))
     require("src/loader/chunkstorage.cpp", (
         "void ChunkStorage::putMissing(",
         "cache_.putMissing(pos)",
