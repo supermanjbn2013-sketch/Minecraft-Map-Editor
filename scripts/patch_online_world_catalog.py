@@ -312,11 +312,11 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
         bool levelDat = false, database = false;
         for (const auto& entry : zip.fileInfoList()) {
             const QString name = entry.filePath;
-            if (name == QStringLiteral("level.dat")) levelDat = true;
-            if (name.startsWith(QStringLiteral("db/"))) database = true;
-            if (unsafeArchivePath(name)) {
-                error = tr("Unsafe path found in the world archive."); break;
+            if (unsafeArchivePath(name) || entry.isSymLink || (!entry.isDir && !entry.isFile) || entry.size < 0) {
+                error = tr("Unsafe or unsupported entry found in the world archive."); break;
             }
+            if (entry.isFile && name == QStringLiteral("level.dat")) levelDat = true;
+            if (entry.isFile && name.startsWith(QStringLiteral("db/"))) database = true;
         }
         if (zip.status() != QZipReader::NoError || !levelDat || !database)
             if (error.isEmpty()) error = tr("The archive is damaged or is not a complete Bedrock world.");
