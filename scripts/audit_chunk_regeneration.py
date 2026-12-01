@@ -38,7 +38,29 @@ def main() -> int:
         "bool ChunkOperator::deleteRegion(",
         "loader.deleteChunk(cp)",
     ))
-    print("Selected-chunk regeneration path is wired to remove chunk records for native Bedrock seed regeneration.")
+    require("src/loader/rawchunkcache.cpp", (
+        "void RawChunkCache::putMissing(",
+        "it->second.shouldDelete = true",
+        "if (entry.shouldDelete)",
+        "raw.write(batch, true)",
+    ))
+    require("src/loader/chunkstorage.cpp", (
+        "void ChunkStorage::putMissing(",
+        "cache_.putMissing(pos)",
+        "cache_.commit(level_, batch)",
+        "level_.db()->Write(leveldb::WriteOptions(), &batch)",
+    ))
+    require("src/controller/worldsession.cpp", (
+        "WorldSession::WorldSession(QString path",
+        "io::DocumentIo::canonicalLocalPath(path)",
+        "loader->commitEdits(global_modifies, level_dat)",
+    ))
+    require("src/loader/asynclevelloader.cpp", (
+        "AsyncLevelLoader::commitEdits(",
+        "storage_.commit(globalModifies, levelDat)",
+    ))
+    print("Selected chunks are removed from the opened world's LevelDB through the normal save path.")
+    print("Minecraft PE must still be used to reopen the world and visit deleted coordinates for regeneration.")
     print("Runtime verification still requires reopening the edited world in Minecraft and visiting the reset coordinates.")
     return 0
 
