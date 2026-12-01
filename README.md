@@ -58,6 +58,22 @@ This is source-level evidence only. No Android device interaction test has been 
 5. Test world opening, map rendering, chunk editing, NBT editing, structure tools, save/reopen and recovery on copied Bedrock 1.26.x worlds. Keep original worlds backed up.
 6. Do not claim compatibility with a specific 1.26.x build until tested.
 
+## Online .mcworld catalog
+
+The Android world-list screen includes an online catalog and a persistent **My World Library**. The catalog source is `catalog/worlds.json` in this repository and is intentionally initialized with an empty `worlds` array. No sample or third-party worlds are preloaded; the repository owner can add listings they have permission to distribute.
+
+Validate changes before committing:
+
+```bash
+python3 scripts/validate_online_world_catalog.py
+```
+
+Each listing requires a unique safe `id`, `title`, `creator`, `category`, `description`, and an HTTPS `downloadUrl` pointing to a Bedrock `.mcworld` archive. Optional fields are `sha256` (64 hexadecimal characters) and `previewImageUrl` (HTTPS). Supported categories are `city`, `village`, `castle`, `terrain`, `structure`, and `other`. The complete JSON Schema is [catalog/worlds.schema.json](catalog/worlds.schema.json).
+
+Downloads are streamed into app-private storage, checked for an optional SHA-256 digest and basic Bedrock archive layout, then indexed in the app's local library. **Open** passes the downloaded archive through the editor's normal world-import path; **Delete** removes only the app-library copy. It does not delete a Minecraft world already imported elsewhere. Catalog downloads require an internet connection; the local library remains available without one.
+
+CI validates the manifest and audits the Qt/QML integration. A successful Android compile is still not proof of a successful live catalog refresh, download, archive import, or Minecraft in-game launch; those require runtime testing on Android.
+
 ## Android build pipeline
 
 - `scripts/checkout_upstream.sh` fetches the pinned BedrockMap and bedrock-level revisions.
