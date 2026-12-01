@@ -140,25 +140,8 @@ replace("src/include/controller/blockvolumecontroller.h",
 
 p=UP/"src/controller/blockvolumecontroller.cpp"
 s=p.read_text(encoding="utf-8")
-anchor="""bool BlockVolumeController::deleteBlockVolumeAsync(const QVector3D& minimum, const QVector3D& maximum, bool deleteEntities) {
-    const auto bounds = selectionBounds(minimum, maximum);
-    if (!blockVolumeEditingEnabled() || busy() || !bounds) return false;
-    logBlockBoundsEvent(loguru::Verbosity_INFO, "started", "block delete", *bounds, QStringLiteral("entities=%1").arg(deleteEntities));
-    auto* source = source_.get();
-    const auto finish = [this](const BlockVolumeMutationResult& result) {
-        applyMutation(result, tr("Could not delete the selected blocks."), false);
-    };
-    run(
-        Operation::Deleting,
-        [source, volume = volume_, bounds = *bounds, deleteEntities, finish]() -> std::function<void()> {
-            return [finish, result = source->deleteBlocks(*volume, bounds, deleteEntities)] { finish(result); };
-        },
-        [finish](const QString&) { finish({}); });
-    return true;
-}
-"""
-addition=anchor+"""
-bool BlockVolumeController::deleteEntitiesInVolumeAsync(const QVector3D& minimum, const QVector3D& maximum) {
+marker="""\nvoid BlockVolumeController::applyMutation(const BlockVolumeMutationResult& result, const QString& failure, bool import) {"""
+method="""\nbool BlockVolumeController::deleteEntitiesInVolumeAsync(const QVector3D& minimum, const QVector3D& maximum) {
     const auto bounds = selectionBounds(minimum, maximum);
     if (!blockVolumeEditingEnabled() || busy() || !bounds) return false;
     logBlockBoundsEvent(loguru::Verbosity_INFO, "started", "entity delete", *bounds);
@@ -176,9 +159,10 @@ bool BlockVolumeController::deleteEntitiesInVolumeAsync(const QVector3D& minimum
 }
 """
 if "BlockVolumeController::deleteEntitiesInVolumeAsync" not in s:
-    if anchor not in s: raise SystemExit("BlockVolumeController delete method anchor missing")
-    s=s.replace(anchor,addition,1)
+    if marker not in s: raise SystemExit("BlockVolumeController applyMutation insertion marker missing")
+    s=s.replace(marker,method+marker,1)
 p.write_text(s,encoding="utf-8")
+
 
 # A separate action preserves terrain/blocks and only removes actors in the
 # currently highlighted 3D selection. The existing Delete action is unchanged.
