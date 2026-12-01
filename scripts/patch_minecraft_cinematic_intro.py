@@ -215,6 +215,18 @@ intro=r'''
                 horizontalAlignment: Text.AlignHCenter
             }
         }
+        Text {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 22
+            anchors.bottomMargin: parent.height * 0.26
+            text: qsTr("TAP TO SKIP")
+            color: "#f4f4e8"
+            font.pixelSize: 10
+            font.bold: true
+            font.letterSpacing: 1.6
+            opacity: 0.72
+        }
         MouseArea { anchors.fill: parent; onClicked: startupIntro.dismiss() }
     }
 
