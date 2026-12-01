@@ -32,6 +32,9 @@ def main() -> int:
         'entry.insert(QStringLiteral("url"), QUrl::fromLocalFile(path))',
         'io::DocumentIo::openRead(source)',
         'McstructureVolumeSource::loadStructure',
+        'QFile::rename(path, stagedPath)',
+        'QFile::rename(stagedPath, path)',
+        'QFile::remove(stagedPath)',
         'emit entriesChanged()',
     ))
     require("src/qml/VoxelPreview.qml", (
