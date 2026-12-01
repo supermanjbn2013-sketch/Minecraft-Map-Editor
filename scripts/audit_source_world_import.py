@@ -84,7 +84,7 @@ def main() -> int:
         'label: qsTr("Import source world")',
     ))
     print("Read-only source-world entry point, save guard, and picker contracts passed.")
-    print("LIMIT: this opens an app-private extracted source copy; block-level region export/placement remains the next integration stage.")
+    print("LIMIT: this opens an app-private extracted source copy; automatic terrain-edge blending remains a separate unfinished stage.")
     return 0
 
 
