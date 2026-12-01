@@ -179,13 +179,18 @@ replace_once(
 )
 replace_once(
     "src/qml/VoxelSelectionSection.qml",
+    "    property bool importPreviewActive: false\n",
+    "    property bool importPreviewActive: false\n    property vector3d importSize: Qt.vector3d(0, 0, 0)\n",
+)
+replace_once(
+    "src/qml/VoxelSelectionSection.qml",
     "    component AxisCaption: Text {\n",
     "    component ImportPositionCoordinate: AppSpinBox {\n"
     "        required property int axis\n"
     "        readonly property int origin: section.worldOrigin[axis]\n"
     "        readonly property int lower: section.axisValue(section.camera.selectionMinimum, axis)\n"
     "        readonly property int available: Math.round(section.axisValue(section.camera.modelSize, axis) -\n"
-    "                                                       section.axisValue(section.camera.controller.importSize, axis))\n"
+    "                                                       section.axisValue(section.importSize, axis))\n"
     "        Layout.fillWidth: true\n"
     "        Layout.minimumWidth: 0\n"
     "        Layout.preferredWidth: 110\n"
