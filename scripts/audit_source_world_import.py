@@ -75,7 +75,8 @@ def main() -> int:
     ))
     require("src/qml/VoxelStructureSection.qml", (
         "signal importWorldRequested",
-        'objectName: "voxelImportWorld"',
+        'objectName: "voxelImportWorldActionRow"',
+        'text: qsTr("Import from another world")',
         "section.importWorldRequested()",
     ))
     require("src/qml/VoxelPreview.qml", (
