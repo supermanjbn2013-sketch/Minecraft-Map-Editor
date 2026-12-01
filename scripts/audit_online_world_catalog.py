@@ -29,6 +29,8 @@ header = require(
 source = require(
     "src/controller/onlineworldcatalog.cpp",
     "NoLessSafeRedirectPolicy",
+    "request.setTransferTimeout(30000)",
+    "request.setTransferTimeout(120000)",
     "name.contains(QLatin1Char('\\\\'))",
     "#include <memory>",
     "QCryptographicHash::Sha256",
