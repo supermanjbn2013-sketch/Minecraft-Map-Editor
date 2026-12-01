@@ -18,6 +18,15 @@ def require(path: str, fragments: tuple[str, ...]) -> None:
 
 
 def main() -> int:
+    require("src/include/controller/blockvolumecontroller.h", (
+        "NOTIFY editingEnabledChanged",
+        "void setReadOnlySource(bool value);",
+        "!read_only_source_",
+    ))
+    require("src/controller/blockvolumecontroller.cpp", (
+        "void BlockVolumeController::setReadOnlySource(bool value)",
+        "if (!blockVolumeEditingEnabled() || !source_ || !volume_ || !import_volume_ || busy()) return false;",
+    ))
     require("src/include/controller/worldsession.h", (
         "Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)",
         "bool readOnlySource() const { return read_only_source_; }",
