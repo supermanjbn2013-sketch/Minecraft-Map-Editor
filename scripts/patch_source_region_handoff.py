@@ -63,6 +63,14 @@ replace_once(
     "src/controller/appcontroller.cpp",
     "            if (source_world_pending_) {\n                world->setReadOnlySource(true);\n",
     "            if (source_world_pending_) {\n"
+    "                if (source_world_destination_ == world) {\n"
+    "                    source_world_pending_ = false;\n"
+    "                    source_world_session_ = nullptr;\n"
+    "                    source_world_destination_ = nullptr;\n"
+    "                    emit sourceDestinationAvailableChanged();\n"
+    "                    notifications_.warning(tr(\"The selected source world is already the destination world. Choose a different world.\"));\n"
+    "                    return;\n"
+    "                }\n"
     "                source_world_session_ = world;\n"
     "                connect(world, &WorldSession::readyChanged, this, [this] { emit sourceDestinationAvailableChanged(); });\n"
     "                connect(world, &WorldSession::closed, this, [this, world] {\n"
