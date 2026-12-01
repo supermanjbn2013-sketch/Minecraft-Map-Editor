@@ -172,7 +172,7 @@ The Android map view includes a visible touch selection toolbar: enable **Select
 
 ## Offline large-build library
 
-The Android build generates and bundles a curated offline pack of 1,000 substantial .mcstructure builds. Its categories are villages, cities, mansions, castles, modern mansions, modern cities, big houses, terrain, skyscrapers, underground cities, tree houses, medieval villages, and fortresses. The pack generator varies building layouts, facades, heights, materials, terrain profiles, and district arrangements; it does not fill the library with small decorations.
+The Android build generates and bundles a curated offline pack of 1,008 substantial .mcstructure builds. Its categories are villages, cities, mansions, castles, modern mansions, modern cities, big houses, terrain, skyscrapers, underground cities, tree houses, medieval villages, and fortresses. The pack contains procedurally varied builds based on large architectural and terrain archetypes. It varies building layouts, facades, heights, materials, terrain profiles, and district arrangements; it does not fill the library with small decorations.
 
 The generator enforces a 10 MiB maximum for the combined structure files. CI parses every generated version-2 compressed Bedrock NBT file, checks its block-index volume against its dimensions, checks the palette, validates all 1,000 entries and categories, and includes the manifest in the final pack-size check. The current generated pack size is reported by CI; the final APK resource size is separately verified by the Android build.
 
