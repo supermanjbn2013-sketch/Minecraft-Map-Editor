@@ -203,6 +203,63 @@ replace_once(
     '        },\n',
 )
 
+# Make the source-world action available from the destination's 3D workspace,
+# so the user does not have to leave the world they intend to edit.
+replace_once(
+    "src/qml/VoxelStructureSection.qml",
+    "    signal confirmImportRequested\n",
+    "    signal confirmImportRequested\n    signal importWorldRequested\n",
+)
+replace_once(
+    "src/qml/VoxelStructureSection.qml",
+    '            OperationButton {\n'
+    '                objectName: "voxelPaste"\n',
+    '            OperationButton {\n'
+    '                objectName: "voxelImportWorld"\n'
+    '                visible: section.editingEnabled\n'
+    '                text: qsTr("From world")\n'
+    '                enabled: section.operationsEnabled\n'
+    '                onClicked: section.importWorldRequested()\n'
+    '            }\n'
+    '            OperationButton {\n'
+    '                objectName: "voxelPaste"\n',
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    '    function chooseStructureImport() {\n'
+    '        if (blockVolumeEditingEnabled && operationsEnabled)\n'
+    '            structureImportDialog.open()\n'
+    '    }\n',
+    '    function chooseStructureImport() {\n'
+    '        if (blockVolumeEditingEnabled && operationsEnabled)\n'
+    '            structureImportDialog.open()\n'
+    '    }\n'
+    '    function chooseSourceWorld() {\n'
+    '        if (blockVolumeEditingEnabled && operationsEnabled)\n'
+    '            sourceWorldImportDialog.open()\n'
+    '    }\n',
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    '                    onImportRequested: root.chooseStructureImport()\n',
+    '                    onImportRequested: root.chooseStructureImport()\n'
+    '                    onImportWorldRequested: root.chooseSourceWorld()\n',
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    '    FileUrlDialog {\n'
+    '        id: structureImportDialog\n',
+    '    FileUrlDialog {\n'
+    '        id: sourceWorldImportDialog\n'
+    '        objectName: "voxelSourceWorldImportDialog"\n'
+    '        title: qsTr("Choose source .mcworld")\n'
+    '        fileMode: FileDialog.OpenFile\n'
+    '        nameFilters: FileDialogSupport.mcworldFilters\n'
+    '        onAccepted: App.openSourceMcworldFile(selectedUrl)\n'
+    '    }\n\n'
+    '    FileUrlDialog {\n'
+    '        id: structureImportDialog\n',
+)
 # Add a dedicated source-world picker to the world landing screen.
 replace_once(
     "src/qml/WorldListPage.qml",
