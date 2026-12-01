@@ -88,6 +88,18 @@ QString safeName(QString value) {
     value = value.left(80);
     return value.isEmpty() ? QStringLiteral("world") : value;
 }
+bool unsafeArchivePath(const QString& name) {
+    if (name.isEmpty() || name.startsWith(QLatin1Char('/')) ||
+        name.contains(QLatin1Char('\\\\')) || name.contains(QLatin1Char(':'))) return true;
+    const QString clean = QDir::cleanPath(name);
+    if (clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
+        clean.startsWith(QStringLiteral("../")) || clean != name) return true;
+    const auto parts = clean.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    for (const auto& part : parts) {
+        if (part == QStringLiteral(".") || part == QStringLiteral("..")) return true;
+    }
+    return false;
+}
 }
 
 OnlineWorldCatalog::OnlineWorldCatalog(QObject* parent) : QObject(parent) {
@@ -214,6 +226,15 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
         setStatus(tr("This catalog entry has no valid HTTPS download."));
         return;
     }
+    for (const auto& value : library_) {
+        const QJsonObject saved = value.toObject();
+        if (saved.value(QStringLiteral("id")).toString() != id) continue;
+        const QString existing = saved.value(QStringLiteral("file")).toString();
+        if (!existing.isEmpty() && QFileInfo(QDir(rootDirectory()).filePath(existing)).isFile()) {
+            setStatus(tr("%1 is already in My World Library.").arg(saved.value(QStringLiteral("title")).toString()));
+            return;
+        }
+    }
     const QString fileName = safeName(id) + QStringLiteral(".mcworld");
     activeTempPath_ = QDir(rootDirectory()).filePath(fileName + QStringLiteral(".part"));
     activeFile_ = new QSaveFile(activeTempPath_, this);
@@ -290,7 +311,7 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
             const QString name = entry.filePath;
             if (name == QStringLiteral("level.dat")) levelDat = true;
             if (name.startsWith(QStringLiteral("db/"))) database = true;
-            if (name.startsWith(QLatin1Char('/')) || name.contains(QStringLiteral("../")) || name == QStringLiteral("..")) {
+            if (unsafeArchivePath(name)) {
                 error = tr("Unsafe path found in the world archive."); break;
             }
         }
