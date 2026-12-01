@@ -148,7 +148,7 @@ jobs:
         run: bash scripts/validate_android_gradle.sh
 
       - name: Package Android ARM64 debug APK (final release only)
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
+        if: github.event_name == 'workflow_dispatch'
         run: bash scripts/package_android_debug.sh
 
       - name: Upload installable debug APK (final release only)
