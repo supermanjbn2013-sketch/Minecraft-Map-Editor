@@ -84,7 +84,7 @@ def main() -> int:
         'label: qsTr("Import source world")',
     ))
     print("Read-only source-world entry point, save guard, and picker contracts passed.")
-    print("LIMIT: this opens an app-private extracted source copy; automatic terrain-edge blending remains a separate unfinished stage.")
+    print("LIMIT: source reads use an app-private extracted copy; the original .mcworld archive is not edited.")
     return 0
 
 
