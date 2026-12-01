@@ -20,7 +20,16 @@ service.write_text(source, encoding="utf-8")
 page = UP / "src/qml/WorldListPage.qml"
 qml = page.read_text(encoding="utf-8")
 property_line = "    property var allWorlds: App.worlds ? App.worlds.allWorlds : []\n"
-property_new = property_line + "    readonly property var structureEntries: App.structureLibrary ? App.structureLibrary.entries : []\n"
+property_new = property_line + """    readonly property var structureEntries: App.structureLibrary ? App.structureLibrary.entries : []
+    property string structureSearch: ""
+    property string structureFilterCategory: "all"
+    readonly property var filteredStructureEntries: structureEntries.filter(function(entry) {
+        const query = page.structureSearch.trim().toLowerCase()
+        const category = page.structureFilterCategory
+        const text = String(entry.title || "").toLowerCase() + " " + String(entry.description || "").toLowerCase()
+        return (category === "all" || entry.category === category) && (!query || text.indexOf(query) >= 0)
+    })
+"""
 if "property var structureEntries:" not in qml:
     if property_line not in qml:
         raise SystemExit("WorldListPage property insertion point missing")
@@ -112,76 +121,113 @@ ui = r"""
                         width: parent.width
                         spacing: Theme.gapSmall
                         Text {
-                            text: qsTr("Category")
+                            text: qsTr("Import category")
                             color: Theme.muted
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         ComboBox {
                             id: structureCategory
-                            model: ["other", "house", "castle", "mansion", "village", "city", "tower", "modern", "medieval"]
+                            model: ["village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress", "other"]
                             currentIndex: 0
                             width: Math.min(parent.width - 80, Theme.ui(190))
                         }
                     }
-                    Text {
-                        visible: page.structureEntries.length === 0
+                    TextField {
                         width: parent.width
-                        text: qsTr("Your library is empty. Import your own .mcstructure files to keep them here.")
+                        placeholderText: qsTr("Search villages, cities, mansions, castles and terrain…")
+                        onTextChanged: page.structureSearch = text
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: Theme.gapSmall
+                        Text {
+                            text: qsTr("Show")
+                            color: Theme.muted
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        ComboBox {
+                            id: structureFilterCategory
+                            model: ["all", "village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress"]
+                            currentIndex: 0
+                            width: Math.min(parent.width - 60, Theme.ui(220))
+                            onCurrentTextChanged: page.structureFilterCategory = currentText
+                        }
+                    }
+                    Text {
+                        visible: page.filteredStructureEntries.length === 0
+                        width: parent.width
+                        text: page.structureEntries.length === 0 ? qsTr("No offline structures are installed.") : qsTr("No structures match this search or category.")
                         color: Theme.muted
                         wrapMode: Text.WordWrap
                     }
-                    Repeater {
-                        model: page.structureEntries
+                    ListView {
+                        id: offlineStructureList
+                        visible: page.filteredStructureEntries.length > 0
+                        width: parent.width
+                        height: Math.min(480, contentHeight)
+                        clip: true
+                        spacing: Theme.gapSmall
+                        model: page.filteredStructureEntries
                         delegate: Rectangle {
                             required property var modelData
-                            width: structureLibraryColumn.width
-                            height: 66
+                            width: offlineStructureList.width
+                            height: 102
                             radius: Theme.radiusMedium
                             color: Theme.surfaceAlt
-                            Row {
+                            Column {
                                 anchors.fill: parent
                                 anchors.margins: Theme.gapSmall
-                                spacing: Theme.gapSmall
-                                Column {
-                                    width: Math.max(0, parent.width - libraryOpenButton.width - libraryPlaceButton.width - libraryDeleteButton.width - Theme.gapSmall * 5)
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Text {
-                                        width: parent.width
-                                        text: modelData.title || qsTr("Structure")
-                                        color: Theme.text
-                                        elide: Text.ElideRight
-                                        font.pixelSize: Theme.fontMedium
+                                spacing: 2
+                                Row {
+                                    width: parent.width
+                                    spacing: Theme.gapSmall
+                                    Column {
+                                        width: Math.max(0, parent.width - libraryOpenButton.width - libraryPlaceButton.width - libraryDeleteButton.width - Theme.gapSmall * 5)
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.title || qsTr("Structure")
+                                            color: Theme.text
+                                            elide: Text.ElideRight
+                                            font.pixelSize: Theme.fontMedium
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: (modelData.category || "other") + " · " + (modelData.dimensions || []).join(" × ") + " · " + (Number(modelData.fileSizeBytes || 0) / 1024).toFixed(1) + " KB"
+                                            color: Theme.muted
+                                            elide: Text.ElideRight
+                                            font.pixelSize: Theme.fontSmall
+                                        }
                                     }
-                                    Text {
-                                        width: parent.width
-                                        text: (modelData.category || "other") + " · " + Number(modelData.fileSizeBytes || 0).toLocaleString() + " bytes"
-                                        color: Theme.muted
-                                        elide: Text.ElideRight
-                                        font.pixelSize: Theme.fontSmall
+                                    Button {
+                                        id: libraryOpenButton
+                                        text: qsTr("Preview")
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        onClicked: App.openFile(modelData.url)
+                                    }
+                                    Button {
+                                        id: libraryPlaceButton
+                                        visible: App.workspaceOpen
+                                        text: qsTr("Place")
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        onClicked: App.importStructureIntoActiveWorld(modelData.url)
+                                    }
+                                    Button {
+                                        id: libraryDeleteButton
+                                        text: qsTr("Delete")
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        onClicked: {
+                                            removeLibraryStructureDialog.structureId = modelData.id
+                                            removeLibraryStructureDialog.structureTitle = modelData.title
+                                            removeLibraryStructureDialog.open()
+                                        }
                                     }
                                 }
-                                Button {
-                                    id: libraryOpenButton
-                                    text: qsTr("Preview")
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    onClicked: App.openFile(modelData.url)
-                                }
-                                Button {
-                                    id: libraryPlaceButton
-                                    visible: App.workspaceOpen
-                                    text: qsTr("Place")
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    onClicked: App.importStructureIntoActiveWorld(modelData.url)
-                                }
-                                Button {
-                                    id: libraryDeleteButton
-                                    text: qsTr("Delete")
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    onClicked: {
-                                        removeLibraryStructureDialog.structureId = modelData.id
-                                        removeLibraryStructureDialog.structureTitle = modelData.title
-                                        removeLibraryStructureDialog.open()
-                                    }
+                                Text {
+                                    width: parent.width
+                                    text: modelData.description || ""
+                                    color: Theme.muted
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Theme.fontSmall
                                 }
                             }
                         }
