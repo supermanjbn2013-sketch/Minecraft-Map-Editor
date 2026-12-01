@@ -22,7 +22,6 @@ public:
     QString lastError() const { return last_error_; }
     Q_INVOKABLE QString importStructure(const QUrl& source, const QString& title = {}, const QString& category = QStringLiteral("other"));
     Q_INVOKABLE bool removeStructure(const QString& id);
-    Q_INVOKABLE bool importStructureIntoActiveWorld(const QUrl& url);
 signals:
     void entriesChanged();
     void lastErrorChanged();
