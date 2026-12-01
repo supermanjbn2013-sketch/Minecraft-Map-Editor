@@ -88,6 +88,7 @@ replace_once(
     "}\n",
     "void AppController::openSourceMcworldFile(const QUrl& url) {\n"
     "    if (url.isEmpty() || !checkWorldFileOperationIdle()) return;\n"
+    "    source_world_session_ = nullptr;\n"
     "    source_world_destination_ = qobject_cast<WorldSession*>(sessions_.activeSession());\n"
     "    if (source_world_destination_ && !source_world_destination_->ready()) source_world_destination_ = nullptr;\n"
     "    if (source_world_destination_) {\n"
