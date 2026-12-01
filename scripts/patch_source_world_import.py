@@ -166,6 +166,8 @@ replace_once(
     '            }\n'
     '        }\n'
     '        setWorkspaceOpen(true);\n'
+    '    } else if (source_world_pending_) {\n'
+    '        source_world_pending_ = false;\n'
     '    }\n',
 )
 replace_once(
