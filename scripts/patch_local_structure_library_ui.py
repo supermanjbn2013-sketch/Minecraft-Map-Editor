@@ -213,6 +213,8 @@ ui = r"""
                                     }
                                     Button {
                                         id: libraryDeleteButton
+                                        visible: modelData.importedAt !== "bundled"
+                                        width: visible ? implicitWidth : 0
                                         text: qsTr("Delete")
                                         anchors.verticalCenter: parent.verticalCenter
                                         onClicked: {
