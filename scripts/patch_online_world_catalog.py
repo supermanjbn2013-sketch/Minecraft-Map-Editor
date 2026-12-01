@@ -266,7 +266,16 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
     connect(activeReply_, &QNetworkReply::readyRead, this, [this] {
         if (!activeReply_ || !activeFile_) return;
         const auto bytes = activeReply_->readAll();
-        if (activeFile_->write(bytes) != bytes.size()) activeReply_->abort();
+        constexpr qint64 maximumDownloadBytes = 1024LL * 1024 * 1024;
+        if (activeFile_->size() > maximumDownloadBytes - bytes.size()) {
+            activeReply_->setProperty("downloadTooLarge", true);
+            activeReply_->abort();
+            return;
+        }
+        if (activeFile_->write(bytes) != bytes.size()) {
+            activeReply_->setProperty("writeFailed", true);
+            activeReply_->abort();
+        }
     });
     connect(activeReply_, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
         download_progress_ = total > 0 ? qBound<qreal>(0, qreal(received) / total, 1) : 0;
@@ -287,6 +296,7 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     QString error;
     if (reply->error() != QNetworkReply::NoError) error = reply->errorString();
     if (reply->property("writeFailed").toBool()) error = tr("Could not write the downloaded file.");
+    if (reply->property("downloadTooLarge").toBool()) error = tr("The world archive exceeds the 1 GiB download limit.");
     if (activeFile_) {
         if (error.isEmpty()) {
             if (!activeFile_->commit()) error = tr("Could not finish saving the download.");
@@ -337,7 +347,12 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
         setDownloading(false);
         return;
     }
-    QFile::remove(finalPath);
+    if (QFileInfo::exists(finalPath)) {
+        QFile::remove(activeTempPath_);
+        setStatus(tr("A library file with this ID already exists; it was left untouched."));
+        setDownloading(false);
+        return;
+    }
     if (!QFile::rename(activeTempPath_, finalPath)) {
         QFile::remove(activeTempPath_);
         setStatus(tr("Could not publish the verified world into your library."));
