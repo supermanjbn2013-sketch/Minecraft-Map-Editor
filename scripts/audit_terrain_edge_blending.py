@@ -54,6 +54,14 @@ def main() -> int:
         "sourceSurfaceName == \"minecraft:sand\"",
         "Could not blend a target terrain column.",
     ))
+    require("src/loader/blockvolumeoperator.cpp", (
+        "const auto firstChunk = bl::block_pos{position.x - blendWidth",
+        "const auto lastChunk = bl::block_pos{position.x + size.x - 1 + blendWidth",
+        "Could not be read, aborting import",
+        "Could not be parsed, aborting import",
+        "std::vector<bl::raw_chunk> staged",
+        "if (!loader.putRawChunks(staged))",
+    ))
     operator = (UP / "src/loader/blockvolumeoperator.cpp").read_text(encoding="utf-8")
     whitelist = operator.split("bool isNaturalTerrainBlockName", 1)[1].split("};", 1)[0]
     for player_build_material in ("minecraft:stone", "minecraft:cobblestone", "minecraft:stone_bricks",
