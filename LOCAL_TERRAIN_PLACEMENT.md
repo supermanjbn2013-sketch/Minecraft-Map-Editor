@@ -77,11 +77,11 @@ The first source-world workflow stage is now wired into the Android build patch:
 - The selected .mcworld is extracted with the existing streamed ZIP64 importer into app-internal storage.
 - The resulting source session is labelled **Source:** and protected from saving. Map editing and 3D mutation actions are disabled; structure export remains available.
 - The source session and destination session remain separate. The source archive is not edited, and the destination remains the user's currently opened world.
-- The existing 3D structure export can be used to extract the selected source region as .mcstructure, then the destination's existing import preview can place it.
+- The source 3D workspace has a **Send selected area to destination** action. It exports the selected volume to app cache, opens it in the destination session's existing import preview, and switches back to that destination.
+- The destination preview has numeric X/Y/Z placement fields and touch-drag positioning. The imported volume keeps its dimensions; positions outside the loaded destination preview are rejected.
+- The import preview has perspective 3D and orthographic top-down 2D modes. The 2D mode shows the selected destination area and imported volume from above.
 
-This is an intermediate source-to-destination workflow, not yet the requested one-step region transfer. Automatic region handoff, a destination 2D footprint overlay, rotation controls, and natural terrain-edge blending remain unfinished.
-
-The import preview now has numeric X/Y/Z placement fields. They move the fixed-size preview within the loaded destination 3D area; positions that would exceed that area are rejected. Touch dragging remains available. This still needs a successful Android native/QML build and the later full application test.
+Natural terrain-edge blending remains unfinished. The current workflow transfers blocks and optional entities/block entities; it does not yet smooth the surrounding terrain or provide a blend-radius preview. This stage still needs the later full application test.
 
 ## Additional architecture audit (2026-12-01)
 
