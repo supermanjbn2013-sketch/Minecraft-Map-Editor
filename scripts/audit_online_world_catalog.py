@@ -53,6 +53,7 @@ source = require(
     "archive_read_data(reader",
     "archive_entry_is_encrypted(entry)",
     "actualSize != expectedSize",
+    "actualExpandedBytes > (2LL * 1024 * 1024 * 1024) - count",
     "seenPaths.contains(QDir::cleanPath(name))",
     'doc.object().value(QStringLiteral("schemaVersion")).toDouble() != 1.0',
     'stored.size() > 5000',
