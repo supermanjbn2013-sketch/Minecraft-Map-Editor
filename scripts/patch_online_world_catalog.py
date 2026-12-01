@@ -83,6 +83,7 @@ source = r"""#include "controller/onlineworldcatalog.h"
 #include <archive.h>
 #include <archive_entry.h>
 #include <cerrno>
+#include <limits>
 
 namespace {
 const QUrl catalogUrl(QStringLiteral("https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/worlds.json"));
