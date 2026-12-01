@@ -85,7 +85,7 @@ replace_once(
     "    }\n\n"
     "    bool isNaturalTerrainBlockName(std::string_view name) {\n"
     "        static const std::set<std::string_view> names{\n"
-    "            \"minecraft:grass_block\", \"minecraft:dirt\", \"minecraft:coarse_dirt\", \"minecraft:podzol\", \"minecraft:mycelium\",\n"
+    "            \"minecraft:grass\", \"minecraft:grass_block\", \"minecraft:dirt\", \"minecraft:coarse_dirt\", \"minecraft:podzol\", \"minecraft:mycelium\",\n"
     "            \"minecraft:sand\", \"minecraft:red_sand\", \"minecraft:gravel\",\n"
     "            \"minecraft:clay\", \"minecraft:mud\", \"minecraft:rooted_dirt\", \"minecraft:snow\", \"minecraft:snow_layer\",\n"
     "            \"minecraft:ice\", \"minecraft:packed_ice\", \"minecraft:blue_ice\",\n"
