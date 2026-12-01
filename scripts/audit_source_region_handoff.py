@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Audit direct source-region handoff into the currently opened destination."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def require(path: str, fragments: tuple[str, ...]) -> None:
+    target = UP / path
+    if not target.is_file():
+        raise SystemExit(f"Missing required source: {path}")
+    source = target.read_text(encoding="utf-8")
+    missing = [item for item in fragments if item not in source]
+    if missing:
+        raise SystemExit(f"{path} is missing source-region handoff contracts: {missing}")
+
+
+def main() -> int:
+    require("src/include/controller/appcontroller.h", (
+        "Q_PROPERTY(bool sourceDestinationAvailable READ sourceDestinationAvailable NOTIFY sourceDestinationAvailableChanged)",
+        "sendSourceSelectionToDestination(const QVector3D& minimum, const QVector3D& maximum",
+        "QPointer<WorldSession> source_world_session_",
+        "QPointer<WorldSession> source_world_destination_",
+    ))
+    require("src/controller/appcontroller.cpp", (
+        "source_world_destination_ = qobject_cast<WorldSession*>(sessions_.activeSession())",
+        "source_world_session_ = world",
+        "bool AppController::sendSourceSelectionToDestination(",
+        "sourceVoxel->exportMcstructure(output, minimum, maximum, options)",
+        "destination->voxelView()->importStructure(output)",
+        "sessions_.setActiveIndex(index)",
+    ))
+    require("src/qml/VoxelStructureSection.qml", (
+        "signal sendSelectionRequested",
+        'objectName: "voxelSendSelectionActionRow"',
+        'text: qsTr("Send selected area to destination")',
+        "section.sendSelectionRequested()",
+    ))
+    require("src/qml/VoxelPreview.qml", (
+        "onSendSelectionRequested: App.sendSourceSelectionToDestination(",
+    ))
+    print("Direct source-region export, destination-session handoff, and import-preview contracts passed.")
+    print("LIMIT: the user still confirms placement and save in the destination world; terrain blending is a separate unfinished stage.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
