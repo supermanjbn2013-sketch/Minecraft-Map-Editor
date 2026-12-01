@@ -94,8 +94,9 @@ while true; do
   if ./gradlew --no-daemon --init-script validate-repositories.init.gradle help >"$gradle_log" 2>&1; then
     cat "$gradle_log"
     break
+  else
+    status=$?
   fi
-  status=$?
   cat "$gradle_log"
   if (( attempt >= 3 )) || ! grep -Eqi 'HTTP response code (429|5[0-9][0-9])|status code (429|5[0-9][0-9])|temporarily unavailable|connection reset|timed out|Could not GET' "$gradle_log"; then
     exit "$status"
