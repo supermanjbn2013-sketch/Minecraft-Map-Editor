@@ -215,6 +215,9 @@ if 'StructureLibrary* structureLibrary()' not in s:
     s = s.replace('[[nodiscard]] WorldListModel* worlds() { return &worlds_; }\n', '[[nodiscard]] WorldListModel* worlds() { return &worlds_; }\n    [[nodiscard]] StructureLibrary* structureLibrary() { return &structure_library_; }\n', 1)
 if 'StructureLibrary structure_library_;' not in s:
     s = s.replace('WorldListModel worlds_;\n', 'WorldListModel worlds_;\n    StructureLibrary structure_library_;\n', 1)
+# Normalize literal backslash-n sequences from earlier patch revisions.
+s = s.replace(";\\n    Q_INVOKABLE", ";\n    Q_INVOKABLE")
+s = s.replace(";\\n", ";\n")
 h.write_text(s, encoding="utf-8")
 
 cpp = UP / "src/controller/appcontroller.cpp"
