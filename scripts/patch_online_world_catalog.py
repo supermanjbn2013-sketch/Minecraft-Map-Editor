@@ -91,9 +91,12 @@ QString safeName(QString value) {
 bool unsafeArchivePath(const QString& name) {
     if (name.isEmpty() || name.startsWith(QLatin1Char('/')) ||
         name.contains(QLatin1Char('\\\\')) || name.contains(QLatin1Char(':'))) return true;
-    const QString clean = QDir::cleanPath(name);
+    QString normalized = name;
+    while (normalized.endsWith(QLatin1Char('/'))) normalized.chop(1);
+    if (normalized.isEmpty()) return true;
+    const QString clean = QDir::cleanPath(normalized);
     if (clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
-        clean.startsWith(QStringLiteral("../")) || clean != name) return true;
+        clean.startsWith(QStringLiteral("../")) || clean != normalized) return true;
     const auto parts = clean.split(QLatin1Char('/'), Qt::SkipEmptyParts);
     for (const auto& part : parts) {
         if (part == QStringLiteral(".") || part == QStringLiteral("..")) return true;
