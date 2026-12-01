@@ -90,7 +90,7 @@ def main():
     qml=(ROOT/"upstream"/"BedrockMap"/"src/qml/WorldListPage.qml").read_text(encoding="utf-8")
     volume_source=(ROOT/"upstream"/"BedrockMap"/"src/controller/mcstructurevolumesource.cpp").read_text(encoding="utf-8")
     contracts={
-        "CMake resource glob":"BEDROCKMAP_STRUCTURE_RESOURCE_FILES" in cmake and "list(APPEND BEDROCKMAP_RESOURCE_FILES" in cmake,
+        "CMake resource glob":"BEDROCKMAP_STRUCTURE_RESOURCE_FILES" in cmake and "qt_add_resources(BedrockMap offline_structure_assets" in cmake,
         "Android zlib linkage":"target_link_libraries(BedrockMapCore PUBLIC log z)" in cmake,
         "compressed v2 parser support":"inflateInit(&stream)" in volume_source and "bl::nbt::byte_array_tag" in volume_source and "maximumExpandedBytes" in volume_source,
         "private-library seeding":"void StructureLibrary::installBundledStructures()" in service and "installBundledStructures();" in header,
