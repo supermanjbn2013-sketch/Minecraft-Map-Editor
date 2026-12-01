@@ -25,6 +25,7 @@ def main() -> int:
         "QPointer<WorldSession> source_world_destination_",
     ))
     require("src/controller/appcontroller.cpp", (
+        "source_world_session_ = nullptr;",
         "source_world_destination_ = qobject_cast<WorldSession*>(sessions_.activeSession())",
         "source_world_session_ = world",
         "if (source_world_destination_ == world)",
