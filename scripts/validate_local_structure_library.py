@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "local-structures" / "manifest.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,79}$")
 REQUIRED = {"id", "title", "category", "file", "fileSizeBytes", "importedAt"}
-CATEGORIES = {"village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress", "other"}
+CATEGORIES = {"village", "city", "mansion", "castle", "modern_mansion", "modern_city", "big_house", "terrain", "skyscraper", "underground_city", "tree_house", "medieval_village", "fortress", "house", "tower", "modern", "medieval", "other"}
 
 
 def validate_manifest(data: object) -> list[str]:
