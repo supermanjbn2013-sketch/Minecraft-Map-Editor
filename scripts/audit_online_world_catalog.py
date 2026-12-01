@@ -58,7 +58,7 @@ qml = require(
     "My World Library",
     "App.onlineWorldCatalog.refreshCatalog()",
     "App.onlineWorldCatalog.downloadWorld(modelData.id)",
-    "App.openMcworldFile(modelData.localUrl)",
+    "App.openFile(modelData.localUrl)",
     "App.onlineWorldCatalog.removeDownload(modelData.id)",
 )
 print("Online catalog source integration contracts passed.")
