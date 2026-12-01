@@ -62,6 +62,7 @@ private:
     bool loading_{false};
     bool downloading_{false};
     QString status_;
+    bool manifest_valid_{true};
 };
 #endif
 """
@@ -107,7 +108,7 @@ bool unsafeArchivePath(const QString& name) {
 
 OnlineWorldCatalog::OnlineWorldCatalog(QObject* parent) : QObject(parent) {
     QDir().mkpath(rootDirectory());
-    loadManifest(library_);
+    manifest_valid_ = loadManifest(library_);
     QTimer::singleShot(0, this, &OnlineWorldCatalog::refreshCatalog);
 }
 QString OnlineWorldCatalog::rootDirectory() const {
@@ -132,7 +133,7 @@ void OnlineWorldCatalog::setDownloading(bool value) {
 bool OnlineWorldCatalog::loadManifest(QJsonArray& items) const {
     QFile file(manifestPath());
     if (!file.exists()) { items = {}; return true; }
-    if (!file.open(QIODevice::ReadOnly)) return false;
+    if (file.size() > 4 * 1024 * 1024 || !file.open(QIODevice::ReadOnly)) return false;
     QJsonParseError error;
     const auto doc = QJsonDocument::fromJson(file.readAll(), &error);
     if (error.error != QJsonParseError::NoError || !doc.isObject() ||
@@ -269,11 +270,16 @@ void OnlineWorldCatalog::refreshCatalog() {
         }
         catalog_ = incoming;
         emit worldsChanged();
+        if (!manifest_valid_) {
+            setStatus(tr("Catalog loaded, but My World Library index is invalid or unreadable. Downloads and deletions are disabled to protect saved files."));
+            return;
+        }
         setStatus(catalog_.isEmpty() ? tr("Catalog is empty. Add your own entries to catalog/worlds.json.") :
                                       tr("%1 worlds available.").arg(catalog_.size()));
     });
 }
 void OnlineWorldCatalog::downloadWorld(const QString& id) {
+    if (!manifest_valid_) { setStatus(tr("My World Library index is invalid; downloads are disabled to protect existing files.")); return; }
     if (downloading_) { setStatus(tr("A download is already running.")); return; }
     QJsonObject item;
     for (const auto& value : catalog_) {
@@ -457,6 +463,7 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
     setDownloading(false);
 }
 bool OnlineWorldCatalog::removeDownload(const QString& id) {
+    if (!manifest_valid_) { setStatus(tr("My World Library index is invalid; deletion is disabled to protect existing files.")); return false; }
     QJsonArray updated;
     QString fileName;
     for (const auto& value : library_) {
