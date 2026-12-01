@@ -250,7 +250,7 @@ def list_payload(t,items):return bytes([t])+struct.pack("<i",len(items))+b"".joi
 def write(b):
  palette=[b"".join([ts("name",n),tc("states",[]),ti("version",18168865)])+b"\0" for n in NAMES]
  arr=b.a.tobytes()
- inner=tag(9,"block_indices",list_payload(11,[struct.pack("<i",len(b.a))+arr]))+tag(9,"entities",list_payload(10,[]))+tc("palette",[tc("default",[tag(9,"block_palette",list_payload(10,palette)),tc("block_position_data",[])])])+b"\0"
+ inner=b"\x0a"+nname("")+tag(9,"block_indices",list_payload(11,[struct.pack("<i",len(b.a))+arr]))+tag(9,"entities",list_payload(10,[]))+tc("palette",[tc("default",[tag(9,"block_palette",list_payload(10,palette)),tc("block_position_data",[])])])+b"\0"
  comp=zlib.compress(inner,9)
  root=ti("format_version",2)+ti("compression",1)+tag(9,"size",list_payload(3,[struct.pack("<i",v) for v in b.dim]))+tag(7,"structure",struct.pack("<i",len(comp))+comp)+tag(9,"structure_world_origin",list_payload(3,[struct.pack("<i",0)]*3))
  return b"\x0a"+nname("")+root+b"\0"
