@@ -57,8 +57,8 @@ def main() -> int:
     require("src/loader/blockvolumeoperator.cpp", (
         "const auto firstChunk = bl::block_pos{position.x - blendWidth",
         "const auto lastChunk = bl::block_pos{position.x + size.x - 1 + blendWidth",
-        "Could not be read, aborting import",
-        "Could not be parsed, aborting import",
+        "could not be read, aborting import",
+        "could not be parsed, aborting import",
         "std::vector<bl::raw_chunk> staged",
         "if (!loader.putRawChunks(staged))",
     ))
