@@ -22,6 +22,7 @@ public:
     QString lastError() const { return last_error_; }
     Q_INVOKABLE QString importStructure(const QUrl& source, const QString& title = {}, const QString& category = QStringLiteral("other"));
     Q_INVOKABLE bool removeStructure(const QString& id);
+    Q_INVOKABLE bool importStructureIntoActiveWorld(const QUrl& url);
 signals:
     void entriesChanged();
     void lastErrorChanged();
@@ -217,5 +218,30 @@ cpp = UP / "src/controller/appcontroller.cpp"
 s = cpp.read_text(encoding="utf-8")
 if 'structure_library_(this)' not in s:
     s = s.replace('worlds_(this),\n      notifications_(this),', 'worlds_(this),\n      structure_library_(this),\n      notifications_(this),', 1)
+method_anchor = 'void AppController::openFile(const QUrl& url) {'
+method = r"""bool AppController::importStructureIntoActiveWorld(const QUrl& url) {
+    auto* world = qobject_cast<WorldSession*>(sessions_.activeSession());
+    if (!world || !world->ready()) {
+        notifications_.warning(tr("Open a ready world before placing a library structure."));
+        return false;
+    }
+    auto* voxel = world->voxelView();
+    world->setWorkspaceRoute(QStringLiteral("voxel"));
+    if (!voxel->hasVoxelModel()) {
+        notifications_.warning(tr("Open the 3D view and load an area before placing a structure."));
+        return false;
+    }
+    if (!voxel->importStructure(url)) {
+        notifications_.warning(tr("The structure preview could not be started. Wait for current 3D operations to finish."));
+        return false;
+    }
+    return true;
+}
+
+"""
+if method_anchor in s and 'AppController::importStructureIntoActiveWorld' not in s:
+    s = s.replace(method_anchor, method + method_anchor, 1)
+elif 'AppController::importStructureIntoActiveWorld' not in s:
+    raise SystemExit("AppController active-world structure import insertion point missing")
 cpp.write_text(s, encoding="utf-8")
-print("Persistent structure library service integrated with AppController.")
+print("Persistent structure library service and active-world import bridge integrated.")
