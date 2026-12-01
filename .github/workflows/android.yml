@@ -65,6 +65,9 @@ jobs:
       - name: Add main menu and next section navigation
         run: python3 scripts/patch_main_menu_navigation.py
 
+      - name: Audit main menu and next section navigation
+        run: python3 scripts/audit_main_menu_navigation.py
+
       - name: Audit Minecraft voxel cinematic intro and block palette
         run: python3 scripts/audit_minecraft_cinematic_intro.py
       - name: Add selected-area entity deletion
