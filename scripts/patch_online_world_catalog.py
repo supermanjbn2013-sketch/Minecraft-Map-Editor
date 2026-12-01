@@ -291,7 +291,12 @@ void OnlineWorldCatalog::downloadWorld(const QString& id) {
 void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id, const QJsonObject& item) {
     if (activeFile_ && reply->bytesAvailable() > 0) {
         const auto bytes = reply->readAll();
-        if (activeFile_->write(bytes) != bytes.size()) reply->setProperty("writeFailed", true);
+        constexpr qint64 maximumDownloadBytes = 1024LL * 1024 * 1024;
+        if (activeFile_->size() > maximumDownloadBytes - bytes.size()) {
+            reply->setProperty("downloadTooLarge", true);
+        } else if (activeFile_->write(bytes) != bytes.size()) {
+            reply->setProperty("writeFailed", true);
+        }
     }
     QString error;
     if (reply->error() != QNetworkReply::NoError) error = reply->errorString();
