@@ -200,10 +200,19 @@ void OnlineWorldCatalog::refreshCatalog() {
             const QJsonObject item = value.toObject();
             const QString id = item.value(QStringLiteral("id")).toString();
             const QString title = item.value(QStringLiteral("title")).toString();
+            const QString category = item.value(QStringLiteral("category")).toString();
+            const QString checksum = item.value(QStringLiteral("sha256")).toString();
             const QUrl download(item.value(QStringLiteral("downloadUrl")).toString());
+            const QUrl preview(item.value(QStringLiteral("previewImageUrl")).toString());
             static const QRegularExpression validId(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
+            static const QRegularExpression validHash(QStringLiteral("^[A-Fa-f0-9]{64}$"));
+            static const QSet<QString> categories{QStringLiteral("city"), QStringLiteral("village"),
+                QStringLiteral("castle"), QStringLiteral("terrain"), QStringLiteral("structure"), QStringLiteral("other")};
+            const bool invalidPreview = item.contains(QStringLiteral("previewImageUrl")) &&
+                (preview.scheme() != QStringLiteral("https") || preview.host().isEmpty());
             if (!validId.match(id).hasMatch() || ids.contains(id) || title.trimmed().isEmpty() ||
-                download.scheme() != QStringLiteral("https") || download.host().isEmpty()) {
+                !categories.contains(category) || (!checksum.isEmpty() && !validHash.match(checksum).hasMatch()) ||
+                invalidPreview || download.scheme() != QStringLiteral("https") || download.host().isEmpty()) {
                 setStatus(tr("The online catalog contains an invalid or duplicate entry."));
                 return;
             }
