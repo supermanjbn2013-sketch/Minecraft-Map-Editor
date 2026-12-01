@@ -29,6 +29,8 @@ header = require(
 source = require(
     "src/controller/onlineworldcatalog.cpp",
     "NoLessSafeRedirectPolicy",
+    "name.contains(QLatin1Char('\\\\'))",
+    "#include <memory>",
     "QCryptographicHash::Sha256",
     "activeFile_->cancelWriting()",
     "maximumDownloadBytes",
