@@ -34,7 +34,7 @@ source = require(
     "downloadTooLarge",
     "A library file with this ID already exists",
     "QZipReader zip",
-    "schemaVersion")).toInt() != 1",
+    'doc.object().value(QStringLiteral("schemaVersion")).toInt() != 1',
     "name != safeName(id) + QStringLiteral(\".mcworld\")",
     "level.dat",
     "db/",
