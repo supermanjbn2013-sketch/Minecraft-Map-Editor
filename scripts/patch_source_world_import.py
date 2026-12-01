@@ -178,24 +178,20 @@ replace_once(
 )
 replace_once(
     "src/qml/WorldListPage.qml",
-    '                AppListRow {\n'
-    '                    width: welcomeActions.actionWidth\n'
-    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
-    '                    stacked: Theme.compact\n'
-    '                    iconName: "new_file"\n',
-    '                AppListRow {\n'
-    '                    width: welcomeActions.actionWidth\n'
-    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
-    '                    stacked: Theme.compact\n'
-    '                    iconName: "world_list"\n'
-    '                    label: qsTr("Import source world")\n'
-    '                    detail: Theme.compact ? "" : qsTr("Open another .mcworld read-only to extract a region")\n'
-    '                    onClicked: sourceWorldDialog.open()\n'
-    '                }\n'
-    '                AppListRow {\n'
-    '                    width: welcomeActions.actionWidth\n'
-    '                    height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
-    '                    stacked: Theme.compact\n'
-    '                    iconName: "new_file"\n',
+    '            }\n\n            Item {\n'
+    '                width: parent.width\n'
+    '                height: Math.max(worldsTitle.implicitHeight, worldsActions.height)\n',
+    '            }\n\n'
+    '            AppListRow {\n'
+    '                width: parent.width\n'
+    '                height: Theme.touch ? implicitHeight : (Theme.compact ? 64 : 68)\n'
+    '                iconName: "world_list"\n'
+    '                label: qsTr("Import source world")\n'
+    '                detail: qsTr("Open another .mcworld read-only to extract a region")\n'
+    '                onClicked: sourceWorldDialog.open()\n'
+    '            }\n\n'
+    '            Item {\n'
+    '                width: parent.width\n'
+    '                height: Math.max(worldsTitle.implicitHeight, worldsActions.height)\n',
 )
 print("Read-only source-world import entry point and landing-page action integrated.")
