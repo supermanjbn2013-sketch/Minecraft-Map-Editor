@@ -16,7 +16,7 @@ CATEGORIES = {"city", "village", "castle", "terrain", "structure", "other"}
 def validate(data):
     if not isinstance(data, dict) or set(data) != {"schemaVersion", "worlds"}:
         raise ValueError("Top-level keys must be exactly schemaVersion and worlds.")
-    if data["schemaVersion"] != 1 or not isinstance(data["worlds"], list):
+    if type(data["schemaVersion"]) is not int or data["schemaVersion"] != 1 or not isinstance(data["worlds"], list):
         raise ValueError("schemaVersion must be 1 and worlds must be an array.")
     seen = set()
     for index, item in enumerate(data["worlds"]):
@@ -36,14 +36,14 @@ def validate(data):
             value = item[field]
             if not isinstance(value, str) or len(value) > limit or (field != "description" and not value.strip()):
                 raise ValueError(f"{label}.{field} is invalid.")
-        if item["category"] not in CATEGORIES:
+        if not isinstance(item["category"], str) or item["category"] not in CATEGORIES:
             raise ValueError(f"{label}.category must be one of {sorted(CATEGORIES)}.")
         for field in ("downloadUrl", "previewImageUrl"):
             if field not in item:
                 continue
             value = item[field]
             parsed = urlparse(value) if isinstance(value, str) else None
-            if not parsed or parsed.scheme != "https" or not parsed.netloc:
+            if not parsed or parsed.scheme != "https" or not parsed.netloc or parsed.username is not None or parsed.password is not None:
                 raise ValueError(f"{label}.{field} must be an HTTPS URL.")
         if "sha256" in item and (not isinstance(item["sha256"], str) or not SHA256.fullmatch(item["sha256"])):
             raise ValueError(f"{label}.sha256 must contain 64 hexadecimal characters.")
