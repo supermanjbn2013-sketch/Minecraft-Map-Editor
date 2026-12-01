@@ -38,7 +38,7 @@ Remaining refinements:
 
 ## Remaining implementation gates
 
-- Add deterministic tests for negative coordinates, chunk boundaries, height ranges, block entities, malformed source data, and blend-band protection.
+- Deterministic geometry tests now cover negative coordinates, chunk boundaries, smooth blend weights, disabled blending, vertical shift limits, and world-height bounds. Source audits cover block entities, actors, secondary-layer decorations, malformed source-selection handoff conditions, and protected build materials. Native LevelDB/world fixtures and malformed-NBT integration tests remain outstanding.
 - Verify save, close, reopen, and Minecraft loading on the user's target Bedrock version after the final APK is built.
 - Do not build or upload the APK until the requested feature set is complete.
 
