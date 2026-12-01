@@ -118,8 +118,7 @@ ui = r"""
                         }
                         ComboBox {
                             id: structureCategory
-                            model: [qsTr("other"), qsTr("house"), qsTr("castle"), qsTr("mansion"),
-                                    qsTr("village"), qsTr("city"), qsTr("tower"), qsTr("modern"), qsTr("medieval")]
+                            model: ["other", "house", "castle", "mansion", "village", "city", "tower", "modern", "medieval"]
                             currentIndex: 0
                             width: Math.min(parent.width - 80, Theme.ui(190))
                         }
