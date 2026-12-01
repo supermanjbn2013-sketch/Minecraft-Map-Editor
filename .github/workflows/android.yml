@@ -63,6 +63,12 @@ jobs:
       - name: Audit selected-chunk regeneration
         run: python3 scripts/audit_chunk_regeneration.py
 
+      - name: Add visible touch chunk-selection controls
+        run: python3 scripts/patch_touch_chunk_selection.py
+
+      - name: Audit touch chunk-selection controls
+        run: python3 scripts/audit_touch_chunk_selection.py
+
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
