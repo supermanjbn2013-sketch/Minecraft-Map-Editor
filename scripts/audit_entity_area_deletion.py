@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Audit that selected-area entity deletion is independent of block deletion."""
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+UP=ROOT/"upstream"/"BedrockMap"
+files={
+    "operator":(UP/"src/loader/blockvolumeoperator.cpp").read_text(encoding="utf-8"),
+    "operator_header":(UP/"src/include/loader/blockvolumeoperator.h").read_text(encoding="utf-8"),
+    "source_interface":(UP/"src/include/controller/blockvolumesource.h").read_text(encoding="utf-8"),
+    "world_source_header":(UP/"src/include/controller/worldvolumesource.h").read_text(encoding="utf-8"),
+    "world_source":(UP/"src/controller/worldvolumesource.cpp").read_text(encoding="utf-8"),
+    "controller_header":(UP/"src/include/controller/blockvolumecontroller.h").read_text(encoding="utf-8"),
+    "controller":(UP/"src/controller/blockvolumecontroller.cpp").read_text(encoding="utf-8"),
+    "preview":(UP/"src/qml/VoxelPreview.qml").read_text(encoding="utf-8"),
+    "section":(UP/"src/qml/VoxelStructureSection.qml").read_text(encoding="utf-8"),
+}
+checks={
+    "dedicated entity storage operation":"BlockVolumeOperator::deleteWorldEntities" in files["operator"],
+    "half-open selected block bounds":"blockBounds.contains(blockPosition)" in files["operator"] and "std::floor(position.x)" in files["operator"] and "std::floor(position.y)" in files["operator"] and "std::floor(position.z)" in files["operator"],
+    "actor ownership released safely":"delete actor;" in files["operator"] and "actors.erase(it)" in files["operator"],
+    "no block fill in entity-only operation":files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1].count("fill_blocks") == 0,
+    "rewrites entity payload through chunk serializer":"loader.putRawChunk(source->to_raw_chunk())" in files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1],
+    "invalidates affected map tiles":"loader.invalidateRegionTiles(edited)" in files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1],
+    "public operator API":"deleteWorldEntities(AsyncLevelLoader& loader" in files["operator_header"],
+    "source interface":"deleteEntities(const BlockVolume&" in files["source_interface"],
+    "world source backend":"WorldVolumeSource::deleteEntities" in files["world_source"] and "BlockVolumeOperator::deleteWorldEntities" in files["world_source"],
+    "controller API":"deleteEntitiesInVolumeAsync" in files["controller_header"],
+    "controller invokes entity-only source":"source->deleteEntities(*volume, bounds)" in files["controller"],
+    "QML handler uses current selection":"deleteEntitiesInVolumeAsync(camera.selectionMinimum, camera.selectionMaximum)" in files["preview"],
+    "separate delete entities button":'objectName: "voxelDeleteEntities"' in files["section"] and 'text: section.controller && section.controller.deleting ? qsTr("Deleting…") : qsTr("Delete entities")' in files["section"],
+    "selection-gated action":"enabled: section.operationsEnabled && section.selectionEnabled" in files["section"],
+    "separate QML signal":"signal deleteEntitiesRequested" in files["section"] and "onDeleteEntitiesRequested: deleteEntitiesSelection()" in files["preview"],
+}
+failed=[name for name,ok in checks.items() if not ok]
+if failed:raise SystemExit(f"Selected-area entity deletion audit failed: {failed}")
+print(f"Selected-area entity deletion passed {len(checks)} source-contract checks.")
