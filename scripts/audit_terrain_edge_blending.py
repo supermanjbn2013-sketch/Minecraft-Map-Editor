@@ -50,6 +50,7 @@ def main() -> int:
     ))
     require("src/qml/VoxelPreview.qml", (
         "structureSection.terrainBlendWidth",
+        "The imported area does not fit inside the loaded destination preview.",
     ))
     print("Terrain blend radius plumbing, bounded chunk staging, natural-block filter, and protected columns passed.")
     print("LIMIT: the algorithm blends natural surface heights only; it deliberately skips built columns, actors, and block entities.")
