@@ -490,9 +490,17 @@ bool OnlineWorldCatalog::removeDownload(const QString& id) {
     }
     if (fileName.isEmpty() || QDir::isAbsolutePath(fileName) || fileName.contains(QStringLiteral("..")) ||
         fileName.contains(QLatin1Char('\\'))) { setStatus(tr("Downloaded world not found.")); return false; }
+    const QString candidate = QDir(rootDirectory()).filePath(fileName);
+    if (!QFileInfo::exists(candidate)) {
+        if (!saveManifest(updated)) { setStatus(tr("Could not clean the missing library entry from the index.")); return false; }
+        library_ = updated;
+        emit downloadedWorldsChanged();
+        setStatus(tr("Removed a missing world entry from My World Library; no world file was deleted."));
+        return true;
+    }
     const QString root = QFileInfo(rootDirectory()).canonicalFilePath();
-    const QString path = QFileInfo(QDir(rootDirectory()).filePath(fileName)).canonicalFilePath();
-    if (path.isEmpty() || !path.startsWith(root + QLatin1Char('/'))) { setStatus(tr("Unsafe library path rejected.")); return false; }
+    const QString path = QFileInfo(candidate).canonicalFilePath();
+    if (path.isEmpty() || !path.startsWith(root + QLatin1Char('/')) || !QFileInfo(path).isFile()) { setStatus(tr("Unsafe library path rejected.")); return false; }
     const QString staged = path + QStringLiteral(".deleting");
     if (!QFile::rename(path, staged)) { setStatus(tr("Could not stage the library file for deletion.")); return false; }
     if (!saveManifest(updated)) { QFile::rename(staged, path); setStatus(tr("Could not update the library index.")); return false; }
