@@ -27,7 +27,11 @@ def main() -> int:
         "return beginImport(raw);",
         "void BlockVolumeController::applyImportLoad(",
         "import_volume_ = result.volume;",
+        "bool BlockVolumeController::beginStructureExport(",
+        "source->exportStructure(*volume, bounds, options)",
         "bool BlockVolumeController::commitImport(",
+        "auto* source = source_.get();",
+        "target = volume_",
         "source->commitImport(*target, *import, bounds, options)",
     ))
     qml = require("src/qml/VoxelStructureSection.qml", (
