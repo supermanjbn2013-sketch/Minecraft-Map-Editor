@@ -21,6 +21,19 @@ def require(path: str, fragments: tuple[str, ...]) -> None:
 
 
 def main() -> int:
+    require("src/qml/WorldListPage.qml", (
+        'property var structureEntries: App.structureLibrary ? App.structureLibrary.entries : []',
+        'id: structureLibraryImportDialog',
+        'App.structureLibrary.importStructure(selectedUrl, "", structureCategory.currentText)',
+        'App.openFile(modelData.url)',
+        'App.structureLibrary.removeStructure(id)',
+    ))
+    require("src/controller/structurelibrary.cpp", (
+        'entry.insert(QStringLiteral("url"), QUrl::fromLocalFile(path))',
+        'io::DocumentIo::openRead(source)',
+        'McstructureVolumeSource::loadStructure',
+        'emit entriesChanged()',
+    ))
     require("src/qml/VoxelPreview.qml", (
         'nameFilters: FileDialogSupport.mcstructureFilters',
         'root.controller.importStructure(selectedUrl)',
