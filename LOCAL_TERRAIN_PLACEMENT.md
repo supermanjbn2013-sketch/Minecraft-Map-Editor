@@ -31,7 +31,7 @@ Implemented in the repository patch and covered by CI:
 
 Remaining refinements:
 
-- The current blend is a height/material transition, not full biome blending. It deliberately skips rocky, watery, built, decorated, and otherwise unrecognized columns rather than risk changing player builds.
+- The current blend is a height/material transition, not full biome blending. It deliberately skips rocky, watery, built, decorated, and otherwise unrecognized columns rather than risk changing player builds. Before raising a column, it checks the entire fill path and skips it if any non-natural block would be overwritten; lowering likewise refuses to remove non-natural blocks.
 - The 2D mode is an orthographic top-down view of the loaded voxel area; a separate map-footprint overlay and a changed-block-count preview are not implemented yet.
 - 90-degree rotation with block-state and block-entity orientation preservation is not implemented. Scale changes are not planned for the first version.
 - CI verifies source contracts, Android ARM64 native compilation, and generated Gradle project configuration. It does not prove Minecraft PE runtime regeneration or the final appearance of terrain blending. The user will perform device/game verification after all requested features are complete and the final APK is built.
