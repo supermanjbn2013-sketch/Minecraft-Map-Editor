@@ -57,7 +57,7 @@ def main() -> int:
     ))
     require("src/loader/asynclevelloader.cpp", (
         "AsyncLevelLoader::commitEdits(",
-        "storage_.commit(globalModifies, levelDat)",
+        "edit_service_.commitEdits(globalModifies, levelDat)",
     ))
     print("Selected chunks are removed from the opened world's LevelDB through the normal save path.")
     print("Minecraft PE must still be used to reopen the world and visit deleted coordinates for regeneration.")
