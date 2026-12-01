@@ -30,6 +30,9 @@ def main() -> int:
         "bool AppController::sendSourceSelectionToDestination(",
         "sourceVoxel->exportMcstructure(output, minimum, maximum, options)",
         "destinationVoxel->importStructure(output)",
+        "&BlockVolumeController::importPreviewChanged",
+        "&BlockVolumeController::importFailed",
+        "QFile::remove(output.toLocalFile())",
         "sessions_.setActiveIndex(index)",
     ))
     require("src/qml/VoxelStructureSection.qml", (
