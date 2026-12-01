@@ -24,7 +24,8 @@ def smooth_blend_weight(distance: int, width: int) -> float:
 def blended_height(destination_y: int, source_y: int, distance: int,
                    width: int, min_y: int, max_y: int) -> int:
     weight = smooth_blend_weight(distance, width)
-    desired = round(destination_y + (source_y - destination_y) * weight)
+    raw = destination_y + (source_y - destination_y) * weight
+    desired = math.floor(raw + 0.5) if raw >= 0 else math.ceil(raw - 0.5)
     desired = max(destination_y - width * 2,
                   min(destination_y + width * 2, desired))
     return max(min_y, min(max_y, desired))
