@@ -37,6 +37,12 @@ def main() -> int:
         "sourceSurfaceName == \"minecraft:sand\"",
         "Could not blend a target terrain column.",
     ))
+    operator = (UP / "src/loader/blockvolumeoperator.cpp").read_text(encoding="utf-8")
+    whitelist = operator.split("bool isNaturalTerrainBlockName", 1)[1].split("};", 1)[0]
+    for player_build_material in ("minecraft:stone", "minecraft:cobblestone", "minecraft:stone_bricks",
+                                  "minecraft:planks", "minecraft:concrete", "minecraft:glass"):
+        if player_build_material in whitelist:
+            raise SystemExit(f"Terrain blend allowlist must not include player-build material {player_build_material}")
     require("src/qml/VoxelStructureSection.qml", (
         'objectName: "voxelTerrainBlendEnabled"',
         'objectName: "voxelTerrainBlendWidth"',
