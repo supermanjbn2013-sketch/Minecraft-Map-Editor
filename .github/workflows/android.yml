@@ -111,10 +111,12 @@ jobs:
           QT_ROOT_DIR: ${{ steps.qt.outputs.qt-root-dir }}
         run: bash scripts/validate_android_gradle.sh
 
-      - name: Package Android ARM64 debug APK
+      - name: Package Android ARM64 debug APK (final release only)
+        if: github.event_name == 'workflow_dispatch'
         run: bash scripts/package_android_debug.sh
 
-      - name: Upload installable debug APK
+      - name: Upload installable debug APK (final release only)
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: minecraft-map-editor-android-debug-apk
