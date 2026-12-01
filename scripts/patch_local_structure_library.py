@@ -207,7 +207,7 @@ s = h.read_text(encoding="utf-8")
 if '#include "controller/structurelibrary.h"' not in s:
     s = s.replace('#include "controller/sessioncontroller.h"\n', '#include "controller/sessioncontroller.h"\n#include "controller/structurelibrary.h"\n', 1)
 if 'Q_INVOKABLE bool importStructureIntoActiveWorld(const QUrl& url);' not in s:
-    s = s.replace('    Q_INVOKABLE void openMcstructureFile(const QUrl& url);\\n',
+    s = s.replace('    Q_INVOKABLE void openMcstructureFile(const QUrl& url);\n',
                   '    Q_INVOKABLE bool importStructureIntoActiveWorld(const QUrl& url);\\n    Q_INVOKABLE void openMcstructureFile(const QUrl& url);\\n', 1)
 if 'Q_PROPERTY(StructureLibrary* structureLibrary READ structureLibrary CONSTANT)' not in s:
     s = s.replace('Q_PROPERTY(WorldListModel* worlds READ worlds CONSTANT)\n', 'Q_PROPERTY(WorldListModel* worlds READ worlds CONSTANT)\n    Q_PROPERTY(StructureLibrary* structureLibrary READ structureLibrary CONSTANT)\n', 1)
