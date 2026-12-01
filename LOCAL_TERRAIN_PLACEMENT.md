@@ -52,7 +52,7 @@ Blending must be optional and non-destructive to the imported buildings:
 - Replace only eligible natural surface/filler blocks in the transition band. Protect structures, ores, containers, block entities, fluids, and user-placed blocks by default.
 - Blend surface materials by biome/height-compatible rules; do not invent biome or block-state data.
 - Preview the affected boundary and estimated changed-block count before applying.
-- Allow undo/revert through a disposable working copy and recovery system.
+- Do not create a separate edited destination world or automatic backup. The user's own pre-import backup is their responsibility; edits are applied to the currently opened destination world.
 
 A simple rectangular paste with a dirt border is not acceptable as terrain blending.
 
@@ -68,6 +68,20 @@ A simple rectangular paste with a dirt border is not acceptable as terrain blend
 
 The existing local `.mcstructure` preview-and-place path is the first usable foundation. Direct source-`.mcworld` terrain extraction, city/village library, transform panel, and natural edge blending are not yet shipped. The online catalog remains pending.
 
+
+### Source-world import foundation (2026-12-01)
+
+The first source-world workflow stage is now wired into the Android build patch:
+
+- The destination 3D workspace has a **From world** action and the landing page has **Import source world**.
+- The selected .mcworld is extracted with the existing streamed ZIP64 importer into app-internal storage.
+- The resulting source session is labelled **Source:** and protected from saving. Map editing and 3D mutation actions are disabled; structure export remains available.
+- The source session and destination session remain separate. The source archive is not edited, and the destination remains the user's currently opened world.
+- The existing 3D structure export can be used to extract the selected source region as .mcstructure, then the destination's existing import preview can place it.
+
+This is an intermediate source-to-destination workflow, not yet the requested one-step region transfer. Automatic region handoff, a destination 2D footprint overlay, rotation controls, and natural terrain-edge blending remain unfinished.
+
+The import preview now has numeric X/Y/Z placement fields. They move the fixed-size preview within the loaded destination 3D area; positions that would exceed that area are rejected. Touch dragging remains available. This still needs a successful Android native/QML build and the later full application test.
 
 ## Additional architecture audit (2026-12-01)
 
