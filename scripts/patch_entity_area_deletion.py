@@ -220,6 +220,13 @@ replace("src/qml/VoxelStructureSection.qml",
                 enabled: section.operationsEnabled && section.selectionEnabled
                 onClicked: section.deleteRequested()
             }
+        }
+        
+        RowLayout {
+            objectName: "voxelEntityDeleteActions"
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            spacing: Theme.gapSmall
             OperationButton {
                 objectName: "voxelDeleteEntities"
                 visible: section.editingEnabled
