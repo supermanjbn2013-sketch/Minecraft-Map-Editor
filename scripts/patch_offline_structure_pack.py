@@ -26,6 +26,111 @@ if "void installBundledStructures();" not in s:
     s=s.replace("    bool loadEntries(QJsonArray& array) const;","    bool loadEntries(QJsonArray& array) const;\n    void installBundledStructures();",1)
 header.write_text(s,encoding="utf-8")
 
+# Compressed Bedrock format-version-2 files are part of the offline pack. The pinned
+# bedrock-level parser understands v2 block arrays but expects the structure compound
+# expanded, so adapt the Qt source boundary to inflate that field before parsing.
+volumeSource=UP/"src/controller/mcstructurevolumesource.cpp"
+vs=volumeSource.read_text(encoding="utf-8")
+if '#include <zlib.h>' not in vs: vs=vs.replace('#include <utility>','#include <utility>\n#include <limits>\n#include <zlib.h>',1)
+old_parse='''        auto parsed = bl::nbt::parse_one(std::span(reinterpret_cast<const byte_t*>(raw.constData()), static_cast<size_t>(raw.size())));
+        std::shared_ptr<const bl::nbt::compound_tag> root(parsed.root);
+        if (!parsed || !root) {
+            error = QCoreApplication::translate("BlockVolumeController", "Could not read the structure NBT: %1")
+                        .arg(bl::nbt::parse_error_to_string(parsed.error_code));
+            return {};
+        }
+        return root;'''
+new_parse=r'''        auto parsed = bl::nbt::parse_one(std::span(reinterpret_cast<const byte_t*>(raw.constData()), static_cast<size_t>(raw.size())));
+        std::shared_ptr<const bl::nbt::compound_tag> root(parsed.root);
+        if (!parsed || !root) {
+            error = QCoreApplication::translate("BlockVolumeController", "Could not read the structure NBT: %1")
+                        .arg(bl::nbt::parse_error_to_string(parsed.error_code));
+            return {};
+        }
+
+        const auto* compressionTag = root->get("compression");
+        const auto* compression = compressionTag ? compressionTag->as<bl::nbt::int_tag*>() : nullptr;
+        if (compressionTag && !compression) {
+            error = QCoreApplication::translate("BlockVolumeController", "The structure compression field is invalid.");
+            return {};
+        }
+        if (compression && compression->value == 1) {
+            const auto* structureTag = root->get("structure");
+            const auto* compressedTag = structureTag ? structureTag->as<bl::nbt::byte_array_tag*>() : nullptr;
+            if (!compressedTag || compressedTag->value.empty() ||
+                compressedTag->value.size() > static_cast<size_t>(std::numeric_limits<uInt>::max())) {
+                error = QCoreApplication::translate("BlockVolumeController", "The compressed structure payload is invalid.");
+                return {};
+            }
+            QByteArray compressed;
+            compressed.resize(static_cast<qsizetype>(compressedTag->value.size()));
+            for (size_t i = 0; i < compressedTag->value.size(); ++i)
+                compressed[static_cast<qsizetype>(i)] = static_cast<char>(compressedTag->value[i]);
+
+            z_stream stream{};
+            stream.next_in = reinterpret_cast<Bytef*>(compressed.data());
+            stream.avail_in = static_cast<uInt>(compressed.size());
+            if (inflateInit(&stream) != Z_OK) {
+                error = QCoreApplication::translate("BlockVolumeController", "Could not initialize structure decompression.");
+                return {};
+            }
+            QByteArray expanded;
+            char chunk[65536];
+            int status = Z_OK;
+            bool oversized = false;
+            constexpr qsizetype maximumExpandedBytes = 128 * 1024 * 1024;
+            while (status == Z_OK) {
+                stream.next_out = reinterpret_cast<Bytef*>(chunk);
+                stream.avail_out = sizeof(chunk);
+                status = inflate(&stream, Z_NO_FLUSH);
+                const qsizetype produced = sizeof(chunk) - stream.avail_out;
+                if (produced > 0) {
+                    if (expanded.size() > maximumExpandedBytes - produced) {
+                        oversized = true;
+                        break;
+                    }
+                    expanded.append(chunk, produced);
+                }
+            }
+            inflateEnd(&stream);
+            if (oversized || status != Z_STREAM_END || expanded.isEmpty()) {
+                error = QCoreApplication::translate("BlockVolumeController", "The compressed structure is damaged or exceeds the 128 MiB limit.");
+                return {};
+            }
+            auto innerParsed = bl::nbt::parse_one(std::span(reinterpret_cast<const byte_t*>(expanded.constData()),
+                                                             static_cast<size_t>(expanded.size())));
+            std::unique_ptr<bl::nbt::compound_tag> innerRoot(innerParsed.root);
+            if (!innerParsed || !innerRoot) {
+                error = QCoreApplication::translate("BlockVolumeController", "Could not read the decompressed structure data.");
+                return {};
+            }
+            auto combined = std::make_shared<bl::nbt::compound_tag>("");
+            for (const char* key : {"format_version", "size", "structure_world_origin"}) {
+                if (const auto* tag = root->get(key)) combined->put(tag->copy());
+            }
+            auto* structure = new bl::nbt::compound_tag("structure");
+            for (const auto& item : innerRoot->value) structure->put(item.second->copy());
+            combined->put(structure);
+            return combined;
+        }
+        if (compression && compression->value != 0) {
+            error = QCoreApplication::translate("BlockVolumeController", "This structure compression method is not supported.");
+            return {};
+        }
+        return root;'''
+if old_parse not in vs:
+    if "maximumExpandedBytes = 128 * 1024 * 1024" not in vs:
+        raise SystemExit("McstructureVolumeSource parseRoot insertion anchor missing")
+else:
+    vs=vs.replace(old_parse,new_parse,1)
+volumeSource.write_text(vs,encoding="utf-8")
+
+cmake=UP/"CMakeLists.txt"
+cm=cmake.read_text(encoding="utf-8")
+if "target_link_libraries(BedrockMapCore PUBLIC log z)" not in cm:
+    cm=cm.replace("target_link_libraries(BedrockMapCore PUBLIC log)","target_link_libraries(BedrockMapCore PUBLIC log z)",1)
+cmake.write_text(cm,encoding="utf-8")
+
 source=UP/"src/controller/structurelibrary.cpp"
 s=source.read_text(encoding="utf-8")
 old='''const QStringList allowedCategories{QStringLiteral("house"), QStringLiteral("castle"), QStringLiteral("mansion"),
