@@ -29,6 +29,8 @@ def main() -> int:
         "bool isNaturalTerrainBlockName(std::string_view name)",
         "findSourceTerrainSurface",
         "protectedColumns",
+        "surfaceDecoration",
+        "target.get_block_raw(localX, destinationY, localZ, 1)",
         "maxVerticalShift = blendWidth * 2",
         "blendTerrainColumn",
         "Could not blend a target terrain column.",
