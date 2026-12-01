@@ -37,6 +37,8 @@ jobs:
       - name: Integrate persistent local structure library service
         run: python3 scripts/patch_local_structure_library.py
 
+      - name: Add local structure library screen
+        run: python3 scripts/patch_local_structure_library_ui.py
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
