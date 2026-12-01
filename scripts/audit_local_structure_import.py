@@ -37,6 +37,19 @@ def main() -> int:
         'QFile::remove(stagedPath)',
         'emit entriesChanged()',
     ))
+    require("src/include/controller/appcontroller.h", (
+        'Q_INVOKABLE bool importStructureIntoActiveWorld(const QUrl& url);',
+    ))
+    require("src/controller/appcontroller.cpp", (
+        'AppController::importStructureIntoActiveWorld(const QUrl& url)',
+        'world->voxelView()',
+        'voxel->importStructure(url)',
+        'world->setWorkspaceRoute(QStringLiteral("voxel"))',
+    ))
+    require("src/qml/WorldListPage.qml", (
+        'id: libraryPlaceButton',
+        'App.importStructureIntoActiveWorld(modelData.url)',
+    ))
     require("src/qml/VoxelPreview.qml", (
         'nameFilters: FileDialogSupport.mcstructureFilters',
         'root.controller.importStructure(selectedUrl)',
