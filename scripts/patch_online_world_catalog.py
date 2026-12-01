@@ -236,7 +236,8 @@ void OnlineWorldCatalog::refreshCatalog() {
         QJsonParseError parse;
         const auto doc = QJsonDocument::fromJson(data, &parse);
         if (parse.error != QJsonParseError::NoError || !doc.isObject() ||
-            doc.object().value(QStringLiteral("schemaVersion")).toInt() != 1 ||
+            (!doc.object().value(QStringLiteral("schemaVersion")).isDouble() ||
+             doc.object().value(QStringLiteral("schemaVersion")).toDouble() != 1.0) ||
             !doc.object().value(QStringLiteral("worlds")).isArray()) {
             setStatus(tr("The online catalog format is invalid."));
             return;
