@@ -225,6 +225,8 @@ replace_once(
     "                const int destinationY = target.get_top_y(localX, localZ, chunkMaxY).first;\n"
     "                if (destinationY < chunkMinY) continue;\n"
     "                if (!isNaturalTerrainBlockName(target.get_block_name(localX, destinationY, localZ))) continue;\n"
+    "                const auto* surfaceDecoration = target.get_block_raw(localX, destinationY, localZ, 1);\n"
+    "                if (surfaceDecoration && !isAirBlockName(blockName(surfaceDecoration))) continue;\n"
     "                const int sourceX = std::clamp(worldX - position.x, 0, size.x - 1);\n"
     "                const int sourceZ = std::clamp(worldZ - position.z, 0, size.z - 1);\n"
     "                const auto sourceKey = std::pair{sourceX, sourceZ};\n"
