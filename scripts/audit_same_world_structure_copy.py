@@ -35,6 +35,7 @@ def main() -> int:
         'qsTr("Copy selected area")',
         "enabled: section.operationsEnabled && section.selectionEnabled",
         'qsTr("Paste copied area")',
+        '1. Enable selection and drag the box around the blocks, or set the Start and End X/Y/Z values. 2. Tap Copy selected area. 3. Tap Paste copied area. 4. Set Place at X and Z for the destination; change Y to raise or lower the structure. 5. Enable terrain blending and set its width, then tap Confirm import.',
         'objectName: "voxelOperationActions"',
     ))
     require("src/qml/VoxelPreview.qml", (
