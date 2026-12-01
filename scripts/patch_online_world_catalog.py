@@ -80,7 +80,9 @@ source = r"""#include "controller/onlineworldcatalog.h"
 #include <QUrl>
 #include <QNetworkRequest>
 #include <QNetworkReply>
-#include <QtCore/private/qzipreader_p.h>
+#include <archive.h>
+#include <archive_entry.h>
+#include <cerrno>
 
 namespace {
 const QUrl catalogUrl(QStringLiteral("https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/worlds.json"));
@@ -404,25 +406,75 @@ void OnlineWorldCatalog::finishDownload(QNetworkReply* reply, const QString& id,
         }
     }
     if (error.isEmpty()) {
-        QZipReader zip(activeTempPath_);
-        bool levelDat = false, databaseCurrent = false, databaseManifest = false;
-        qint64 expandedBytes = 0;
-        qsizetype entryCount = 0;
-        for (const auto& entry : zip.fileInfoList()) {
-            const QString name = entry.filePath;
-            ++entryCount;
-            if (unsafeArchivePath(name) || entry.isSymLink || (!entry.isDir && !entry.isFile) || entry.size < 0 ||
-                entryCount > 100000 || expandedBytes > (2LL * 1024 * 1024 * 1024) - entry.size) {
-                error = tr("Unsafe, oversized, or unsupported entry found in the world archive."); break;
+        struct archive* reader = archive_read_new();
+        if (!reader) error = tr("Could not initialize world archive verification.");
+        if (reader) {
+            archive_read_support_filter_all(reader);
+            archive_read_support_format_zip(reader);
+            const QByteArray archivePath = QFile::encodeName(activeTempPath_);
+            if (archive_read_open_filename(reader, archivePath.constData(), 65536) != ARCHIVE_OK)
+                error = tr("The world archive is damaged or unsupported.");
+            QSet<QString> seenPaths;
+            bool levelDat = false, databaseCurrent = false, databaseManifest = false;
+            qint64 expandedBytes = 0;
+            qsizetype entryCount = 0;
+            while (error.isEmpty()) {
+                struct archive_entry* entry = nullptr;
+                const int headerStatus = archive_read_next_header(reader, &entry);
+                if (headerStatus == ARCHIVE_EOF) break;
+                if (headerStatus != ARCHIVE_OK || !entry) {
+                    error = tr("The world archive is damaged or unsupported.");
+                    break;
+                }
+                const char* rawPath = archive_entry_pathname_utf8(entry);
+                if (!rawPath) rawPath = archive_entry_pathname(entry);
+                if (!rawPath) { error = tr("The world archive contains an invalid file name."); break; }
+                const QString name = QString::fromUtf8(rawPath);
+                const mode_t fileType = archive_entry_filetype(entry);
+                const bool isDirectory = fileType == AE_IFDIR;
+                const bool isRegularFile = fileType == AE_IFREG;
+                const la_int64_t expectedSize = archive_entry_size(entry);
+                ++entryCount;
+                if (unsafeArchivePath(name) || (!isDirectory && !isRegularFile) ||
+                    archive_entry_symlink(entry) || archive_entry_hardlink(entry) ||
+                    entryCount > 100000 || seenPaths.contains(QDir::cleanPath(name)) ||
+                    (!isDirectory && (!archive_entry_size_is_set(entry) || expectedSize < 0 ||
+                     archive_entry_is_encrypted(entry) != 0 ||
+                     expandedBytes > (2LL * 1024 * 1024 * 1024) - expectedSize))) {
+                    error = tr("Unsafe, oversized, or unsupported entry found in the world archive.");
+                    break;
+                }
+                const QString cleanName = QDir::cleanPath(name);
+                seenPaths.insert(cleanName);
+                if (isRegularFile) {
+                    expandedBytes += expectedSize;
+                    if (cleanName == QStringLiteral("level.dat")) levelDat = true;
+                    if (cleanName == QStringLiteral("db/CURRENT")) databaseCurrent = true;
+                    if (cleanName.startsWith(QStringLiteral("db/MANIFEST-"))) databaseManifest = true;
+                }
+                char block[65536];
+                la_int64_t actualSize = 0;
+                for (;;) {
+                    const la_ssize_t count = archive_read_data(reader, block, sizeof(block));
+                    if (count < 0) {
+                        error = tr("The world archive contains a damaged or corrupt entry: %1").arg(name);
+                        break;
+                    }
+                    if (count == 0) break;
+                    if (actualSize > std::numeric_limits<la_int64_t>::max() - count) {
+                        error = tr("The world archive contains an oversized entry: %1").arg(name);
+                        break;
+                    }
+                    actualSize += count;
+                }
+                if (error.isEmpty() && isRegularFile && actualSize != expectedSize)
+                    error = tr("The world archive contains a truncated entry: %1").arg(name);
             }
-            if (entry.isFile) expandedBytes += entry.size;
-            if (entry.isFile && name == QStringLiteral("level.dat")) levelDat = true;
-            if (entry.isFile && name == QStringLiteral("db/CURRENT")) databaseCurrent = true;
-            if (entry.isFile && name.startsWith(QStringLiteral("db/MANIFEST-"))) databaseManifest = true;
+            if (error.isEmpty() && (!levelDat || !databaseCurrent || !databaseManifest))
+                error = tr("The archive is not a complete Bedrock world.");
+            if (archive_read_free(reader) != ARCHIVE_OK && error.isEmpty())
+                error = tr("The world archive could not be fully verified.");
         }
-        if (zip.status() != QZipReader::NoError || !levelDat || !databaseCurrent || !databaseManifest)
-            if (error.isEmpty()) error = tr("The archive is damaged or is not a complete Bedrock world.");
-        zip.close();
     }
     if (!error.isEmpty()) {
         QFile::remove(activeTempPath_);
