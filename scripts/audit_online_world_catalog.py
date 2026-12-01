@@ -24,6 +24,7 @@ header = require(
     "Q_INVOKABLE void refreshCatalog()",
     "Q_INVOKABLE void downloadWorld(const QString& id)",
     "Q_INVOKABLE bool removeDownload(const QString& id)",
+    "bool manifest_valid_{true};",
 )
 source = require(
     "src/controller/onlineworldcatalog.cpp",
@@ -42,6 +43,9 @@ source = require(
     "QZipReader zip",
     'doc.object().value(QStringLiteral("schemaVersion")).toInt() != 1',
     "name != safeName(id) + QStringLiteral(\".mcworld\")",
+    "file.size() > 4 * 1024 * 1024",
+    "manifest_valid_",
+    "Downloads and deletions are disabled to protect saved files",
     "level.dat",
     "db/CURRENT",
     "db/MANIFEST-",
