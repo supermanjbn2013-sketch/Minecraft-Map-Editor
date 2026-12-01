@@ -36,7 +36,8 @@ new='''const QStringList allowedCategories{
     QStringLiteral("castle"), QStringLiteral("modern_mansion"), QStringLiteral("modern_city"),
     QStringLiteral("big_house"), QStringLiteral("terrain"), QStringLiteral("skyscraper"),
     QStringLiteral("underground_city"), QStringLiteral("tree_house"),
-    QStringLiteral("medieval_village"), QStringLiteral("fortress"), QStringLiteral("other")};'''
+    QStringLiteral("medieval_village"), QStringLiteral("fortress"), QStringLiteral("house"),
+    QStringLiteral("tower"), QStringLiteral("modern"), QStringLiteral("medieval"), QStringLiteral("other")};'''
 if old in s:s=s.replace(old,new,1)
 elif "QStringLiteral(\"underground_city\")" not in s:raise SystemExit("StructureLibrary category list anchor missing")
 s=s.replace('''StructureLibrary::StructureLibrary(QObject* parent) : QObject(parent) { QDir().mkpath(rootDirectory()); }''',
