@@ -28,6 +28,9 @@ jobs:
       - name: Validate user-managed online world catalog
         run: python3 scripts/validate_online_world_catalog.py
 
+      - name: Test online world catalog validation
+        run: python3 -m unittest discover -s tests -p 'test_online_world_catalog.py'
+
       - name: Integrate online world catalog and persistent download library
         run: python3 scripts/patch_online_world_catalog.py
 
