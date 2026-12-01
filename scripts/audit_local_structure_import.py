@@ -24,7 +24,7 @@ def main() -> int:
     require("src/qml/WorldListPage.qml", (
         'property var structureEntries: App.structureLibrary ? App.structureLibrary.entries : []',
         'id: structureLibraryImportDialog',
-        'App.structureLibrary.importStructure(selectedUrl, "", structureCategory.currentText)',
+        'App.structureLibrary.importStructure(selectedUrl, "", structureCategory.currentValue)',
         'App.openFile(modelData.url)',
         'App.structureLibrary.removeStructure(id)',
     ))
