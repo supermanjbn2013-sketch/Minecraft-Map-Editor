@@ -143,7 +143,7 @@ ui = r"""
                                 anchors.margins: Theme.gapSmall
                                 spacing: Theme.gapSmall
                                 Column {
-                                    width: Math.max(0, parent.width - libraryOpenButton.width - libraryDeleteButton.width - Theme.gapSmall * 4)
+                                    width: Math.max(0, parent.width - libraryOpenButton.width - libraryPlaceButton.width - libraryDeleteButton.width - Theme.gapSmall * 5)
                                     anchors.verticalCenter: parent.verticalCenter
                                     Text {
                                         width: parent.width
@@ -165,6 +165,13 @@ ui = r"""
                                     text: qsTr("Preview")
                                     anchors.verticalCenter: parent.verticalCenter
                                     onClicked: App.openFile(modelData.url)
+                                }
+                                Button {
+                                    id: libraryPlaceButton
+                                    visible: App.workspaceOpen
+                                    text: qsTr("Place")
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    onClicked: App.importStructureIntoActiveWorld(modelData.url)
                                 }
                                 Button {
                                     id: libraryDeleteButton
