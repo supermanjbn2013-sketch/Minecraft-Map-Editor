@@ -27,6 +27,17 @@ def main() -> int:
         "void BlockVolumeController::setReadOnlySource(bool value)",
         "if (!blockVolumeEditingEnabled() || !source_ || !volume_ || !import_volume_ || busy()) return false;",
     ))
+    require("src/include/controller/chunkeditorcontroller.h", (
+        "Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)",
+        "void setReadOnlySource(bool value);",
+    ))
+    require("src/controller/chunkeditorcontroller.cpp", (
+        "void ChunkEditorController::setReadOnlySource(bool value)",
+        "entities_document_.setReadOnly(value)",
+        "block_entities_document_.setReadOnly(value)",
+        "pending_ticks_document_.setReadOnly(value)",
+        "if (read_only_source_) return false;",
+    ))
     require("src/include/controller/globaldatacontroller.h", (
         "void setReadOnly(bool value);",
         "bool read_only_{false};",
