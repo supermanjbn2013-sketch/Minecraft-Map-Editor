@@ -223,10 +223,10 @@ replace("src/qml/VoxelStructureSection.qml",
 ""","VoxelStructureSection entity deletion action")
 
 replace("src/qml/VoxelPreview.qml",
-"""        onDeleteRequested: deleteSelection()
+"""                    onDeleteRequested: root.deleteSelection()
 """,
-"""        onDeleteRequested: deleteSelection()
-        onDeleteEntitiesRequested: deleteEntitiesSelection()
+"""                    onDeleteRequested: root.deleteSelection()
+                    onDeleteEntitiesRequested: root.deleteEntitiesSelection()
 ""","VoxelPreview entity deletion signal connection")
 
 print("Installed dedicated selected-area entity deletion without deleting blocks.")
