@@ -55,6 +55,29 @@ def main() -> int:
         "voxel_selection::clamp(requested, modelSize)",
         "selection_locked_",
     ))
+    # Same-world clipboard paste uses the exact same import commit path as a
+    # source-world import, so its terrain blend toggle and radius must reach the
+    # shared operator instead of being silently dropped for clipboard payloads.
+    require("src/qml/VoxelStructureSection.qml", (
+        'objectName: "voxelTerrainBlendEnabled"',
+        'text: qsTr("Blend surrounding terrain edges")',
+        'objectName: "voxelTerrainBlendWidth"',
+        "readonly property int terrainBlendWidth:",
+    ))
+    require("src/qml/VoxelPreview.qml", (
+        "controller.commitImport(camera.selectionMinimum, camera.selectionMaximum, structureSection.includeEntities,",
+        "structureSection.replaceNonAirBlocks, structureSection.terrainBlendWidth",
+    ))
+    require("src/controller/blockvolumecontroller.cpp", (
+        "int terrainBlendWidth)",
+        ".terrainBlendWidth = std::clamp(terrainBlendWidth, 0, 16)",
+    ))
+    require("src/loader/blockvolumeoperator.cpp", (
+        "const int blendWidth = std::clamp(terrainBlendWidth, 0, 16);",
+        "findSourceTerrainSurface(structure, sourceX, sourceZ)",
+        "blendTerrainColumn(target, localX, localZ, destinationY, desiredY",
+    ))
+
     require("src/qml/VoxelSelectionSection.qml", (
         'objectName: "voxelImportPlacementCoordinates"',
         'objectName: "voxelImportPosition" + ["X", "Y", "Z"][axis]',
@@ -63,7 +86,7 @@ def main() -> int:
     ))
     if "section.selectionEnabled" not in qml.split('objectName: "voxelCopy"', 1)[1].split("}", 1)[0]:
         raise SystemExit("Copy must require an explicit selected area.")
-    print("Same-world copy -> clipboard -> paste preview -> XYZ reposition -> confirm-to-active-world contracts passed.")
+    print("Same-world copy -> clipboard -> paste preview -> XYZ reposition -> shared terrain blending -> confirm-to-active-world contracts passed.")
     print("LIMIT: this is a source-level integration audit; Minecraft PE runtime behavior still requires the user's device test.")
     return 0
 
