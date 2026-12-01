@@ -23,6 +23,33 @@ def replace_once(path: str, old: str, new: str) -> None:
 
 
 # WorldSession: make source status explicit and enforce it in the save/edit boundary.
+# Expose the overlay size through the typed voxel item rather than reaching
+# through the base-class controller pointer from QML.
+replace_once(
+    "src/qml/voxelquickitem.h",
+    '    Q_PROPERTY(QVector3D modelOrigin READ modelOrigin NOTIFY sceneChanged)\n',
+    '    Q_PROPERTY(QVector3D modelOrigin READ modelOrigin NOTIFY sceneChanged)\n'
+    '    Q_PROPERTY(QVector3D importSize READ importSize NOTIFY sceneChanged)\n',
+)
+replace_once(
+    "src/qml/voxelquickitem.h",
+    '    [[nodiscard]] QVector3D modelOrigin() const;\n',
+    '    [[nodiscard]] QVector3D modelOrigin() const;\n'
+    '    [[nodiscard]] QVector3D importSize() const;\n',
+)
+replace_once(
+    "src/qml/voxelquickitem.cpp",
+    'void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {\n',
+    'QVector3D VoxelQuickItem::importSize() const {\n'
+    '    return controller_ ? controller_->property("importSize").value<QVector3D>() : QVector3D{};\n'
+    '}\n\n'
+    'void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {\n',
+)
+replace_once(
+    "src/qml/voxelquickitem.cpp",
+    '    overlay_scene_ = std::move(next);\n    update();\n',
+    '    overlay_scene_ = std::move(next);\n    emit sceneChanged();\n    update();\n',
+)
 # Numeric X/Y/Z placement for an imported preview. The selection remains a
 # fixed-size box while its origin is adjusted; the bounds are clamped so the
 # destination import cannot exceed the loaded 3D area.
@@ -74,7 +101,7 @@ replace_once(
     "        readonly property int origin: section.worldOrigin[axis]\n"
     "        readonly property int lower: section.axisValue(section.camera.selectionMinimum, axis)\n"
     "        readonly property int available: Math.round(section.axisValue(section.camera.modelSize, axis) -\n"
-    "                                                       section.axisValue(section.camera.controller.importSize, axis))\n"
+    "                                                       section.axisValue(section.camera.importSize, axis))\n"
     "        Layout.fillWidth: true\n"
     "        Layout.minimumWidth: 0\n"
     "        Layout.preferredWidth: 110\n"
