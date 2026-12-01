@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Minecraft Map Editor online world catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "worlds"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "worlds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "creator", "category", "description", "downloadUrl"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 120},
+          "creator": {"type": "string", "minLength": 1, "maxLength": 80},
+          "category": {"type": "string", "enum": ["city", "village", "castle", "terrain", "structure", "other"]},
+          "description": {"type": "string", "maxLength": 1000},
+          "downloadUrl": {"type": "string", "format": "uri", "pattern": "^https://"},
+          "sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+          "previewImageUrl": {"type": "string", "format": "uri", "pattern": "^https://"}
+        }
+      }
+    }
+  }
+}
