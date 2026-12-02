@@ -280,7 +280,7 @@ replace_once(
 replace_once(
     "src/qml/WorldWorkspace.qml",
     "                    controller: workspace.session ? workspace.session.voxelView : null\n                    onCloseRequested: workspace.childPages.pop()",
-    "                    controller: workspace.session ? workspace.session.voxelView : null\n                    initialBlockSelection: workspace.pendingExactBlockSelection\n                    onCloseRequested: workspace.childPages.pop()",
+    "                    controller: workspace.session ? workspace.session.voxelView : null\n                    initialBlockSelection: workspace.pendingExactBlockSelection\n                    initialBlockAction: workspace.pendingExactBlockAction\n                    onCloseRequested: workspace.childPages.pop()",
 )
 replace_once(
     "src/qml/VoxelOverviewPanel.qml",
