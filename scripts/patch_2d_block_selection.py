@@ -285,17 +285,17 @@ replace_once(
 replace_once(
     "src/qml/VoxelOverviewPanel.qml",
     "    property var controller\n",
-    "    property var controller\n    property var initialBlockSelection: null\n",
+    "    property var controller\n    property var initialBlockSelection: null\n    property string initialBlockAction: \"view\"\n",
 )
 replace_once(
     "src/qml/VoxelOverviewPanel.qml",
     "            controller: root.controller\n",
-    "            controller: root.controller\n            initialBlockSelection: root.initialBlockSelection\n",
+    "            controller: root.controller\n            initialBlockSelection: root.initialBlockSelection\n            initialBlockAction: root.initialBlockAction\n",
 )
 replace_once(
     "src/qml/VoxelPreview.qml",
     "    property var controller: null\n",
-    "    property var controller: null\n    property var initialBlockSelection: null\n",
+    "    property var controller: null\n    property var initialBlockSelection: null\n    property string initialBlockAction: \"view\"\n",
 )
 replace_once(
     "src/qml/VoxelPreview.qml",
