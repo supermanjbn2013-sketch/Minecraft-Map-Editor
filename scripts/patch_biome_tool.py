@@ -236,7 +236,7 @@ bool BlockVolumeOperator::regenerateBiomeTerrain(AsyncLevelLoader& loader, int d
                         const int band = (wx * 3 + wz * 5 + y) & 3;
                         chosen = block(band == 0 ? "minecraft:orange_terracotta" :
                                        band == 1 ? "minecraft:yellow_terracotta" :
-                                       band == 2 ? "minecraft:red_terracotta" : "minecraft:terracotta");
+                                       band == 2 ? "minecraft:red_terracotta" : "minecraft:orange_terracotta");
                     } else if (desert && y >= surface - 4) {
                         chosen = block(y == surface ? "minecraft:sand" : "minecraft:sandstone");
                     } else if (swamp && y >= surface - 3) {
