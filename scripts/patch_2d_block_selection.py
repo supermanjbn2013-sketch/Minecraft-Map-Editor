@@ -232,6 +232,7 @@ replace_once(
         const lower = [minimum[0] - origin.x, minimum[1] - origin.y, minimum[2] - origin.z]
         const upper = [maximum[0] - origin.x, maximum[1] - origin.y, maximum[2] - origin.z]
         const size = [camera.modelSize.x, camera.modelSize.y, camera.modelSize.z]
+        camera.selectionEnabled = true
         for (let axis = 0; axis < 3; ++axis) {
             const lo = Math.max(0, Math.min(size[axis], lower[axis]))
             const hi = Math.max(0, Math.min(size[axis], upper[axis]))
@@ -240,7 +241,6 @@ replace_once(
             camera.setSelectionBoundary(axis, false, lo)
             camera.setSelectionBoundary(axis, true, hi)
         }
-        camera.selectionEnabled = true
         initialBlockSelection = null
     }
 
