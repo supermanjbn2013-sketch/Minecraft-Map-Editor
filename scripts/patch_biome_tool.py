@@ -176,7 +176,7 @@ bool BlockVolumeOperator::regenerateBiomeTerrain(AsyncLevelLoader& loader, int d
            biomeId == 180 ? "minecraft:warped_nylium" : biomeId == 181 ? "minecraft:basalt" : "minecraft:netherrack")
         : end ? "minecraft:end_stone"
         : iceCave ? "minecraft:packed_ice"
-        : sulfurCave ? "minecraft:sulfur_block"
+        : sulfurCave ? "minecraft:sulfur"
         : lushCave ? "minecraft:moss_block"
         : dripstoneCave ? "minecraft:dripstone_block"
         : deepDark ? "minecraft:sculk"
@@ -185,7 +185,7 @@ bool BlockVolumeOperator::regenerateBiomeTerrain(AsyncLevelLoader& loader, int d
         : swamp ? "minecraft:mud"
         : mushroom ? "minecraft:mycelium"
         : frozen ? "minecraft:snow"
-        : "minecraft:grass";
+        : "minecraft:grass_block";
 
     std::vector<bl::raw_chunk> staged;
     std::vector<bl::chunk_pos> edited;
