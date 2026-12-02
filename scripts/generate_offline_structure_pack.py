@@ -266,7 +266,7 @@ def main():
   b=build(i);name=f"{i+1:04d}-{slug(b.title)}.mcstructure";raw=write(b)
   if min(b.dim)<36:raise SystemExit(f"Small structure rejected: {name}")
   total+=len(raw)
-  if total>10*1024*1024:raise SystemExit(f"Pack exceeds 10 MiB at item {i+1}: {total:,} bytes")
+  if total>25*1024*1024:raise SystemExit(f"Pack exceeds 25 MiB at item {i+1}: {total:,} bytes")
   (OUT/name).write_bytes(raw)
   entries.append({"id":name[:-12],"title":b.title,"category":b.category,"file":name,"fileSizeBytes":len(raw),"importedAt":"bundled","dimensions":list(b.dim),"description":b.description})
   if (i+1)%100==0:print(f"Generated {i+1}/1008 detailed builds: {total:,} bytes")
