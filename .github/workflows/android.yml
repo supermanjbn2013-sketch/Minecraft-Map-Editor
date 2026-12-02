@@ -102,6 +102,10 @@ jobs:
         run: python3 scripts/patch_entity_area_deletion.py
       - name: Audit selected-area entity deletion
         run: python3 scripts/audit_entity_area_deletion.py
+      - name: Add Delete entities to 2D chunk selection
+        run: python3 scripts/patch_2d_selection_entity_deletion.py
+      - name: Audit 2D selected-chunk entity and dropped-item deletion
+        run: python3 scripts/audit_2d_selection_entity_deletion.py
 
       - name: Add local structure library screen
         run: python3 scripts/patch_local_structure_library_ui.py
