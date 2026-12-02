@@ -113,9 +113,9 @@ h.write_text(s,encoding="utf-8")
 cpp=UP/"src/controller/appcontroller.cpp";s=cpp.read_text(encoding="utf-8")
 if "online_structure_catalog_(this)" not in s:
  if "structure_library_(this)" in s:
-  s=s.replace("structure_library_(this),","structure_library_(this),\\n      online_structure_catalog_(this),",1)
+  s=s.replace("structure_library_(this),","structure_library_(this),\n      online_structure_catalog_(this),",1)
  elif "notifications_(this)," in s:
-  s=s.replace("notifications_(this),","structure_library_(this),\\n      online_structure_catalog_(this),\\n      notifications_(this),",1)
+  s=s.replace("notifications_(this),","structure_library_(this),\n      online_structure_catalog_(this),\n      notifications_(this),",1)
  else: raise SystemExit("AppController constructor initializer insertion point missing")
 cpp.write_text(s,encoding="utf-8")
 page=UP/"src/qml/WorldListPage.qml";qml=page.read_text(encoding="utf-8")
