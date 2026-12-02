@@ -55,7 +55,7 @@ for name, expected_blob in files.items():
         check=True,
     )
     data = target.read_bytes()
-    actual_blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+    actual_blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
     if len(data) < 100_000 or actual_blob != expected_blob:
         raise SystemExit(f"OpenSSL library integrity check failed: {name} ({actual_blob})")
     print(f"Verified Android OpenSSL library: {name} ({len(data)} bytes)")
