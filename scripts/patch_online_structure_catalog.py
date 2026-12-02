@@ -85,7 +85,7 @@ void OnlineStructureCatalog::downloadStructure(const QString& id){
  QUrl url(item.value(QStringLiteral("downloadUrl")).toString());static const QRegularExpression rule(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
  if(item.isEmpty()||!rule.match(id).hasMatch()||!validUrl(url)){setStatus(tr("No valid HTTPS download for this structure."));return;}
  activeTitle_=item.value(QStringLiteral("title")).toString();activeCategory_=item.value(QStringLiteral("category")).toString();activeBytes_.clear();
- activeTempPath_=QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("online-structure-")+id+QStringLiteral(".mcstructure.part"));
+ activeTempPath_=QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("online-structure-")+id+QStringLiteral(".mcstructure"));
  setDownloading(true);setStatus(tr("Downloading %1…").arg(activeTitle_));QNetworkRequest req(url);req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::NoLessSafeRedirectPolicy);req.setTransferTimeout(120000);activeReply_=network_.get(req);
  connect(activeReply_,&QNetworkReply::readyRead,this,[this]{if(!activeReply_)return;auto b=activeReply_->readAll();if(activeBytes_.size()>64*1024*1024-b.size()){activeReply_->setProperty("tooLarge",true);activeReply_->abort();}else activeBytes_.append(b);});
  connect(activeReply_,&QNetworkReply::finished,this,[this]{
