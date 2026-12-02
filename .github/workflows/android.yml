@@ -38,6 +38,10 @@ jobs:
         run: python3 scripts/audit_biome_tool.py
       - name: Complete biome terrain replacement features
         run: python3 scripts/patch_biome_terrain_features.py
+      - name: Fix selected-area biome replacement runtime failures
+        run: python3 scripts/patch_biome_runtime_failure.py
+      - name: Audit biome replacement failure handling
+        run: python3 scripts/audit_biome_runtime_failure.py
 
       - name: Audit complete biome terrain replacement features
         run: python3 scripts/audit_biome_terrain_features.py
