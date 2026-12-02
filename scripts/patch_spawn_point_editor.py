@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add a dedicated Bedrock world-spawn editor backed by level.dat SpawnX/Y/Z."""
 from pathlib import Path
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 UP = ROOT / "upstream" / "BedrockMap"
@@ -86,6 +87,13 @@ bool GlobalDataController::setSpawnPoint(int x, int y, int z) {
 
 '''
 replace_once(cpp, anchor, methods + anchor)
+
+# QML files are collected recursively by the upstream CMake QML module.
+qml_source = ROOT / "resources" / "SpawnPointPage.qml"
+qml_target = UP / "src/qml/SpawnPointPage.qml"
+if not qml_source.is_file():
+    raise SystemExit("SpawnPointPage.qml source asset is missing")
+shutil.copyfile(qml_source, qml_target)
 
 workspace = "src/qml/WorldWorkspace.qml"
 replace_once(
