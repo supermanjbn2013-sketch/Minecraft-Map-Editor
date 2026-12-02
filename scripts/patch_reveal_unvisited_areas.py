@@ -169,7 +169,7 @@ replace_once("src/qml/MapContextMenu.qml", '''        AppMenuItem {
             onTriggered: root.exportSelectionRequested()
         }
 ''', '''        AppMenuItem {
-            text: qsTr("Export")
+            text: qsTr("Save selected build area (.bchks)")
             enabled: root.operationEnabled
             onTriggered: root.exportSelectionRequested()
         }
