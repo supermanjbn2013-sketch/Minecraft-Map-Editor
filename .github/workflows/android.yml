@@ -25,6 +25,12 @@ jobs:
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
+      - name: Add complete 1.26 biome registry and selected-area application modes
+        run: python3 scripts/patch_biome_tool.py
+
+      - name: Audit biome registry and selected-area application modes
+        run: python3 scripts/audit_biome_tool.py
+
       - name: Generate 1000 detailed offline structures (10 MiB cap)
         run: python3 scripts/generate_offline_structure_pack.py
 
