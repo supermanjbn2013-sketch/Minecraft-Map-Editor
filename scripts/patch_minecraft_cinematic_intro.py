@@ -178,34 +178,6 @@ intro=r'''
             anchors.centerIn: parent
             width: Math.min(parent.width - 36, 560)
             spacing: Math.max(9, parent.height * 0.016)
-            Item {
-                width: parent.width; height: Math.min(parent.height * 0.29, 190)
-                Grid {
-                    id: voxelLogo
-                    anchors.centerIn: parent
-                    columns: 5; rows: 4; spacing: 3
-                    scale: 0.58; opacity: 0
-                    Repeater {
-                        model: [1,0,0,0,1, 1,1,0,1,1, 1,0,1,0,1, 1,0,0,0,1]
-                        delegate: Rectangle {
-                            required property int index
-                            required property var modelData
-                            width: Math.min(40, parent.parent.width * 0.074)
-                            height: width; visible: modelData === 1; radius: 2
-                            border.width: 1; border.color: "#c0dca1"
-                            gradient: Gradient {
-                                GradientStop { position: 0; color: index % 2 === 0 ? "#a5d26b" : "#78ae4e" }
-                                GradientStop { position: 1; color: "#416d35" }
-                            }
-                        }
-                    }
-                    ParallelAnimation {
-                        running: startupIntro.visible
-                        NumberAnimation { target: voxelLogo; property: "scale"; from: 0.58; to: 1; duration: 950; easing.type: Easing.OutBack }
-                        NumberAnimation { target: voxelLogo; property: "opacity"; from: 0; to: 1; duration: 700 }
-                    }
-                }
-            }
             Column {
                 width: parent.width; spacing: 3
                 Text {
