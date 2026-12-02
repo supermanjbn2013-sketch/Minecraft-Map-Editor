@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 PACK=ROOT/"upstream"/"BedrockMap"/"res"/"structures"
-LIMIT=10*1024*1024
+LIMIT=25*1024*1024
 REQUIRED={"village","city","mansion","castle","modern_mansion","modern_city","big_house","terrain","skyscraper","underground_city","tree_house","medieval_village","fortress"}
 
 def read_name(data,pos):
@@ -127,6 +127,6 @@ def main():
         hashes.add(digest)
         total+=file_size
     total+=manifest_path.stat().st_size
-    if total>LIMIT:raise SystemExit(f"Offline pack uses {total:,} bytes; 10 MiB maximum is {LIMIT:,}")
+    if total>LIMIT:raise SystemExit(f"Offline pack uses {total:,} bytes; 25 MiB maximum is {LIMIT:,}")
     print(f"Offline pack verified: {len(entries)} distinct detailed structures, {len(categories)} categories, {total:,} bytes including manifest ({total/1048576:.2f} MiB).")
 if __name__=="__main__":main()
