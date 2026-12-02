@@ -145,6 +145,11 @@ jobs:
 
       - name: Audit manual 3D selection edge handles
         run: python3 scripts/audit_manual_edge_selection.py
+      - name: Add exact 2D block selection and synchronized 3D cuboid handoff
+        run: python3 scripts/patch_2d_block_selection.py
+
+      - name: Audit exact 2D block selection and 3D cuboid handoff
+        run: python3 scripts/audit_2d_block_selection.py
       - name: Add player spawn-point editor
         run: python3 scripts/patch_spawn_point_editor.py
 
