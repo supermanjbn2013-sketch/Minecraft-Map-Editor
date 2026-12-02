@@ -5,6 +5,31 @@ ROOT=Path(__file__).resolve().parents[1]
 UP=ROOT/"upstream"/"BedrockMap"
 main=UP/"src/qml/Main.qml"
 s=main.read_text(encoding="utf-8")
+startup_old = '''    Component.onCompleted: {
+        sidebarCollapsed = App.runtimeSettings.collapseSidebarOnStartup
+        Qt.callLater(function () {
+            if (App.settings.startupNoticeRequired)
+                startupNoticeDialog.open()
+            else
+                App.checkForUpdates()
+        })
+    }
+'''
+startup_new = '''    Component.onCompleted: {
+        sidebarCollapsed = App.runtimeSettings.collapseSidebarOnStartup
+    }
+    function continueStartupAfterIntro() {
+        Qt.callLater(function () {
+            if (App.settings.startupNoticeRequired)
+                startupNoticeDialog.open()
+            else
+                App.checkForUpdates()
+        })
+    }
+'''
+if startup_old not in s:
+    raise SystemExit("Startup notice lifecycle block not found")
+s = s.replace(startup_old, startup_new, 1)
 start=s.find("    // A short, skippable branded opening sequence.")
 anchor="    // Open dropped world folders, world archives and standalone structure files."
 end=s.find(anchor,start)
@@ -20,14 +45,30 @@ intro=r'''
         color: "#172b22"
         clip: true
         Behavior on opacity { NumberAnimation { duration: 520; easing.type: Easing.InOutCubic } }
-        onOpacityChanged: if (opacity <= 0.01) visible = false
+        property bool introStarted: false
+        onOpacityChanged: {
+            if (opacity <= 0.01 && visible) {
+                visible = false
+                window.continueStartupAfterIntro()
+            }
+        }
         function dismiss() { introTimer.stop(); startupIntro.opacity = 0 }
         Timer {
             id: introTimer
-            interval: 3600
-            running: startupIntro.visible
+            interval: 6200
+            running: false
             repeat: false
             onTriggered: startupIntro.dismiss()
+        }
+        // Start the duration only after Qt has presented the first frame.
+        Connections {
+            target: window
+            function onFrameSwapped() {
+                if (!startupIntro.introStarted && startupIntro.visible) {
+                    startupIntro.introStarted = true
+                    introTimer.start()
+                }
+            }
         }
         Rectangle {
             anchors.fill: parent
