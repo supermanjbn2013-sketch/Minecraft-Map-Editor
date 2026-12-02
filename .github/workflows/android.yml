@@ -104,6 +104,12 @@ jobs:
       - name: Audit exact block-region copy
         run: python3 scripts/audit_exact_region_copy.py
 
+      - name: Add manual 3D selection edge handles
+        run: python3 scripts/patch_manual_edge_selection.py
+
+      - name: Audit manual 3D selection edge handles
+        run: python3 scripts/audit_manual_edge_selection.py
+
       - name: Audit read-only source-world import safeguards
         run: python3 scripts/audit_source_world_import.py
       - name: Patch selected-chunk seed regeneration
