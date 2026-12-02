@@ -177,6 +177,12 @@ jobs:
       - name: Audit touch chunk-selection controls
         run: python3 scripts/audit_touch_chunk_selection.py
 
+      - name: Make touch chunk highlights persist across separate drags
+        run: python3 scripts/patch_persistent_touch_chunk_selection.py
+
+      - name: Audit persistent additive touch chunk selection
+        run: python3 scripts/audit_persistent_touch_chunk_selection.py
+
       - name: Add non-destructive Reveal Unvisited Areas behavior-pack export
         run: python3 scripts/patch_reveal_unvisited_areas.py
 
