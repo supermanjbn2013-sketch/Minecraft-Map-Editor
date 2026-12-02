@@ -84,13 +84,6 @@ new_methods = '''namespace {
         return section->document()->itemLabels().indexOf(QStringLiteral("~local_player"));
     }
 
-    const bl::nbt::compound_tag* localPlayerRoot(const GlobalNbtSection* section) {
-        if (!section || !section->document()) return nullptr;
-        const int index = localPlayerRecordIndex(section);
-        if (index < 0) return nullptr;
-        const auto root = section->document()->itemCopy(index);
-        return root.release(); // Used only by the immediately following getter copy below.
-    }
 }
 
 int GlobalDataController::spawnX() const {
