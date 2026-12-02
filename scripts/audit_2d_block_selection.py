@@ -19,10 +19,18 @@ canvas = require("src/qml/MapCanvas.qml", (
     'qsTr("Select blocks")',
     'qsTr("Min Y")',
     'qsTr("Max Y")',
-    'qsTr("Open exact selection in 3D")',
+    'qsTr("Open in 3D")',
+    'qsTr("Copy selected")',
+    'qsTr("Delete selected")',
+    "property point anchorBlock",
+    "model: 4",
+    "drag.axis: index < 2 ? Drag.XAxis : Drag.YAxis",
+    "function openArea(action)",
+    "openArea(\"copy\")",
+    "openArea(\"delete\")",
     "controller.blockCoordinatesAt(Qt.point(px, py))",
     "property point anchorBlock",
-    "signal blockAreaViewRequested(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int dimension)",
+    "signal blockAreaViewRequested(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int dimension, string action)",
 ))
 if "copySelectedChunks()" not in canvas or "deleteSelectedChunks()" not in canvas:
     raise SystemExit("Existing chunk copy/delete actions must remain independent of exact block selection.")
@@ -33,10 +41,13 @@ workspace = require("src/qml/WorldWorkspace.qml", (
     "session.voxelView.openArea(minChunkX, minChunkZ, maxChunkX, maxChunkZ, dimension)",
     "onBlockAreaViewRequested:",
     "initialBlockSelection: workspace.pendingExactBlockSelection",
+    "initialBlockAction: workspace.pendingExactBlockAction",
 ))
 require("src/qml/VoxelOverviewPanel.qml", (
     "property var initialBlockSelection: null",
+    "property string initialBlockAction: \"view\"",
     "initialBlockSelection: root.initialBlockSelection",
+    "initialBlockAction: root.initialBlockAction",
 ))
 preview = require("src/qml/VoxelPreview.qml", (
     "property var initialBlockSelection: null",
@@ -44,6 +55,8 @@ preview = require("src/qml/VoxelPreview.qml", (
     "camera.setSelectionBoundary(axis, false, lo)",
     "camera.setSelectionBoundary(axis, true, hi)",
     "camera.selectionEnabled = true",
+    'if (action === "copy")',
+    'else if (action === "delete")',
 ))
 if "const first = exactBlockSelectionOverlay.anchorBlock" not in canvas:
     raise SystemExit("2D drag must retain its original anchor while updating all four edges.")
