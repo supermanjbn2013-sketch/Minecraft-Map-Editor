@@ -38,6 +38,12 @@ replacement = """    connect(&voxel_view_, &BlockVolumeController::operationChan
     connect(&voxel_view_, &BlockVolumeController::operationChanged, this, [this] {
         saveAfterVoxelImportIfReady();
     });
+    connect(&map_controller_, &MapController::operationChanged, this, [this] {
+        saveAfterVoxelImportIfReady();
+    });
+    connect(&chunk_editor_, &ChunkEditorController::dirtyChanged, this, [this] {
+        saveAfterVoxelImportIfReady();
+    });
     connect(this, &WorkspaceSession::savingChanged, this, [this] {
         saveAfterVoxelImportIfReady();
     });
@@ -50,7 +56,8 @@ if replacement not in s:
 method_anchor = "bool WorldSession::commit() {"
 method = """void WorldSession::saveAfterVoxelImportIfReady() {
     if (!voxel_import_save_pending_ || closing_ || !ready() || saving() ||
-        voxel_view_.busy() || voxel_view_.importPreviewActive()) {
+        voxel_view_.busy() || voxel_view_.importPreviewActive() || map_controller_.operationRunning() ||
+        chunk_editor_.dirty()) {
         return;
     }
     voxel_import_save_pending_ = false;
