@@ -20,8 +20,8 @@ def replace_once(path: str, old: str, new: str) -> None:
 header = "src/include/controller/globaldatacontroller.h"
 replace_once(
     header,
-    '    Q_PROPERTY(bool dirty READ isDirty NOTIFY dirtyChanged)\n',
-    '''    Q_PROPERTY(bool dirty READ isDirty NOTIFY dirtyChanged)
+    '    Q_PROPERTY(QString error READ error NOTIFY errorChanged)\\n',
+    '''    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(int spawnX READ spawnX NOTIFY spawnPointChanged)
     Q_PROPERTY(int spawnY READ spawnY NOTIFY spawnPointChanged)
     Q_PROPERTY(int spawnZ READ spawnZ NOTIFY spawnPointChanged)
@@ -29,8 +29,8 @@ replace_once(
 )
 replace_once(
     header,
-    '    [[nodiscard]] bool isDirty() const;\n',
-    '''    [[nodiscard]] bool isDirty() const;
+    '    [[nodiscard]] QString error() const { return error_; }\\n',
+    '''    [[nodiscard]] QString error() const { return error_; }
     [[nodiscard]] int spawnX() const;
     [[nodiscard]] int spawnY() const;
     [[nodiscard]] int spawnZ() const;
@@ -39,33 +39,39 @@ replace_once(
 )
 replace_once(
     header,
-    '    void errorChanged();\n',
-    '    void errorChanged();\n    void spawnPointChanged();\n',
+    '    void errorChanged();\\n',
+    '    void errorChanged();\\n    void spawnPointChanged();\\n',
 )
 
 cpp = "src/controller/globaldatacontroller.cpp"
 replace_once(
     cpp,
-    '#include "loader/asynclevelloader.h"\n',
-    '#include "loader/asynclevelloader.h"\n#include "model/nbttreemodel.h"\n',
+    '#include "loader/asynclevelloader.h"\\n',
+    '#include "loader/asynclevelloader.h"\\n#include "model/nbttreemodel.h"\\n',
 )
-anchor = 'bool GlobalDataController::isDirty() const {\n'
+anchor = 'bool GlobalDataController::isDirty() const {\\n'
 methods = '''int GlobalDataController::spawnX() const {
-    const auto* root = level_dat_section_ ? level_dat_section_->document()->treeModel()->root() : nullptr;
+    const auto* root = level_dat_section_ && level_dat_section_->document()
+                           ? level_dat_section_->document()->treeModel()->root()
+                           : nullptr;
     const auto* tag = root ? root->get("SpawnX") : nullptr;
     const auto* value = tag ? tag->as<const bl::nbt::int_tag*>() : nullptr;
     return value ? value->value : 0;
 }
 
 int GlobalDataController::spawnY() const {
-    const auto* root = level_dat_section_ ? level_dat_section_->document()->treeModel()->root() : nullptr;
+    const auto* root = level_dat_section_ && level_dat_section_->document()
+                           ? level_dat_section_->document()->treeModel()->root()
+                           : nullptr;
     const auto* tag = root ? root->get("SpawnY") : nullptr;
     const auto* value = tag ? tag->as<const bl::nbt::int_tag*>() : nullptr;
     return value ? value->value : 64;
 }
 
 int GlobalDataController::spawnZ() const {
-    const auto* root = level_dat_section_ ? level_dat_section_->document()->treeModel()->root() : nullptr;
+    const auto* root = level_dat_section_ && level_dat_section_->document()
+                           ? level_dat_section_->document()->treeModel()->root()
+                           : nullptr;
     const auto* tag = root ? root->get("SpawnZ") : nullptr;
     const auto* value = tag ? tag->as<const bl::nbt::int_tag*>() : nullptr;
     return value ? value->value : 0;
@@ -73,7 +79,8 @@ int GlobalDataController::spawnZ() const {
 
 bool GlobalDataController::setSpawnPoint(int x, int y, int z) {
     if (!level_dat_section_ || !level_dat_section_->document() ||
-        level_dat_section_->document()->readOnly() || !level_dat_section_->document()->treeModel()->root()) {
+        level_dat_section_->document()->readOnly() ||
+        !level_dat_section_->document()->treeModel()->root()) {
         return false;
     }
     auto* model = level_dat_section_->document()->treeModel();
