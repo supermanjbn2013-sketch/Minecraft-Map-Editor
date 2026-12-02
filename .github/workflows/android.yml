@@ -82,6 +82,10 @@ jobs:
 
       - name: Audit Minecraft voxel cinematic intro and block palette
         run: python3 scripts/audit_minecraft_cinematic_intro.py
+      - name: Remove the unwanted Android startup splash logo
+        run: python3 scripts/patch_android_splash_logo.py
+      - name: Audit Android startup splash logo removal
+        run: python3 scripts/audit_android_splash_logo.py
       - name: Add selected-area entity deletion
         run: python3 scripts/patch_entity_area_deletion.py
       - name: Audit selected-area entity deletion
