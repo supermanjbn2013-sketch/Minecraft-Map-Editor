@@ -39,8 +39,8 @@ replace_once(
 )
 replace_once(
     header,
-    '    void dirtyChanged();\n',
-    '    void dirtyChanged();\n    void spawnPointChanged();\n',
+    '    void errorChanged();\n',
+    '    void errorChanged();\n    void spawnPointChanged();\n',
 )
 
 cpp = "src/controller/globaldatacontroller.cpp"
