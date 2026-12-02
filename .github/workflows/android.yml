@@ -173,6 +173,18 @@ jobs:
       - name: Audit player spawn-point editor
         run: python3 scripts/audit_spawn_point_editor.py
 
+      - name: Correct player respawn persistence to local player LevelDB record
+        run: python3 scripts/patch_player_spawn_save.py
+
+      - name: Audit player respawn LevelDB persistence
+        run: python3 scripts/audit_player_spawn_save.py
+
+      - name: Prevent workspace navigation name buttons from colliding
+        run: python3 scripts/patch_navigation_button_layout.py
+
+      - name: Audit responsive workspace navigation button layout
+        run: python3 scripts/audit_navigation_button_layout.py
+
       - name: Fix Tools panel Back navigation and scrolling
         run: python3 scripts/patch_tools_panel_navigation_scroll.py
 
