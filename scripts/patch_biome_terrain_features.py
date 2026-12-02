@@ -6,6 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "upstream/BedrockMap/src/loader/blockvolumeoperator.cpp"
 
 text = SOURCE.read_text(encoding="utf-8")
+include_anchor = '#include <cmath>\n'
+if '#include <cstdint>' not in text:
+    if include_anchor not in text:
+        raise SystemExit("Missing standard include insertion point")
+    text = text.replace(include_anchor, include_anchor + '#include <cstdint>\n', 1)
 if "BIOME_TERRAIN_FEATURES_V2" in text:
     print("Biome terrain feature generator already patched.")
     raise SystemExit(0)
