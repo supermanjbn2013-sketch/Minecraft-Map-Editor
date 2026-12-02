@@ -16,14 +16,29 @@ files={
     "preview":(UP/"src/qml/VoxelPreview.qml").read_text(encoding="utf-8"),
     "section":(UP/"src/qml/VoxelStructureSection.qml").read_text(encoding="utf-8"),
 }
+def function_body(source, signature):
+    start = source.index(signature)
+    opening = source.index("{", start)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening:index + 1]
+    raise SystemExit(f"Unclosed function body: {signature}")
+
+entity_operation = function_body(files["operator"], "bool BlockVolumeOperator::deleteWorldEntities")
+
 checks={
     "dedicated entity storage operation":"BlockVolumeOperator::deleteWorldEntities" in files["operator"],
     "mutable actor ownership access":"std::vector<bl::actor*>& entities() &" in files["chunk_header"],
     "half-open selected block bounds":"blockBounds.contains(blockPosition)" in files["operator"] and "std::floor(position.x)" in files["operator"] and "std::floor(position.y)" in files["operator"] and "std::floor(position.z)" in files["operator"],
     "actor ownership released safely":"delete actor;" in files["operator"] and "actors.erase(it)" in files["operator"],
-    "no block fill in entity-only operation":files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1].count("fill_blocks") == 0,
-    "rewrites entity payload through chunk serializer":"loader.putRawChunk(source->to_raw_chunk())" in files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1],
-    "invalidates affected map tiles":"loader.invalidateRegionTiles(edited)" in files["operator"].split("bool BlockVolumeOperator::deleteWorldEntities",1)[-1],
+    "no block fill in entity-only operation":"fill_blocks" not in entity_operation,
+    "rewrites entity payload through chunk serializer":"loader.putRawChunk(source->to_raw_chunk())" in entity_operation,
+    "invalidates affected map tiles":"loader.invalidateRegionTiles(edited)" in entity_operation,
     "public operator API":"deleteWorldEntities(AsyncLevelLoader& loader" in files["operator_header"],
     "source interface":"deleteEntities(const BlockVolume&" in files["source_interface"],
     "world source backend":"WorldVolumeSource::deleteEntities" in files["world_source"] and "BlockVolumeOperator::deleteWorldEntities" in files["world_source"],
