@@ -29,4 +29,18 @@ elif new not in source:
     raise SystemExit("Android 12+ splash icon resource anchor not found")
 modern.write_text(source, encoding="utf-8")
 
-print("Removed the logo image from the pre-QML splash on legacy and Android 12+ launch paths.")
+# Android displays a native launch surface while Qt starts. Match it to the
+# first frame of the QML cinematic intro to prevent a white/black flash.
+values = UP / "android/res/values/startup.xml"
+source = values.read_text(encoding="utf-8")
+old_color = '<color name="startup_background">#f4f6f8</color>'
+new_color = '<color name="startup_background">#172b22</color>'
+if old_color in source:
+    source = source.replace(old_color, new_color, 1)
+elif new_color not in source:
+    raise SystemExit("Android startup background color anchor not found")
+source = source.replace('<item name="android:windowLightStatusBar">true</item>', '<item name="android:windowLightStatusBar">false</item>')
+source = source.replace('<item name="android:windowLightNavigationBar">true</item>', '<item name="android:windowLightNavigationBar">false</item>')
+values.write_text(source, encoding="utf-8")
+
+print("Removed the logo tile and matched the native Android launch surface to the cinematic intro background.")
