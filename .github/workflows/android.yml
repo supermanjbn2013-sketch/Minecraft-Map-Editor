@@ -110,6 +110,18 @@ jobs:
       - name: Add local structure library screen
         run: python3 scripts/patch_local_structure_library_ui.py
 
+      - name: Validate online .mcstructure catalog
+        run: python3 scripts/validate_online_structure_catalog.py
+
+      - name: Test online .mcstructure catalog validation
+        run: python3 -m unittest discover -s tests -p 'test_online_structure_catalog.py'
+
+      - name: Add online .mcstructure catalog and downloader
+        run: python3 scripts/patch_online_structure_catalog.py
+
+      - name: Audit online .mcstructure catalog and downloader
+        run: python3 scripts/audit_online_structure_catalog.py
+
       - name: Audit offline structure pack and 25 MiB budget
         run: python3 scripts/audit_offline_structure_pack.py
 
