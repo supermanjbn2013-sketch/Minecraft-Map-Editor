@@ -181,6 +181,8 @@ bool BlockVolumeOperator::regenerateBiomeTerrain(AsyncLevelLoader& loader, int d
         : lushCave ? "minecraft:moss_block"
         : dripstoneCave ? "minecraft:dripstone_block"
         : deepDark ? "minecraft:sculk"
+        : ocean ? "minecraft:sand"
+        : river ? "minecraft:gravel"
         : desert ? "minecraft:sand"
         : mesa ? "minecraft:red_sand"
         : swamp ? "minecraft:mud"
@@ -240,6 +242,8 @@ bool BlockVolumeOperator::regenerateBiomeTerrain(AsyncLevelLoader& loader, int d
                                        band == 2 ? "minecraft:red_terracotta" : "minecraft:orange_terracotta");
                     } else if (desert && y >= surface - 4) {
                         chosen = block(y == surface ? "minecraft:sand" : "minecraft:sandstone");
+                    } else if ((ocean || river) && y >= surface - 3) {
+                        chosen = block(y == surface ? topName : "minecraft:gravel");
                     } else if (swamp && y >= surface - 3) {
                         chosen = block(y == surface ? "minecraft:mud" : "minecraft:clay");
                     } else if (mushroom && y >= surface - 3) {
