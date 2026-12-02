@@ -44,7 +44,10 @@ def main() -> int:
     ))
     require("src/qml/VoxelPreview.qml", (
         "function copySelection()",
-        "controller.copySelection(range.minimum, range.maximum",
+        "controller.copySelection(minimum, maximum",
+        "if (!operationsEnabled || !camera.selectionEnabled)",
+        "const minimum = camera.selectionMinimum",
+        "const maximum = camera.selectionMaximum",
         "function pasteStructure()",
         "controller.pasteStructure()",
         "root.camera.activateImportSelection(root.controller.importSize)",
