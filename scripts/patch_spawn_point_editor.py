@@ -20,7 +20,7 @@ def replace_once(path: str, old: str, new: str) -> None:
 header = "src/include/controller/globaldatacontroller.h"
 replace_once(
     header,
-    '    Q_PROPERTY(QString error READ error NOTIFY errorChanged)\\n',
+    '    Q_PROPERTY(QString error READ error NOTIFY errorChanged)\n',
     '''    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(int spawnX READ spawnX NOTIFY spawnPointChanged)
     Q_PROPERTY(int spawnY READ spawnY NOTIFY spawnPointChanged)
@@ -29,7 +29,7 @@ replace_once(
 )
 replace_once(
     header,
-    '    [[nodiscard]] QString error() const { return error_; }\\n',
+    '    [[nodiscard]] QString error() const { return error_; }\n',
     '''    [[nodiscard]] QString error() const { return error_; }
     [[nodiscard]] int spawnX() const;
     [[nodiscard]] int spawnY() const;
@@ -39,17 +39,17 @@ replace_once(
 )
 replace_once(
     header,
-    '    void errorChanged();\\n',
-    '    void errorChanged();\\n    void spawnPointChanged();\\n',
+    '    void errorChanged();\n',
+    '    void errorChanged();\n    void spawnPointChanged();\n',
 )
 
 cpp = "src/controller/globaldatacontroller.cpp"
 replace_once(
     cpp,
-    '#include "loader/asynclevelloader.h"\\n',
-    '#include "loader/asynclevelloader.h"\\n#include "model/nbttreemodel.h"\\n',
+    '#include "loader/asynclevelloader.h"\n',
+    '#include "loader/asynclevelloader.h"\n#include "model/nbttreemodel.h"\n',
 )
-anchor = 'bool GlobalDataController::isDirty() const {\\n'
+anchor = 'bool GlobalDataController::isDirty() const {\n'
 methods = '''int GlobalDataController::spawnX() const {
     const auto* root = level_dat_section_ && level_dat_section_->document()
                            ? level_dat_section_->document()->treeModel()->root()
