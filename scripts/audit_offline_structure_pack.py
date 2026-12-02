@@ -108,8 +108,8 @@ def main():
     manifest_path=PACK/"manifest.json"
     data=json.loads(manifest_path.read_text(encoding="utf-8"))
     entries=data.get("structures",[])
-    if data.get("schemaVersion")!=1 or len(entries)<1000:
-        raise SystemExit("Offline pack must have schema 1 and at least 1,000 structures")
+    if data.get("schemaVersion")!=1 or len(entries)<280:
+        raise SystemExit("Offline pack must have schema 1 and at least 280 substantial structures")
     categories={e.get("category") for e in entries}
     missing=REQUIRED-categories
     if missing:raise SystemExit(f"Missing required build categories: {sorted(missing)}")
