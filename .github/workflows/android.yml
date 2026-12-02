@@ -129,6 +129,12 @@ jobs:
       - name: Audit touch chunk-selection controls
         run: python3 scripts/audit_touch_chunk_selection.py
 
+      - name: Add non-destructive Reveal Unvisited Areas behavior-pack export
+        run: python3 scripts/patch_reveal_unvisited_areas.py
+
+      - name: Audit Reveal Unvisited Areas behavior-pack export
+        run: python3 scripts/audit_reveal_unvisited_areas.py
+
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
