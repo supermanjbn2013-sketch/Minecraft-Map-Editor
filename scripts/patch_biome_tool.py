@@ -101,6 +101,7 @@ replace_once(controller_cpp,
 
 # Add an explicit terrain replacement path alongside the existing metadata-only path.
 block_header = UP / "src/include/loader/blockvolumeoperator.h"
+replace_once(block_header, """#include "bedrock_key.h"\n""", """#include "bedrock_key.h"\n#include "data_3d.h"\n""")
 replace_once(block_header,
 """    static bool deleteWorldBlocks(AsyncLevelLoader& loader, int dim, const bl::block_box& blockBounds, bool deleteEntities = false);
 };""",
