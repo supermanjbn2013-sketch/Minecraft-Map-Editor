@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Add exact X/Z block selection on the 2D map and hand its bounds to the 3D voxel editor."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+
+def replace_once(path: str, old: str, new: str) -> None:
+    target = UP / path
+    source = target.read_text(encoding="utf-8")
+    if new in source:
+        return
+    if old not in source:
+        raise SystemExit(f"2D block-selection patch context not found in {path}")
+    target.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
+map_ui = UP / "src/qml/MapCanvas.qml"
+source = map_ui.read_text(encoding="utf-8")
+if "id: exactBlockSelectionOverlay" not in source:
+    anchor = "    MapCoordinateLabels {"
+    insert = r'''    // Exact block selection is independent from the chunk-selection tool.
+    Rectangle {
+        id: exactBlockSelectionToolbar
+        z: 32
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 12
+        radius: 8
+        color: Theme.surface
+        border.color: Theme.outline
+        opacity: 0.98
+        visible: true
+        width: exactBlockControls.implicitWidth + 20
+        height: exactBlockControls.implicitHeight + 16
+
+        Column {
+            id: exactBlockControls
+            anchors.centerIn: parent
+            spacing: 6
+
+            Row {
+                spacing: 6
+                Button {
+                    text: exactBlockSelectionOverlay.enabled ? qsTr("Finish block selection") : qsTr("Select blocks")
+                    highlighted: exactBlockSelectionOverlay.enabled
+                    onClicked: {
+                        exactBlockSelectionOverlay.enabled = !exactBlockSelectionOverlay.enabled
+                        canvas.selectionToolActive = false
+                        canvas.operationText = exactBlockSelectionOverlay.enabled
+                                ? qsTr("Drag over the map to highlight exact blocks") : ""
+                    }
+                }
+                Button {
+                    text: qsTr("Clear")
+                    enabled: exactBlockSelectionOverlay.hasSelection
+                    onClicked: {
+                        exactBlockSelectionOverlay.hasSelection = false
+                        exactBlockSelectionOverlay.startBlock = Qt.point(0, 0)
+                        exactBlockSelectionOverlay.endBlock = Qt.point(0, 0)
+                    }
+                }
+            }
+
+            Row {
+                spacing: 4
+                Text { text: qsTr("Min Y"); color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
+                SpinBox {
+                    id: exactBlockMinY
+                    from: -64
+                    to: 319
+                    value: -64
+                    editable: true
+                    width: 88
+                }
+                Text { text: qsTr("Max Y"); color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
+                SpinBox {
+                    id: exactBlockMaxY
+                    from: -63
+                    to: 320
+                    value: 320
+                    editable: true
+                    width: 88
+                }
+            }
+
+            Button {
+                text: qsTr("Open exact selection in 3D")
+                enabled: exactBlockSelectionOverlay.hasSelection && exactBlockSelectionOverlay.endBlock.x > exactBlockSelectionOverlay.startBlock.x
+                         && exactBlockSelectionOverlay.endBlock.y > exactBlockSelectionOverlay.startBlock.y
+                         && exactBlockMaxY.value > exactBlockMinY.value
+                onClicked: {
+                    const a = exactBlockSelectionOverlay.startBlock
+                    const b = exactBlockSelectionOverlay.endBlock
+                    canvas.blockAreaViewRequested(a.x, exactBlockMinY.value, a.y,
+                                                  b.x, exactBlockMaxY.value, b.y, canvas.controller.dimension)
+                }
+            }
+        }
+    }
+
+    Item {
+        id: exactBlockSelectionOverlay
+        z: 28
+        anchors.fill: parent
+        property bool enabled: false
+        property bool hasSelection: false
+        property point startBlock: Qt.point(0, 0)
+        property point endBlock: Qt.point(0, 0)
+        property point dragStart: Qt.point(0, 0)
+        property point dragEnd: Qt.point(0, 0)
+
+        Rectangle {
+            visible: exactBlockSelectionOverlay.hasSelection
+            x: Math.min(exactBlockSelectionOverlay.dragStart.x, exactBlockSelectionOverlay.dragEnd.x)
+            y: Math.min(exactBlockSelectionOverlay.dragStart.y, exactBlockSelectionOverlay.dragEnd.y)
+            width: Math.max(2, Math.abs(exactBlockSelectionOverlay.dragEnd.x - exactBlockSelectionOverlay.dragStart.x))
+            height: Math.max(2, Math.abs(exactBlockSelectionOverlay.dragEnd.y - exactBlockSelectionOverlay.dragStart.y))
+            color: "#3355ccff"
+            border.color: "#ffcc33"
+            border.width: 2
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: exactBlockSelectionOverlay.enabled
+            acceptedButtons: Qt.LeftButton
+            preventStealing: true
+            function blockAt(px, py) {
+                const value = canvas.controller.blockCoordinatesAt(Qt.point(px, py))
+                return Qt.point(Number(value.blockX), Number(value.blockZ))
+            }
+            onPressed: function(mouse) {
+                exactBlockSelectionOverlay.dragStart = Qt.point(mouse.x, mouse.y)
+                exactBlockSelectionOverlay.dragEnd = exactBlockSelectionOverlay.dragStart
+                exactBlockSelectionOverlay.startBlock = blockAt(mouse.x, mouse.y)
+                exactBlockSelectionOverlay.endBlock = Qt.point(exactBlockSelectionOverlay.startBlock.x + 1,
+                                                               exactBlockSelectionOverlay.startBlock.y + 1)
+                exactBlockSelectionOverlay.hasSelection = true
+            }
+            onPositionChanged: function(mouse) {
+                if (!pressed)
+                    return
+                exactBlockSelectionOverlay.dragEnd = Qt.point(mouse.x, mouse.y)
+                const current = blockAt(mouse.x, mouse.y)
+                const first = exactBlockSelectionOverlay.startBlock
+                exactBlockSelectionOverlay.startBlock = Qt.point(Math.min(first.x, current.x), Math.min(first.y, current.y))
+                exactBlockSelectionOverlay.endBlock = Qt.point(Math.max(first.x, current.x) + 1, Math.max(first.y, current.y) + 1)
+            }
+            onReleased: function(mouse) {
+                exactBlockSelectionOverlay.dragEnd = Qt.point(mouse.x, mouse.y)
+                const current = blockAt(mouse.x, mouse.y)
+                const first = exactBlockSelectionOverlay.startBlock
+                exactBlockSelectionOverlay.startBlock = Qt.point(Math.min(first.x, current.x), Math.min(first.y, current.y))
+                exactBlockSelectionOverlay.endBlock = Qt.point(Math.max(first.x, current.x) + 1, Math.max(first.y, current.y) + 1)
+            }
+        }
+    }
+
+    MapCoordinateLabels {
+'''
+    if anchor not in source:
+        raise SystemExit("MapCoordinateLabels insertion point not found in MapCanvas.qml")
+    source = source.replace(anchor, insert, 1)
+    source = source.replace("    signal voxelViewRequested(int chunkX, int chunkZ, int dimension)",
+                            "    signal voxelViewRequested(int chunkX, int chunkZ, int dimension)\n    signal blockAreaViewRequested(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int dimension)", 1)
+    map_ui.write_text(source, encoding="utf-8")
+
+# Pass the exact world-space selection from the map into the 3D view.
+replace_once(
+    "src/qml/WorldWorkspace.qml",
+    "    function openVoxelView() {",
+    '''    property var pendingExactBlockSelection: null
+
+    function openVoxelViewForBlockArea(minX, minY, minZ, maxX, maxY, maxZ, dimension) {
+        if (!session || !session.voxelView || !Number.isFinite(minX) || !Number.isFinite(maxX)
+                || !Number.isFinite(minZ) || !Number.isFinite(maxZ) || maxX <= minX || maxZ <= minZ || maxY <= minY)
+            return
+        const minChunkX = Math.floor(minX / 16)
+        const minChunkZ = Math.floor(minZ / 16)
+        const maxChunkX = Math.floor((maxX - 1) / 16)
+        const maxChunkZ = Math.floor((maxZ - 1) / 16)
+        pendingExactBlockSelection = ({ minimum: [minX, minY, minZ], maximum: [maxX, maxY, maxZ] })
+        session.voxelView.openArea(minChunkX, minChunkZ, maxChunkX, maxChunkZ, dimension)
+        canvas.selectionToolActive = false
+        childPages.open("voxel")
+    }
+
+    function openVoxelView() {''',
+)
+replace_once(
+    "src/qml/WorldWorkspace.qml",
+    "                onVoxelViewRequested: function (chunkX, chunkZ, dimension) {\n                    workspace.openVoxelView()\n                }",
+    '''                onVoxelViewRequested: function (chunkX, chunkZ, dimension) {
+                    workspace.openVoxelView()
+                }
+                onBlockAreaViewRequested: function (minX, minY, minZ, maxX, maxY, maxZ, dimension) {
+                    workspace.openVoxelViewForBlockArea(minX, minY, minZ, maxX, maxY, maxZ, dimension)
+                }''',
+)
+replace_once(
+    "src/qml/WorldWorkspace.qml",
+    "                    controller: workspace.session ? workspace.session.voxelView : null\n                    onCloseRequested: workspace.childPages.pop()",
+    "                    controller: workspace.session ? workspace.session.voxelView : null\n                    initialBlockSelection: workspace.pendingExactBlockSelection\n                    onCloseRequested: workspace.childPages.pop()",
+)
+replace_once(
+    "src/qml/VoxelOverviewPanel.qml",
+    "    property var controller\n",
+    "    property var controller\n    property var initialBlockSelection: null\n",
+)
+replace_once(
+    "src/qml/VoxelOverviewPanel.qml",
+    "            controller: root.controller\n",
+    "            controller: root.controller\n            initialBlockSelection: root.initialBlockSelection\n",
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    "    property var controller: null\n",
+    "    property var controller: null\n    property var initialBlockSelection: null\n",
+)
+replace_once(
+    "src/qml/VoxelPreview.qml",
+    "    function shortcutEnabled(command, requiresSelection) {",
+    '''    function applyInitialBlockSelection() {
+        if (!initialBlockSelection || !hasModel || !camera.modelSize || camera.modelSize.x <= 0)
+            return
+        const origin = camera.modelOrigin
+        const minimum = initialBlockSelection.minimum
+        const maximum = initialBlockSelection.maximum
+        const lower = [minimum[0] - origin.x, minimum[1] - origin.y, minimum[2] - origin.z]
+        const upper = [maximum[0] - origin.x, maximum[1] - origin.y, maximum[2] - origin.z]
+        const size = [camera.modelSize.x, camera.modelSize.y, camera.modelSize.z]
+        for (let axis = 0; axis < 3; ++axis) {
+            const lo = Math.max(0, Math.min(size[axis], lower[axis]))
+            const hi = Math.max(0, Math.min(size[axis], upper[axis]))
+            if (hi <= lo)
+                return
+            camera.setSelectionBoundary(axis, false, lo)
+            camera.setSelectionBoundary(axis, true, hi)
+        }
+        camera.selectionEnabled = true
+        initialBlockSelection = null
+    }
+
+    onHasModelChanged: if (hasModel) Qt.callLater(applyInitialBlockSelection)
+
+    Connections {
+        target: root.camera
+        function onModelSizeChanged() {
+            root.applyInitialBlockSelection()
+        }
+    }
+
+    function shortcutEnabled(command, requiresSelection) {''',
+)
+print("Added a distinct 2D exact-block rectangle with adjustable Y bounds and handoff into the existing 3D block-volume editor.")
