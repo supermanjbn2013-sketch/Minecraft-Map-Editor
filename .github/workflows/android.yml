@@ -42,7 +42,10 @@ jobs:
       - name: Audit complete biome terrain replacement features
         run: python3 scripts/audit_biome_terrain_features.py
 
-      - name: Generate 1000 detailed offline structures (10 MiB cap)
+      - name: Upgrade offline structures to detailed villages and cities and create one archive
+        run: python3 scripts/upgrade_detailed_structure_archive.py
+
+      - name: Generate detailed offline structure collection
         run: python3 scripts/generate_offline_structure_pack.py
 
       - name: Validate user-managed online world catalog
@@ -101,6 +104,14 @@ jobs:
 
       - name: Audit offline structure pack and 10 MiB budget
         run: python3 scripts/audit_offline_structure_pack.py
+
+      - name: Upload complete offline structure archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-map-editor-offline-structures-archive
+          path: build/offline-structures-complete.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Add read-only source-world import workflow
         run: python3 scripts/patch_source_world_import.py
       - name: Add direct source-region handoff
