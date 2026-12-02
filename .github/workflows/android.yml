@@ -36,6 +36,11 @@ jobs:
 
       - name: Audit biome registry and selected-area application modes
         run: python3 scripts/audit_biome_tool.py
+      - name: Complete biome terrain replacement features
+        run: python3 scripts/patch_biome_terrain_features.py
+
+      - name: Audit complete biome terrain replacement features
+        run: python3 scripts/audit_biome_terrain_features.py
 
       - name: Generate 1000 detailed offline structures (10 MiB cap)
         run: python3 scripts/generate_offline_structure_pack.py
