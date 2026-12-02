@@ -112,8 +112,11 @@ if "OnlineStructureCatalog online_structure_catalog_;" not in s:s=s.replace("Str
 h.write_text(s,encoding="utf-8")
 cpp=UP/"src/controller/appcontroller.cpp";s=cpp.read_text(encoding="utf-8")
 if "online_structure_catalog_(this)" not in s:
- if "structure_library_(this)," not in s:raise SystemExit("StructureLibrary constructor initializer not found")
- s=s.replace("structure_library_(this),","structure_library_(this),\n      online_structure_catalog_(this),",1)
+ if "structure_library_(this)," in s:
+  s=s.replace("structure_library_(this),","structure_library_(this),\\n      online_structure_catalog_(this),",1)
+ elif "worlds_(this),\\n      notifications_(this)," in s:
+  s=s.replace("worlds_(this),\\n      notifications_(this),","worlds_(this),\\n      structure_library_(this),\\n      online_structure_catalog_(this),\\n      notifications_(this),",1)
+ else: raise SystemExit("AppController constructor initializer insertion point missing")
 cpp.write_text(s,encoding="utf-8")
 page=UP/"src/qml/WorldListPage.qml";qml=page.read_text(encoding="utf-8")
 anchor='                    Text {\n                        visible: page.filteredStructureEntries.length === 0\n'
