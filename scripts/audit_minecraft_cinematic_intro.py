@@ -12,7 +12,7 @@ checks={
  "startup dialogs wait for intro":"function continueStartupAfterIntro()" in main and "window.continueStartupAfterIntro()" in main,
  "voxel hills and tiles":"Stepped voxel hills made from individual grass and dirt blocks" in main and "rearVoxelHills" in main and "frontVoxelHills" in main and "Floating voxel tiles" in main,
  "grass and dirt foreground":"Grass top and layered dirt foreground" in main and '"#765338"' in main,
- "animated block emblem":"voxelLogo" in main and "Easing.OutBack" in main,
+ "no box emblem after intro":"voxelLogo" not in main,
  "large title reveal":'qsTr("MINECRAFT")' in main and 'qsTr("MAP EDITOR")' in main,
  "tap to skip":"onClicked: startupIntro.dismiss()" in main,
  "Minecraft editor colors":'"#18231b"' in theme and '"#29372b"' in theme and '"#8fbd55"' in theme,
