@@ -104,7 +104,7 @@ if "id: exactBlockSelectionOverlay" not in source:
         id: exactBlockSelectionOverlay
         z: 28
         anchors.fill: parent
-        property bool enabled: false
+        property point anchorBlock: Qt.point(0, 0)
         property bool hasSelection: false
         property point startBlock: Qt.point(0, 0)
         property point endBlock: Qt.point(0, 0)
@@ -134,9 +134,10 @@ if "id: exactBlockSelectionOverlay" not in source:
             onPressed: function(mouse) {
                 exactBlockSelectionOverlay.dragStart = Qt.point(mouse.x, mouse.y)
                 exactBlockSelectionOverlay.dragEnd = exactBlockSelectionOverlay.dragStart
-                exactBlockSelectionOverlay.startBlock = blockAt(mouse.x, mouse.y)
-                exactBlockSelectionOverlay.endBlock = Qt.point(exactBlockSelectionOverlay.startBlock.x + 1,
-                                                               exactBlockSelectionOverlay.startBlock.y + 1)
+                exactBlockSelectionOverlay.anchorBlock = blockAt(mouse.x, mouse.y)
+                exactBlockSelectionOverlay.startBlock = exactBlockSelectionOverlay.anchorBlock
+                exactBlockSelectionOverlay.endBlock = Qt.point(exactBlockSelectionOverlay.anchorBlock.x + 1,
+                                                               exactBlockSelectionOverlay.anchorBlock.y + 1)
                 exactBlockSelectionOverlay.hasSelection = true
             }
             onPositionChanged: function(mouse) {
@@ -144,14 +145,14 @@ if "id: exactBlockSelectionOverlay" not in source:
                     return
                 exactBlockSelectionOverlay.dragEnd = Qt.point(mouse.x, mouse.y)
                 const current = blockAt(mouse.x, mouse.y)
-                const first = exactBlockSelectionOverlay.startBlock
+                const first = exactBlockSelectionOverlay.anchorBlock
                 exactBlockSelectionOverlay.startBlock = Qt.point(Math.min(first.x, current.x), Math.min(first.y, current.y))
                 exactBlockSelectionOverlay.endBlock = Qt.point(Math.max(first.x, current.x) + 1, Math.max(first.y, current.y) + 1)
             }
             onReleased: function(mouse) {
                 exactBlockSelectionOverlay.dragEnd = Qt.point(mouse.x, mouse.y)
                 const current = blockAt(mouse.x, mouse.y)
-                const first = exactBlockSelectionOverlay.startBlock
+                const first = exactBlockSelectionOverlay.anchorBlock
                 exactBlockSelectionOverlay.startBlock = Qt.point(Math.min(first.x, current.x), Math.min(first.y, current.y))
                 exactBlockSelectionOverlay.endBlock = Qt.point(Math.max(first.x, current.x) + 1, Math.max(first.y, current.y) + 1)
             }
