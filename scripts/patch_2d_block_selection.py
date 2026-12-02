@@ -122,7 +122,69 @@ if "id: exactBlockSelectionOverlay" not in source:
             border.width: 2
         }
 
+        // Four independent touch handles let each horizontal edge move by individual blocks.
+        Repeater {
+            model: 4
+            delegate: Rectangle {
+                z: 3
+                width: index % 2 === 0 ? 28 : 44
+                height: index % 2 === 0 ? 44 : 28
+                radius: 7
+                color: "#fff2b84b"
+                border.color: "#ff6b3d"
+                visible: exactBlockSelectionOverlay.hasSelection
+                x: index === 0 ? exactBlockSelectionOverlay.dragStart.x - width / 2
+                   : index === 1 ? exactBlockSelectionOverlay.dragEnd.x - width / 2
+                   : (exactBlockSelectionOverlay.dragStart.x + exactBlockSelectionOverlay.dragEnd.x - width) / 2
+                y: index === 2 ? exactBlockSelectionOverlay.dragStart.y - height / 2
+                   : index === 3 ? exactBlockSelectionOverlay.dragEnd.y - height / 2
+                   : (exactBlockSelectionOverlay.dragStart.y + exactBlockSelectionOverlay.dragEnd.y - height) / 2
+                Text {
+                    anchors.centerIn: parent
+                    text: index < 2 ? "↔" : "↕"
+                    color: "#202020"
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    drag.target: parent
+                    drag.axis: index < 2 ? Drag.XAxis : Drag.YAxis
+                    onPositionChanged: {
+                        if (!pressed)
+                            return
+                        const area = exactBlockSelectionOverlay
+                        if (index < 2) {
+                            const px = parent.x + parent.width / 2
+                            const pz = (area.dragStart.y + area.dragEnd.y) / 2
+                            const block = canvas.controller.blockCoordinatesAt(Qt.point(px, pz))
+                            const bx = Number(block.blockX)
+                            if (index === 0) {
+                                area.startBlock = Qt.point(Math.min(bx, area.endBlock.x - 1), area.startBlock.y)
+                                area.dragStart = Qt.point(px, area.dragStart.y)
+                            } else {
+                                area.endBlock = Qt.point(Math.max(bx + 1, area.startBlock.x + 1), area.endBlock.y)
+                                area.dragEnd = Qt.point(px, area.dragEnd.y)
+                            }
+                        } else {
+                            const px = (area.dragStart.x + area.dragEnd.x) / 2
+                            const py = parent.y + parent.height / 2
+                            const block = canvas.controller.blockCoordinatesAt(Qt.point(px, py))
+                            const bz = Number(block.blockZ)
+                            if (index === 2) {
+                                area.startBlock = Qt.point(area.startBlock.x, Math.min(bz, area.endBlock.y - 1))
+                                area.dragStart = Qt.point(area.dragStart.x, py)
+                            } else {
+                                area.endBlock = Qt.point(area.endBlock.x, Math.max(bz + 1, area.startBlock.y + 1))
+                                area.dragEnd = Qt.point(area.dragEnd.x, py)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         MouseArea {
+            z: 0
             anchors.fill: parent
             enabled: exactBlockSelectionOverlay.enabled
             acceptedButtons: Qt.LeftButton
