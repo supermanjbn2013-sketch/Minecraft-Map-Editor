@@ -25,6 +25,12 @@ jobs:
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
+      - name: Fix mobile indexing progress text alignment
+        run: python3 scripts/patch_indexing_progress_layout.py
+
+      - name: Audit mobile indexing progress layout
+        run: python3 scripts/audit_indexing_progress_layout.py
+
       - name: Add complete 1.26 biome registry and selected-area application modes
         run: python3 scripts/patch_biome_tool.py
 
