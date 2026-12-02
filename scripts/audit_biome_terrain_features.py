@@ -17,7 +17,7 @@ checks = [
     "minecraft:short_grass",
     "source->fill_blocks",
     "loader.putRawChunks(staged)",
-    "loader.setRawChunkBiome",
+    "bl::set_raw_chunk_biome(raw, biome)",
 ]
 missing = [x for x in checks if x not in s]
 if missing:
