@@ -13,6 +13,13 @@ def edit(path, old, new, label):
 
 # Operate on the exact selected chunk region. Actor vectors include dropped
 # item actors as well as mobs and other entities. No block APIs are called.
+edit("src/controller/mapcontroller.cpp",
+"""#include "loader/chunkoperator.h"
+""",
+"""#include "loader/chunkoperator.h"
+#include "loader/blockvolumeoperator.h"
+""","MapController BlockVolumeOperator include")
+
 p=UP/"src/include/loader/blockvolumeoperator.h"
 s=p.read_text(encoding="utf-8")
 anchor="    static bool deleteWorldBlocks(AsyncLevelLoader& loader, int dim, const bl::block_box& blockBounds, bool deleteEntities = false);"
