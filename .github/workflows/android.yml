@@ -109,6 +109,11 @@ jobs:
 
       - name: Audit manual 3D selection edge handles
         run: python3 scripts/audit_manual_edge_selection.py
+      - name: Add player spawn-point editor
+        run: python3 scripts/patch_spawn_point_editor.py
+
+      - name: Audit player spawn-point editor
+        run: python3 scripts/audit_spawn_point_editor.py
 
       - name: Audit read-only source-world import safeguards
         run: python3 scripts/audit_source_world_import.py
