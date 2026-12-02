@@ -25,6 +25,12 @@ jobs:
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
+      - name: Configure Android OpenSSL TLS backend
+        run: python3 scripts/patch_android_tls_support.py
+
+      - name: Audit Android OpenSSL TLS configuration
+        run: python3 scripts/audit_android_tls_support.py
+
       - name: Fix mobile indexing progress text alignment
         run: python3 scripts/patch_indexing_progress_layout.py
 
