@@ -40,7 +40,7 @@ qml = require(
     'objectName: "spawnZField"',
     "globalData.setSpawnPoint(x, y, z)",
     'qsTr("Apply spawn point")',
-    'qsTr("Save the world to write the changes.")',
+    "Save the world to write the changes.",
 )
 workspace = require(
     "src/qml/WorldWorkspace.qml",
