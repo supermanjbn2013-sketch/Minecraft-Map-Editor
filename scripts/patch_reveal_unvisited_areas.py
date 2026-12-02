@@ -51,7 +51,7 @@ replace_once("src/controller/mapcontroller.cpp", "bool MapController::beginImpor
         emit operationFailed(tr("The current selection is empty."));
         return false;
     }
-    const QString script = QString::fromUtf8(R"JS(
+    QString script = QString::fromUtf8(R"JS(
 import { world, system } from "@minecraft/server";
 const REGIONS = __REGIONS__;
 const DIMENSION_ID = "__DIMENSION__";
