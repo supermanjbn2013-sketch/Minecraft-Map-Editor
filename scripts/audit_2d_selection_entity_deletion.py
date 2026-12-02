@@ -15,7 +15,7 @@ checks={
  "exact selected chunk region passed to operation":"deleteWorldEntitiesInChunks(loader, dimension, region)" in files["controller"],
  "actor collection mutable reference":"std::vector<bl::actor*>& entities() &" in files["chunk"],
  "all actor records removed including dropped item actors":"for (auto* actor : actors) delete actor;" in files["operator"] and "actors.clear();" in files["operator"],
- "only actor vector mutated":"source->entities()" in files["operator"] and "fill_blocks" not in files["operator"][files["operator"].index("bool BlockVolumeOperator::deleteWorldEntitiesInChunks"):],
+ "only actor vector mutated":"source->entities()" in files["operator"][files["operator"].index("bool BlockVolumeOperator::deleteWorldEntitiesInChunks"):files["operator"].index("bool BlockVolumeOperator::deleteWorldBlocks", files["operator"].index("bool BlockVolumeOperator::deleteWorldEntitiesInChunks"))] and "fill_blocks" not in files["operator"][files["operator"].index("bool BlockVolumeOperator::deleteWorldEntitiesInChunks"):files["operator"].index("bool BlockVolumeOperator::deleteWorldBlocks", files["operator"].index("bool BlockVolumeOperator::deleteWorldEntitiesInChunks"))],
  "changed chunks serialized and refreshed":"loader.putRawChunk(source->to_raw_chunk())" in files["operator"] and "loader.invalidateRegionTiles(edited)" in files["operator"],
  "controller command exposed":"deleteEntitiesSelectionAsync" in files["controller_h"],
  "menu action visible":"text: qsTr(\"Delete entities\")" in files["menu"],
