@@ -34,5 +34,15 @@ if ! unzip -l "$OUTPUT_DIR/MinecraftMapEditor-debug.apk" | grep -q 'AndroidManif
   exit 1
 fi
 
+for required in \
+  'lib/arm64-v8a/libcrypto_3.so' \
+  'lib/arm64-v8a/libssl_3.so' \
+  'lib/arm64-v8a/libplugins_tls_qopensslbackend_arm64-v8a.so'; do
+  if ! unzip -l "$OUTPUT_DIR/MinecraftMapEditor-debug.apk" | grep -Fq "$required"; then
+    echo "APK is missing Android HTTPS dependency: $required" >&2
+    exit 1
+  fi
+done
+
 echo "Debug APK packaged successfully:"
 ls -lh "$OUTPUT_DIR/MinecraftMapEditor-debug.apk"
