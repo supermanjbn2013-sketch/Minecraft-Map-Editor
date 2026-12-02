@@ -30,6 +30,37 @@ rm -rf "$DEPLOY_DIR"
 mkdir -p "$(dirname "$STAGED_LIBRARY")"
 cp "$NATIVE_LIBRARY" "$STAGED_LIBRARY"
 
+# Qt's TLS plugin dynamically loads OpenSSL 3. Bundle verified ARM64 libraries
+# before androiddeployqt stages plugins, or HTTPS cannot initialize.
+OPENSSL_REV="b71f1470962019bd89534a2919f5925f93bc5779"
+OPENSSL_DIR="$DEPLOY_DIR/libs/arm64-v8a"
+mkdir -p "$OPENSSL_DIR"
+python3 - "$OPENSSL_DIR" "$OPENSSL_REV" <<'PY'
+from pathlib import Path
+import hashlib
+import subprocess
+import sys
+out = Path(sys.argv[1])
+revision = sys.argv[2]
+files = {
+    "libcrypto_3.so": "3de4dc69811ad9e75d45cceb165e47c1bddb67ff",
+    "libssl_3.so": "80ca3428df94b73d84e803df95c4b53b42b3acb2",
+}
+base = f"https://raw.githubusercontent.com/KDAB/android_openssl/{revision}/ssl_3/arm64-v8a"
+for name, expected_blob in files.items():
+    target = out / name
+    subprocess.run(
+        ["curl", "--fail", "--location", "--silent", "--show-error",
+         "--retry", "3", "--retry-all-errors", f"{base}/{name}", "--output", str(target)],
+        check=True,
+    )
+    data = target.read_bytes()
+    actual_blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+    if len(data) < 100_000 or actual_blob != expected_blob:
+        raise SystemExit(f"OpenSSL library integrity check failed: {name} ({actual_blob})")
+    print(f"Verified Android OpenSSL library: {name} ({len(data)} bytes)")
+PY
+
 "$QT_HOST/bin/androiddeployqt" \
   --input "$SETTINGS" \
   --output "$DEPLOY_DIR" \
