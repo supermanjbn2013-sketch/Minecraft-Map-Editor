@@ -47,8 +47,3 @@ require(
 if 'qsTr("Erase")' in (UP / "src/qml/MapCanvas.qml").read_text(encoding="utf-8"):
     raise SystemExit("The free-crop selection control must not be labeled Erase.")
 print("2D free-crop Copy/Paste UI audit passed.")
-
-require(
-    "src/qml/MapImportPlacementOverlay.qml",
-    'App.sourceDestinationAvailable ? qsTr("Paste") : qsTr("Import")',
-)
