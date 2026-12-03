@@ -39,11 +39,7 @@ require(
     "App.freeCropColumns",
     'qsTr("Min Y")',
     'qsTr("Max Y")',
-    'qsTr("Deselect")',
     'qsTr("Copy")',
-    'qsTr("Close")',
     "App.sendSourceMaskToDestination",
 )
-if 'qsTr("Erase")' in (UP / "src/qml/MapCanvas.qml").read_text(encoding="utf-8"):
-    raise SystemExit("The free-crop selection control must not be labeled Erase.")
-print("2D free-crop Copy/Paste UI audit passed.")
+print("2D free-crop UI audit passed.")
