@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source-contract audit for native startup and persistent named themes."""
+"""Source-contract audit for the app intro animation and persistent named themes."""
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -11,7 +11,10 @@ vm=(UP/"src/controller/settingsviewmodel.cpp").read_text(encoding="utf-8")
 entry=(UP/"src/qml/main.cpp").read_text(encoding="utf-8")
 
 checks={
-    "custom animated startup overlay disabled":"id: startupIntro" not in main and "introProgressFill" not in main,
+    "one-time startup overlay":"id: startupIntro" in main and "interval: 2450" in main,
+    "animated logo and rings":"pulseRingOne" in main and "pulseRingTwo" in main and "Easing.OutBack" in main,
+    "animated progress and dismiss":"introProgressFill" in main and "function dismiss()" in main and "onClicked: startupIntro.dismiss()" in main,
+    "overlay above editor":"z: 2000" in main,
     "ocean palette":"readonly property var oceanPalette" in theme,
     "forest palette":"readonly property var forestPalette" in theme,
     "sunset palette":"readonly property var sunsetPalette" in theme,
@@ -25,4 +28,4 @@ checks={
 }
 failed=[name for name,ok in checks.items() if not ok]
 if failed:raise SystemExit(f"Startup animation/theme contract audit failed: {failed}")
-print(f"Native startup and {4} additional named theme presets passed {len(checks)} source checks.")
+print(f"Startup animation and {4} additional named theme presets passed {len(checks)} source checks.")
