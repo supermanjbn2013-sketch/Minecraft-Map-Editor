@@ -25,9 +25,6 @@ require(
     "std::set<std::pair<int, int>> mask",
     "builder(size, origin, version)",
     "if (isAirBlockName(name)",
-    "std::string_view sourceBlockName",
-    "std::string(replacementBlockName)",
-    "if (replacementBlock && name == sourceBlockName)",
     "builder.set_block_entity(position - origin, entity)",
 )
 require(
