@@ -23,7 +23,10 @@ require(
     "AppController::sendSourceMaskToDestination",
     "sourceVoxel->exportMcstructureMask",
     "destination->setWorkspaceRoute(QStringLiteral(\"voxel\"))",
-    "Copied blocks are ready to paste",
+    "Copied selection is ready to paste",
+    "then confirm Paste",
+    "The source world remains unchanged",
+    "world->setReadOnlySource(true)",
     "sourceVoxel->exportMcstructureMask",
     "target->importStructure(output)",
 )
