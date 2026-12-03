@@ -28,6 +28,7 @@ require(
     "target->importStructure(output)",
     "normalizedSourceBlockName",
     "normalizedReplacementBlockName",
-    "sourceBlockName, replacementBlockName",
+    "const QString& sourceBlockName",
+    "const QString& replacementBlockName",
 )
 print("2D free-crop source-to-destination handoff audit passed.")
