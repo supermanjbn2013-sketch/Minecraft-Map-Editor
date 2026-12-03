@@ -280,9 +280,9 @@ replace_once(
     "    bl::mcstructure_builder builder(size, origin, version);\n"
     "    std::unique_ptr<bl::nbt::compound_tag> replacementBlock;\n"
     "    if (!sourceBlockName.empty() && !replacementBlockName.empty()) {\n"
-    "        replacementBlock = std::make_unique<bl::nbt::compound_tag>(\\\"\\\");\n"
-    "        replacementBlock->put(new bl::nbt::string_tag(\\\"name\\\", std::string(replacementBlockName)));\n"
-    "        replacementBlock->put(new bl::nbt::compound_tag(\\\"states\\\"));\n"
+    "        replacementBlock = std::make_unique<bl::nbt::compound_tag>(\"\");\n"
+    "        replacementBlock->put(new bl::nbt::string_tag(\"name\", std::string(replacementBlockName)));\n"
+    "        replacementBlock->put(new bl::nbt::compound_tag(\"states\"));\n"
     "    }\n"
     "    for (const auto& [x, z] : mask) {",
 )
