@@ -303,6 +303,6 @@ print("Persistent 2D free-crop controls and map painting integrated.")
 
 replace_once(
     "src/qml/MapImportPlacementOverlay.qml",
-    "                    text: qsTr(\"Import\")\n",
-    "                    text: App.sourceDestinationAvailable ? qsTr(\"Paste\") : qsTr(\"Import\")\n",
+    'text: qsTr("Import")',
+    'text: App.sourceDestinationAvailable ? qsTr("Paste") : qsTr("Import")',
 )
