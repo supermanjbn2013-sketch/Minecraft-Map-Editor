@@ -120,8 +120,14 @@ replace_once(
 
 replace_once(
     "src/controller/appcontroller.cpp",
+    "bool AppController::sendSourceMaskToDestination(const QVariantList& selectedColumns, int minimumY, int maximumY,\n"
+    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat,\n"
+    "                                                const QString& sourceBlockName, const QString& replacementBlockName) {\n"
     "    auto* source = source_world_session_.data();\n"
     "    auto* destination = source_world_destination_.data();\n",
+    "bool AppController::sendSourceMaskToDestination(const QVariantList& selectedColumns, int minimumY, int maximumY,\n"
+    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat,\n"
+    "                                                const QString& sourceBlockName, const QString& replacementBlockName) {\n"
     "    auto* source = source_world_session_.data();\n"
     "    auto* destination = source_world_destination_.data();\n"
     "    const auto normalizeBlockName = [](QString value) {\n"
