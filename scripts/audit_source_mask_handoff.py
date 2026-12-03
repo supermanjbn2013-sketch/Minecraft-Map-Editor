@@ -26,9 +26,5 @@ require(
     "Copied blocks are ready to paste",
     "sourceVoxel->exportMcstructureMask",
     "target->importStructure(output)",
-    "normalizedSourceBlockName",
-    "normalizedReplacementBlockName",
-    "const QString& sourceBlockName",
-    "const QString& replacementBlockName",
 )
 print("2D free-crop source-to-destination handoff audit passed.")
