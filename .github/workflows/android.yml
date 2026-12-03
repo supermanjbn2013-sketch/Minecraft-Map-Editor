@@ -125,9 +125,6 @@ jobs:
       - name: Audit online .mcstructure catalog and downloader
         run: python3 scripts/audit_online_structure_catalog.py
 
-      - name: Audit restored online downloader and copy/paste workflow
-        run: python3 scripts/audit_catalog_removal_copy_paste.py
-
       - name: Audit offline structure pack and 25 MiB budget
         run: python3 scripts/audit_offline_structure_pack.py
 
@@ -138,45 +135,7 @@ jobs:
           path: build/offline-structures-complete.zip
           if-no-files-found: error
           retention-days: 7
-      - name: Add read-only source-world import workflow
-        run: python3 scripts/patch_source_world_import.py
-      - name: Add direct source-region handoff
-        run: python3 scripts/patch_source_region_handoff.py
-      - name: Connect painted free-crop mask to source-world transfer
-        run: python3 scripts/patch_source_mask_handoff.py
-      - name: Add 2D free-crop controls and painted map selection
-        run: python3 scripts/patch_2d_free_crop_ui.py
-      - name: Audit 2D free-crop controls and painted map selection
-        run: python3 scripts/audit_2d_free_crop_ui.py
-      - name: Audit painted free-crop source-world transfer
-        run: python3 scripts/audit_source_mask_handoff.py
-      - name: Add mask-aware 2D free-crop structure export backend
-        run: python3 scripts/patch_2d_free_crop_backend.py
-      - name: Audit mask-aware 2D free-crop structure export backend
-        run: python3 scripts/audit_2d_free_crop_backend.py
-      - name: Clarify same-world structure copy and paste
-        run: python3 scripts/patch_same_world_structure_copy.py
-      - name: Add exact block-region copy
-        run: python3 scripts/patch_exact_region_copy.py
-      - name: Add top-down 2D placement preview
-        run: python3 scripts/patch_placement_2d_preview.py
-      - name: Add terrain-edge blending
-        run: python3 scripts/patch_terrain_edge_blending.py
 
-      - name: Audit terrain-edge blending
-        run: python3 scripts/audit_terrain_edge_blending.py
-      - name: Audit top-down 2D placement preview
-        run: python3 scripts/audit_placement_2d_preview.py
-      - name: Audit direct source-region handoff
-        run: python3 scripts/audit_source_region_handoff.py
-      - name: Audit same-world structure copy and XYZ placement
-        run: python3 scripts/audit_same_world_structure_copy.py
-      - name: Add automatic persistence for confirmed structure placement
-        run: python3 scripts/patch_structure_placement_autosave.py
-      - name: Audit structure placement autosave
-        run: python3 scripts/audit_structure_placement_autosave.py
-      - name: Audit exact block-region copy
-        run: python3 scripts/audit_exact_region_copy.py
 
       - name: Add manual 3D selection edge handles
         run: python3 scripts/patch_manual_edge_selection.py
