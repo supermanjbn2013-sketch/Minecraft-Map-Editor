@@ -23,6 +23,8 @@ require(
     "AppController::sendSourceMaskToDestination",
     "sourceVoxel->exportMcstructureMask",
     "destination->setWorkspaceRoute(QStringLiteral(\"voxel\"))",
-    "Painted blocks sent to destination",
+    "Copied blocks are ready to paste",
+    "sourceVoxel->exportMcstructureMask",
+    "destination->importStructure(output)",
 )
 print("2D free-crop source-to-destination handoff audit passed.")
