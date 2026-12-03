@@ -101,47 +101,47 @@ replace_once(
 replace_once(
     "src/include/controller/appcontroller.h",
     "                                                 bool includeEntities, bool includeStructureVoid, bool useNewFormat);",
-    "                                                 bool includeEntities, bool includeStructureVoid, bool useNewFormat,\\n"
+    "                                                 bool includeEntities, bool includeStructureVoid, bool useNewFormat,\n"
     "                                                 const QString& sourceBlockName, const QString& replacementBlockName);",
 )
 replace_once(
     "src/controller/appcontroller.cpp",
     "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat) {",
-    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat,\\n"
+    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat,\n"
     "                                                const QString& sourceBlockName, const QString& replacementBlockName) {",
 )
 replace_once(
     "src/controller/appcontroller.cpp",
     "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid)) {",
-    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\\n"
+    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\n"
     "                                           sourceBlockName, replacementBlockName)) {",
 )
 
 
 replace_once(
     "src/controller/appcontroller.cpp",
-    "    auto* source = source_world_session_.data();\\n"
-    "    auto* destination = source_world_destination_.data();\\n",
-    "    auto* source = source_world_session_.data();\\n"
-    "    auto* destination = source_world_destination_.data();\\n"
-    "    const auto normalizeBlockName = [](QString value) {\\n"
-    "        value = value.trimmed();\\n"
-    "        if (!value.isEmpty() && !value.contains(QLatin1Char(':'))) value.prepend(QStringLiteral(\\\"minecraft:\\\"));\\n"
-    "        return value;\\n"
-    "    };\\n"
-    "    const QString normalizedSourceBlockName = normalizeBlockName(sourceBlockName);\\n"
-    "    const QString normalizedReplacementBlockName = normalizeBlockName(replacementBlockName);\\n",
+    "    auto* source = source_world_session_.data();\n"
+    "    auto* destination = source_world_destination_.data();\n",
+    "    auto* source = source_world_session_.data();\n"
+    "    auto* destination = source_world_destination_.data();\n"
+    "    const auto normalizeBlockName = [](QString value) {\n"
+    "        value = value.trimmed();\n"
+    "        if (!value.isEmpty() && !value.contains(QLatin1Char(':'))) value.prepend(QStringLiteral(\\\"minecraft:\\\"));\n"
+    "        return value;\n"
+    "    };\n"
+    "    const QString normalizedSourceBlockName = normalizeBlockName(sourceBlockName);\n"
+    "    const QString normalizedReplacementBlockName = normalizeBlockName(replacementBlockName);\n",
 )
 replace_once(
     "src/controller/appcontroller.cpp",
     "        selectedColumns.isEmpty() || selectedColumns.size() > 100000 || minimumY > maximumY) {",
-    "        selectedColumns.isEmpty() || selectedColumns.size() > 100000 || minimumY > maximumY ||\\n"
+    "        selectedColumns.isEmpty() || selectedColumns.size() > 100000 || minimumY > maximumY ||\n"
     "        normalizedSourceBlockName.isEmpty() != normalizedReplacementBlockName.isEmpty()) {",
 )
 replace_once(
     "src/controller/appcontroller.cpp",
-    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\\n"
+    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\n"
     "                                           sourceBlockName, replacementBlockName)) {",
-    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\\n"
+    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\n"
     "                                           normalizedSourceBlockName, normalizedReplacementBlockName)) {",
 )
