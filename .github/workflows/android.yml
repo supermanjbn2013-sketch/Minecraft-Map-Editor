@@ -85,10 +85,10 @@ jobs:
       - name: Bundle offline structure assets and seed private library
         run: python3 scripts/patch_offline_structure_pack.py
 
-      - name: Keep native startup and apply selectable themes
+      - name: Add animated app intro and selectable themes
         run: python3 scripts/patch_opening_animation_and_themes.py
 
-      - name: Audit native startup and selectable themes
+      - name: Audit animated app intro and selectable themes
         run: python3 scripts/audit_opening_animation_and_themes.py
       - name: Disable custom QML startup overlay for Android launch stability
         run: python3 scripts/patch_minecraft_cinematic_intro.py
