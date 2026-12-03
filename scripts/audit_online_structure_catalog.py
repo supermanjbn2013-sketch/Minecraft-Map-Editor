@@ -13,5 +13,8 @@ require("src/controller/onlinestructurecatalog.cpp","catalog/structures.json","N
 require("src/include/controller/appcontroller.h","Q_PROPERTY(OnlineStructureCatalog* onlineStructureCatalog READ onlineStructureCatalog CONSTANT)","OnlineStructureCatalog* onlineStructureCatalog()","OnlineStructureCatalog online_structure_catalog_")
 require("src/controller/appcontroller.cpp","online_structure_catalog_(this)")
 require("src/qml/WorldListPage.qml","Online Structure Catalog","App.onlineStructureCatalog.refreshCatalog()","App.onlineStructureCatalog.downloadStructure(modelData.id)","App.onlineStructureCatalog.structures","Browse Structura — free Bedrock builds","https://structuramc.com/catalog","Browse Bloxelizer — free .mcstructure exports","https://bloxelizer.com/schematics","Browse MarkCraft — free community builds","https://markcraft.org/schematics/","Browse Olivares Studios — curated builds","https://olivaresstudios.eu/builds/","Import downloaded .mcstructure","structureLibraryImportDialog.open()","Place, adjust X/Y/Z")
-print("Online .mcstructure catalog/downloader source contracts passed.")
+source= (UP/"src/controller/onlinestructurecatalog.cpp").read_text(encoding="utf-8")
+if "QTimer::singleShot" in source or "refreshCatalog();}" in source.split("OnlineStructureCatalog::OnlineStructureCatalog",1)[-1].split("\n",1)[0]:
+    raise SystemExit("Online structure catalog must not start network access during app startup.")
+print("Online .mcstructure catalog/downloader source contracts passed; startup network access is disabled.")
 print("This audit does not prove a remote listing exists or verify Android runtime.")
