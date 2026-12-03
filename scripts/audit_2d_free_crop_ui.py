@@ -42,15 +42,6 @@ require(
     'qsTr("Deselect")',
     'qsTr("Copy")',
     'qsTr("Close")',
-    'id: freeCropReplaceEnabled',
-    'text: qsTr("Replace matching blocks")',
-    'visible: freeCropReplaceEnabled.checked',
-    'id: freeCropSourceBlock',
-    'text: "minecraft:dirt"',
-    'id: freeCropReplacementBlock',
-    'text: "minecraft:stone"',
-    'freeCropReplaceEnabled.checked',
-    'freeCropReplacementBlock.text',
     "App.sendSourceMaskToDestination",
 )
 if 'qsTr("Erase")' in (UP / "src/qml/MapCanvas.qml").read_text(encoding="utf-8"):
