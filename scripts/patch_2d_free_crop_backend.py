@@ -204,3 +204,86 @@ replace_once(
     "#include <memory>\n",
     "#include <memory>\n#include <limits>\n",
 )
+
+
+# Optional block substitution is applied to the exported copy only. The source
+# world is read-only and the replacement NBT is cloned by mcstructure_builder.
+replace_once(
+    "src/include/loader/blockvolumeoperator.h",
+    "                                                       bool includeStructureVoid = false);",
+    "                                                       bool includeStructureVoid = false,\\n"
+    "                                                       std::string_view sourceBlockName = {},\\n"
+    "                                                       std::string_view replacementBlockName = {});",
+)
+replace_once(
+    "src/include/controller/blockvolumesource.h",
+    "#include <utility>\\n#include <vector>\\n",
+    "#include <utility>\\n#include <vector>\\n#include <string_view>\\n",
+)
+replace_once(
+    "src/include/controller/blockvolumesource.h",
+    "                                                         const StructureExportOptions&) const { return {}; }",
+    "                                                         const StructureExportOptions&, std::string_view = {},\\n"
+    "                                                         std::string_view = {}) const { return {}; }",
+)
+replace_once(
+    "src/include/controller/worldvolumesource.h",
+    "                                                 const StructureExportOptions& options) const override;",
+    "                                                 const StructureExportOptions& options, std::string_view sourceBlockName = {},\\n"
+    "                                                 std::string_view replacementBlockName = {}) const override;",
+)
+replace_once(
+    "src/controller/worldvolumesource.cpp",
+    "                                                   const StructureExportOptions& options) const {",
+    "                                                   const StructureExportOptions& options, std::string_view sourceBlockName,\\n"
+    "                                                   std::string_view replacementBlockName) const {",
+)
+replace_once(
+    "src/controller/worldvolumesource.cpp",
+    "        options.includeEntities, options.includeStructureVoid);",
+    "        options.includeEntities, options.includeStructureVoid, sourceBlockName, replacementBlockName);",
+)
+replace_once(
+    "src/include/controller/blockvolumecontroller.h",
+    "                                           bool exportEntities, bool useNewFormat, bool includeStructureVoid);",
+    "                                           bool exportEntities, bool useNewFormat, bool includeStructureVoid,\\n"
+    "                                           const QString& sourceBlockName, const QString& replacementBlockName);",
+)
+replace_once(
+    "src/controller/blockvolumecontroller.cpp",
+    "                                                  bool includeStructureVoid) {",
+    "                                                  bool includeStructureVoid, const QString& sourceBlockName,\\n"
+    "                                                  const QString& replacementBlockName) {",
+)
+replace_once(
+    "src/controller/blockvolumecontroller.cpp",
+    "            const QByteArray raw = source->exportStructureMask(*volume, columns, minimumY, maximumY, options);",
+    "            const QByteArray raw = source->exportStructureMask(*volume, columns, minimumY, maximumY, options,\\n"
+    "                                                               sourceBlockName.toStdString(), replacementBlockName.toStdString());",
+)
+replace_once(
+    "src/loader/blockvolumeoperator.cpp",
+    "    int maximumY, int32_t version, bool exportEntities, bool includeStructureVoid) {",
+    "    int maximumY, int32_t version, bool exportEntities, bool includeStructureVoid,\\n"
+    "    std::string_view sourceBlockName, std::string_view replacementBlockName) {",
+)
+replace_once(
+    "src/loader/blockvolumeoperator.cpp",
+    "    bl::mcstructure_builder builder(size, origin, version);\\n"
+    "    for (const auto& [x, z] : mask) {",
+    "    bl::mcstructure_builder builder(size, origin, version);\\n"
+    "    std::unique_ptr<bl::nbt::compound_tag> replacementBlock;\\n"
+    "    if (!sourceBlockName.empty() && !replacementBlockName.empty()) {\\n"
+    "        replacementBlock = std::make_unique<bl::nbt::compound_tag>(\\\"\\\");\\n"
+    "        replacementBlock->put(new bl::nbt::string_tag(\\\"name\\\", std::string(replacementBlockName)));\\n"
+    "        replacementBlock->put(new bl::nbt::compound_tag(\\\"states\\\"));\\n"
+    "    }\\n"
+    "    for (const auto& [x, z] : mask) {",
+)
+replace_once(
+    "src/loader/blockvolumeoperator.cpp",
+    "                builder.set_block(layer, {x - origin.x, y - origin.y, z - origin.z}, block);",
+    "                const auto* outputBlock = block;\\n"
+    "                if (replacementBlock && name == sourceBlockName) outputBlock = replacementBlock.get();\\n"
+    "                builder.set_block(layer, {x - origin.x, y - origin.y, z - origin.z}, outputBlock);",
+)
