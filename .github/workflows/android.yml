@@ -125,6 +125,9 @@ jobs:
       - name: Audit online .mcstructure catalog and downloader
         run: python3 scripts/audit_online_structure_catalog.py
 
+      - name: Audit restored online downloader and copy/paste workflow
+        run: python3 scripts/audit_catalog_removal_copy_paste.py
+
       - name: Audit offline structure pack and 25 MiB budget
         run: python3 scripts/audit_offline_structure_pack.py
 
