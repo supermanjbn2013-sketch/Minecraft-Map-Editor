@@ -113,14 +113,14 @@ jobs:
       - name: Audit 2D selected-chunk entity and dropped-item deletion
         run: python3 scripts/audit_2d_selection_entity_deletion.py
 
-      - name: Add local structure library screen
-        run: python3 scripts/patch_local_structure_library_ui.py
-
       - name: Fix unsupported structure library category values
         run: python3 scripts/patch_structure_library_category_values.py
 
       - name: Audit structure library category values
         run: python3 scripts/audit_structure_library_category_values.py
+
+      - name: Add local structure library screen
+        run: python3 scripts/patch_local_structure_library_ui.py
 
       - name: Validate online .mcstructure catalog
         run: python3 scripts/validate_online_structure_catalog.py
