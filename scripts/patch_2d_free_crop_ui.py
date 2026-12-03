@@ -246,12 +246,6 @@ replace_once(
     "                movingImport = false\n",
 )
 replace_once(
-    "src/qml/MapImportPlacementOverlay.qml",
-    'text: qsTr("Import")',
-    'text: App.freeCropEnabled ? qsTr("Paste") : qsTr("Import")',
-)
-
-replace_once(
     "src/qml/MapCanvas.qml",
     "    MapCoordinateLabels {\n",
     "    Repeater {\n"
