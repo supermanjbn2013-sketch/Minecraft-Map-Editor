@@ -146,12 +146,23 @@ panel=r"""
                                 Button { id: onlineStructureRefresh; text: qsTr("Refresh"); enabled: !App.onlineStructureCatalog.loading && !App.onlineStructureCatalog.downloading; onClicked: App.onlineStructureCatalog.refreshCatalog() }
                             }
                             Button {
-                                text: qsTr("Browse Buildings for Minecraft")
-                                onClicked: Qt.openUrlExternally("https://buildingsformc.com/buildings/")
+                                width: parent.width
+                                text: qsTr("Browse Structura — free Bedrock builds")
+                                onClicked: Qt.openUrlExternally("https://structuramc.com/catalog")
+                            }
+                            Button {
+                                width: parent.width
+                                text: qsTr("Browse Bloxelizer — free .mcstructure exports")
+                                onClicked: Qt.openUrlExternally("https://bloxelizer.com/schematics")
+                            }
+                            Button {
+                                width: parent.width
+                                text: qsTr("Import downloaded .mcstructure")
+                                onClicked: structureLibraryImportDialog.open()
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("External provider: its website opens builds in its own app. Direct .mcstructure downloads appear here only when an authorized file URL is published.")
+                                text: qsTr("Choose a Bedrock build on a provider site and download/export it as .mcstructure. Return here and import the file. In My Structure Library, tap Place, adjust X/Y/Z, preview, then Confirm import to copy it into the open world. Online providers are opened directly; this app does not scrape or redistribute their files.")
                                 color: Theme.muted
                                 wrapMode: Text.WordWrap
                                 font.pixelSize: Theme.fontSmall
