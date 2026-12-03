@@ -246,6 +246,12 @@ replace_once(
     "                movingImport = false\n",
 )
 replace_once(
+    "src/qml/MapImportPlacementOverlay.qml",
+    '                    text: qsTr("Import")\n',
+    '                    text: App.freeCropEnabled ? qsTr("Paste") : qsTr("Import")\n',
+)
+
+replace_once(
     "src/qml/MapCanvas.qml",
     "    MapCoordinateLabels {\n",
     "    Repeater {\n"
@@ -277,7 +283,7 @@ replace_once(
     "            RowLayout {\n"
     "                Layout.fillWidth: true\n"
     "                AppButton { text: qsTr(\"Add\"); compact: true; primary: App.freeCropMode === 0; onClicked: App.setFreeCropMode(0) }\n"
-    "                AppButton { text: qsTr(\"Erase\"); compact: true; primary: App.freeCropMode === 1; onClicked: App.setFreeCropMode(1) }\n"
+    "                AppButton { text: qsTr(\"Deselect\"); compact: true; primary: App.freeCropMode === 1; onClicked: App.setFreeCropMode(1) }\n"
     "                AppButton { text: qsTr(\"Clear\"); compact: true; onClicked: App.clearFreeCropSelection() }\n"
     "            }\n"
     "            RowLayout {\n"
@@ -291,7 +297,7 @@ replace_once(
     "                Layout.fillWidth: true\n"
     "                Label { text: qsTr(\"Painted columns: %1\").arg(App.freeCropColumns.length) }\n"
     "                AppButton { text: qsTr(\"Copy\"); compact: true; primary: true; enabled: App.sourceDestinationAvailable && App.freeCropColumns.length > 0 && App.freeCropMinimumY <= App.freeCropMaximumY; onClicked: App.sendSourceMaskToDestination(App.freeCropColumns, App.freeCropMinimumY, App.freeCropMaximumY, false, false, false) }\n"
-    "                AppButton { text: qsTr(\"Done\"); compact: true; onClicked: App.setFreeCropEnabled(false) }\n"
+    "                AppButton { text: qsTr(\"Close\"); compact: true; onClicked: App.setFreeCropEnabled(false) }\n"
     "            }\n"
     "        }\n"
     "    }\n\n"
