@@ -151,6 +151,10 @@ jobs:
         run: python3 scripts/patch_source_world_import.py
       - name: Add direct source-region handoff
         run: python3 scripts/patch_source_region_handoff.py
+      - name: Connect painted free-crop mask to source-world transfer
+        run: python3 scripts/patch_source_mask_handoff.py
+      - name: Audit painted free-crop source-world transfer
+        run: python3 scripts/audit_source_mask_handoff.py
       - name: Add mask-aware 2D free-crop structure export backend
         run: python3 scripts/patch_2d_free_crop_backend.py
       - name: Audit mask-aware 2D free-crop structure export backend
