@@ -113,7 +113,7 @@ bool unsafeArchivePath(const QString& name) {
 OnlineWorldCatalog::OnlineWorldCatalog(QObject* parent) : QObject(parent) {
     QDir().mkpath(rootDirectory());
     manifest_valid_ = loadManifest(library_);
-    QTimer::singleShot(0, this, &OnlineWorldCatalog::refreshCatalog);
+    // Network access starts only when the user opens the online catalog and taps Refresh.
 }
 QString OnlineWorldCatalog::rootDirectory() const {
     return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("online-world-library"));
