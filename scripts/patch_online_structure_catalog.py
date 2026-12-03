@@ -55,7 +55,7 @@ const QUrl catalogUrl(QStringLiteral("https://raw.githubusercontent.com/superman
 const QSet<QString> categories{QStringLiteral("house"),QStringLiteral("castle"),QStringLiteral("mansion"),QStringLiteral("village"),QStringLiteral("city"),QStringLiteral("tower"),QStringLiteral("modern"),QStringLiteral("medieval"),QStringLiteral("other")};
 bool validUrl(const QUrl& u){return u.isValid()&&u.scheme()==QStringLiteral("https")&&!u.host().isEmpty()&&u.userInfo().isEmpty();}
 }
-OnlineStructureCatalog::OnlineStructureCatalog(QObject* p):QObject(p){QTimer::singleShot(0,this,&OnlineStructureCatalog::refreshCatalog);}
+OnlineStructureCatalog::OnlineStructureCatalog(QObject* p):QObject(p){}
 QVariantList OnlineStructureCatalog::structures()const{QVariantList a;for(const auto& v:catalog_)if(v.isObject())a.append(v.toObject().toVariantMap());return a;}
 void OnlineStructureCatalog::setStatus(const QString& s){if(status_==s)return;status_=s;emit statusChanged();}
 void OnlineStructureCatalog::setLoading(bool v){if(loading_==v)return;loading_=v;emit loadingChanged();}
