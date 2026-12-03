@@ -25,7 +25,7 @@ require(
     "destination->setWorkspaceRoute(QStringLiteral(\"voxel\"))",
     "Copied blocks are ready to paste",
     "sourceVoxel->exportMcstructureMask",
-    "destination->importStructure(output)",
+    "target->importStructure(output)",
     "normalizedSourceBlockName",
     "normalizedReplacementBlockName",
     "sourceBlockName, replacementBlockName",
