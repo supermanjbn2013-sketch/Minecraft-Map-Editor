@@ -26,7 +26,7 @@ require(
     "builder(size, origin, version)",
     "if (isAirBlockName(name)",
     "std::string_view sourceBlockName",
-    "replacementBlock->put(new bl::nbt::string_tag(\\\"name\\\", std::string(replacementBlockName)))",
+    "std::string(replacementBlockName)",
     "if (replacementBlock && name == sourceBlockName)",
     "builder.set_block_entity(position - origin, entity)",
 )
