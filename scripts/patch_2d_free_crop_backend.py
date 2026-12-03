@@ -293,3 +293,27 @@ replace_once(
     "                if (replacementBlock && name == sourceBlockName) outputBlock = replacementBlock.get();\\n"
     "                builder.set_block(layer, {x - origin.x, y - origin.y, z - origin.z}, outputBlock);",
 )
+
+
+replace_once(
+    "src/controller/blockvolumecontroller.cpp",
+    "columns = std::move(columns), minimumY, maximumY, options, output]() -> std::function<void()>",
+    "columns = std::move(columns), minimumY, maximumY, options, sourceBlockName, replacementBlockName, output]() -> std::function<void()>",
+)
+replace_once(
+    "src/loader/blockvolumeoperator.cpp",
+    "            if (!readBlockEntityPosition(entity, position) || position.x != x || position.z != z ||\\n"
+    "                position.y < minimumY || position.y > maximumY) continue;\\n"
+    "            builder.set_block_entity(position - origin, entity);",
+    "            if (!readBlockEntityPosition(entity, position) || position.x != x || position.z != z ||\\n"
+    "                position.y < minimumY || position.y > maximumY) continue;\\n"
+    "            bool blockWasReplaced = false;\\n"
+    "            if (replacementBlock && replacementBlockName != sourceBlockName) {\\n"
+    "                for (int layer = 0;; ++layer) {\\n"
+    "                    const auto* atEntity = chunk->get_block_raw(localX, position.y, localZ, layer);\\n"
+    "                    if (!atEntity) break;\\n"
+    "                    if (blockName(atEntity) == sourceBlockName) { blockWasReplaced = true; break; }\\n"
+    "                }\\n"
+    "            }\\n"
+    "            if (!blockWasReplaced) builder.set_block_entity(position - origin, entity);",
+)
