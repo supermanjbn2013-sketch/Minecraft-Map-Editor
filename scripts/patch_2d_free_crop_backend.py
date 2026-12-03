@@ -206,6 +206,12 @@ replace_once(
 )
 
 
+replace_once(
+    "src/include/loader/blockvolumeoperator.h",
+    "#include <string>\n",
+    "#include <string>\n#include <string_view>\n",
+)
+
 # Optional block substitution is applied to the exported copy only. The source
 # world is read-only and the replacement NBT is cloned by mcstructure_builder.
 replace_once(
