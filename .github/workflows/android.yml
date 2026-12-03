@@ -250,6 +250,12 @@ jobs:
       - name: Audit upstream world-storage safety assumptions
         run: python3 scripts/audit_upstream_safety.py
 
+      - name: Add phone-based Android startup diagnostics
+        run: python3 scripts/patch_android_startup_diagnostics.py
+
+      - name: Audit phone-based Android startup diagnostics
+        run: python3 scripts/audit_android_startup_diagnostics.py
+
       - name: Apply Minecraft Map Editor branding
         run: bash scripts/apply_branding.sh
 
