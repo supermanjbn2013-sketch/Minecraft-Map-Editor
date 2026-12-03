@@ -1,4 +1,53 @@
 {
   "schemaVersion": 1,
-  "structures": []
+  "structures": [
+    {
+      "id": "markcraft-peach-castle",
+      "title": "Peach Castle",
+      "creator": "AdriMark / MarkCraft",
+      "category": "castle",
+      "description": "Community castle build, 70 × 85 × 61 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Peach_Castle.mcstructure"
+    },
+    {
+      "id": "markcraft-markcruise",
+      "title": "MarkCruise",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Large cruise ship build, 107 × 28 × 24 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/MarkCruise.mcstructure"
+    },
+    {
+      "id": "markcraft-sea-serpent",
+      "title": "Sea Serpent",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Large sea-serpent build, 84 × 54 × 227 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Sea_Serpent.mcstructure"
+    },
+    {
+      "id": "markcraft-trophy-room",
+      "title": "Trophy Room",
+      "creator": "AdriMark / MarkCraft",
+      "category": "modern",
+      "description": "Large trophy-room interior build, 41 × 51 × 21 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Trophy_Room.mcstructure"
+    },
+    {
+      "id": "markcraft-mega-well",
+      "title": "Mega Well",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Large decorative well build, 38 × 54 × 46 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Mega_Well.mcstructure"
+    },
+    {
+      "id": "markcraft-snow-farm",
+      "title": "MarkCraft Snow Farm",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Snow farm build, 17 × 21 × 18 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/MarkCraft_Snow_Farm.mcstructure"
+    }
+  ]
 }
