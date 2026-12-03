@@ -82,7 +82,7 @@ replace_once(
     "            const int index = sessions_.sessions()->indexOf(destination);\n"
     "            if (index >= 0) sessions_.setActiveIndex(index);\n"
     "            destination->setWorkspaceRoute(QStringLiteral(\"voxel\"));\n"
-    "            notifications_.info(tr(\"Copied selection is ready to paste. Position it in the destination, then confirm Paste. The source world remains unchanged.\"));\n"
+    "            notifications_.info(tr(\"Painted blocks sent to destination. Position the structure and confirm import.\"));\n"
     "            emit sourceDestinationAvailableChanged();\n"
     "        });\n"
     "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid)) {\n"
@@ -94,4 +94,3 @@ replace_once(
     "}\n\n"
     "void AppController::openFile(const QUrl& url) {\n",
 )
-
