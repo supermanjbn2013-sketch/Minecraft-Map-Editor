@@ -215,13 +215,9 @@ intro=r'''
 
 '''
 anchor='''    // Open dropped world folders, world archives and standalone structure files.'''
-# Keep the original native startup sequence. The animated overlay was disabled
-# during Android launch-crash isolation; theme support below remains enabled.
-if "id: startupIntro" in s:
-    start=s.find("    // A short, skippable branded opening sequence.")
-    end=s.find(anchor)
-    if start >= 0 and end > start:
-        s=s[:start]+s[end:]
+if "id: startupIntro" not in s:
+    if anchor not in s:raise SystemExit("Main.qml startup overlay insertion point missing")
+    s=s.replace(anchor,intro+anchor,1)
 main.write_text(s,encoding="utf-8")
 
 theme=UP/"src/qml/Theme.qml"
