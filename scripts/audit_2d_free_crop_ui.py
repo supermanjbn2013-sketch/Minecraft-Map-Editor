@@ -42,6 +42,11 @@ require(
     'qsTr("Deselect")',
     'qsTr("Copy")',
     'qsTr("Close")',
+    'id: freeCropSourceBlock',
+    'text: "minecraft:dirt"',
+    'id: freeCropReplacementBlock',
+    'text: "minecraft:stone"',
+    'freeCropSourceBlock.text, freeCropReplacementBlock.text',
     "App.sendSourceMaskToDestination",
 )
 require(
