@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-"""Ensure online catalogs stay out of the Android app while copy/paste remains enabled."""
+"""Ensure the online structure downloader and copy/paste workflow remain enabled."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 workflow = (ROOT / ".github/workflows/android.yml").read_text(encoding="utf-8")
 
-removed = (
-    "patch_online_world_catalog.py",
-    "audit_online_world_catalog.py",
-    "validate_online_world_catalog.py",
+required_online = (
+    "validate_online_structure_catalog.py",
+    "test_online_structure_catalog.py",
     "patch_online_structure_catalog.py",
     "audit_online_structure_catalog.py",
-    "validate_online_structure_catalog.py",
-    "Online World Catalog",
-    "Online Structure Catalog",
 )
-for token in removed:
-    if token in workflow:
-        raise SystemExit(f"Online catalog workflow integration is still enabled: {token}")
+for token in required_online:
+    if token not in workflow:
+        raise SystemExit(f"Online structure downloader step is missing: {token}")
 
-required = (
+required_copy_paste = (
     "patch_same_world_structure_copy.py",
     "patch_exact_region_copy.py",
     "patch_placement_2d_preview.py",
@@ -33,8 +29,8 @@ required = (
     "patch_2d_free_crop_ui.py",
     "patch_2d_free_crop_backend.py",
 )
-for token in required:
+for token in required_copy_paste:
     if token not in workflow:
         raise SystemExit(f"Required copy/paste workflow step is missing: {token}")
 
-print("Online catalogs are excluded; source-world/free-crop copy and XYZ paste steps remain enabled.")
+print("Online .mcstructure downloader and copy/paste workflow steps are enabled.")
