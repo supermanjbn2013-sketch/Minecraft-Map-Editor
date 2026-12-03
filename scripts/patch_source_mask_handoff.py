@@ -82,7 +82,7 @@ replace_once(
     "            const int index = sessions_.sessions()->indexOf(destination);\n"
     "            if (index >= 0) sessions_.setActiveIndex(index);\n"
     "            destination->setWorkspaceRoute(QStringLiteral(\"voxel\"));\n"
-    "            notifications_.info(tr(\"Painted blocks sent to destination. Position the structure and confirm import.\"));\n"
+    "            notifications_.info(tr(\"Copied blocks are ready to paste. Position them in the destination and tap Paste.\"));\n"
     "            emit sourceDestinationAvailableChanged();\n"
     "        });\n"
     "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid)) {\n"
