@@ -151,6 +151,10 @@ jobs:
         run: python3 scripts/patch_source_world_import.py
       - name: Add direct source-region handoff
         run: python3 scripts/patch_source_region_handoff.py
+      - name: Add mask-aware 2D free-crop structure export backend
+        run: python3 scripts/patch_2d_free_crop_backend.py
+      - name: Audit mask-aware 2D free-crop structure export backend
+        run: python3 scripts/audit_2d_free_crop_backend.py
       - name: Clarify same-world structure copy and paste
         run: python3 scripts/patch_same_world_structure_copy.py
       - name: Add exact block-region copy
