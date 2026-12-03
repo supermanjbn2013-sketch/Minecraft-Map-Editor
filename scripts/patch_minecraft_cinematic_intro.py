@@ -15,7 +15,18 @@ startup_old = '''    Component.onCompleted: {
         })
     }
 '''
-startup_new = startup_old
+startup_new = '''    Component.onCompleted: {
+        sidebarCollapsed = App.runtimeSettings.collapseSidebarOnStartup
+    }
+    function continueStartupAfterIntro() {
+        Qt.callLater(function () {
+            if (App.settings.startupNoticeRequired)
+                startupNoticeDialog.open()
+            else
+                App.checkForUpdates()
+        })
+    }
+'''
 if startup_old not in s:
     raise SystemExit("Startup notice lifecycle block not found")
 s = s.replace(startup_old, startup_new, 1)
@@ -233,7 +244,7 @@ intro=r'''
     }
 
 '''
-s=s[:start]+s[end:]  # Disable the custom QML overlay while stabilizing Android startup.
+s=s[:start]+intro+s[end:]
 main.write_text(s,encoding="utf-8")
 theme=UP/"src/qml/Theme.qml"
 t=theme.read_text(encoding="utf-8")
@@ -259,4 +270,4 @@ repl={
 }
 for a,b in repl.items(): t=t.replace(a,b)
 theme.write_text(t,encoding="utf-8")
-print("Disabled the custom QML startup overlay; retained Minecraft grass/dirt/stone editor palette.")
+print("Installed full-screen voxel intro and Minecraft grass/dirt/stone editor palette.")
