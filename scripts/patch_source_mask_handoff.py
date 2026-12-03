@@ -126,7 +126,7 @@ replace_once(
     "    auto* destination = source_world_destination_.data();\n"
     "    const auto normalizeBlockName = [](QString value) {\n"
     "        value = value.trimmed();\n"
-    "        if (!value.isEmpty() && !value.contains(QLatin1Char(':'))) value.prepend(QStringLiteral(\\\"minecraft:\\\"));\n"
+    "        if (!value.isEmpty() && !value.contains(QLatin1Char(':'))) value.prepend(QStringLiteral(\"minecraft:\"));\n"
     "        return value;\n"
     "    };\n"
     "    const QString normalizedSourceBlockName = normalizeBlockName(sourceBlockName);\n"
