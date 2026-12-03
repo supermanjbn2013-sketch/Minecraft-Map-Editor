@@ -145,6 +145,17 @@ panel=r"""
                                 }
                                 Button { id: onlineStructureRefresh; text: qsTr("Refresh"); enabled: !App.onlineStructureCatalog.loading && !App.onlineStructureCatalog.downloading; onClicked: App.onlineStructureCatalog.refreshCatalog() }
                             }
+                            Button {
+                                text: qsTr("Browse Buildings for Minecraft")
+                                onClicked: Qt.openUrlExternally("https://buildingsformc.com/buildings/")
+                            }
+                            Text {
+                                width: parent.width
+                                text: qsTr("External provider: its website opens builds in its own app. Direct .mcstructure downloads appear here only when an authorized file URL is published.")
+                                color: Theme.muted
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: Theme.fontSmall
+                            }
                             Text { width: parent.width; text: App.onlineStructureCatalog.status; color: Theme.muted; wrapMode: Text.WordWrap; font.pixelSize: Theme.fontSmall }
                             Repeater {
                                 model: App.onlineStructureCatalog.structures
