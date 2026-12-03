@@ -204,10 +204,3 @@ replace_once(
     "#include <memory>\n",
     "#include <memory>\n#include <limits>\n",
 )
-
-
-replace_once(
-    "src/include/loader/blockvolumeoperator.h",
-    "#include <string>\n",
-    "#include <string>\n#include <string_view>\n",
-)
