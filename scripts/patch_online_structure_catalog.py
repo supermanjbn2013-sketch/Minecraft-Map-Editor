@@ -157,12 +157,22 @@ panel=r"""
                             }
                             Button {
                                 width: parent.width
+                                text: qsTr("Browse MarkCraft — free community builds")
+                                onClicked: Qt.openUrlExternally("https://markcraft.org/schematics/")
+                            }
+                            Button {
+                                width: parent.width
+                                text: qsTr("Browse Olivares Studios — curated builds")
+                                onClicked: Qt.openUrlExternally("https://olivaresstudios.eu/builds/")
+                            }
+                            Button {
+                                width: parent.width
                                 text: qsTr("Import downloaded .mcstructure")
                                 onClicked: structureLibraryImportDialog.open()
                             }
                             Text {
                                 width: parent.width
-                                text: qsTr("Choose a Bedrock build on a provider site and download/export it as .mcstructure. Return here and import the file. In My Structure Library, tap Place, adjust X/Y/Z, preview, then Confirm import to copy it into the open world. Online providers are opened directly; this app does not scrape or redistribute their files.")
+                                text: qsTr("These are external creator libraries, not toy templates. Choose a build and download its Bedrock .mcstructure file where offered, then return here and import it. In My Structure Library, tap Place, adjust X/Y/Z, preview, then Confirm to place it in the open world. MarkCraft says its builds are free for personal worlds; Olivares Studios permits use in your own worlds. Credit creators when requested. This app does not scrape or redistribute their files.")
                                 color: Theme.muted
                                 wrapMode: Text.WordWrap
                                 font.pixelSize: Theme.fontSmall
