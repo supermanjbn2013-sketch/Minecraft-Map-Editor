@@ -90,7 +90,7 @@ jobs:
 
       - name: Audit animated app intro and selectable themes
         run: python3 scripts/audit_opening_animation_and_themes.py
-      - name: Replace startup screen with Minecraft voxel cinematic intro
+      - name: Disable custom QML startup overlay for Android launch stability
         run: python3 scripts/patch_minecraft_cinematic_intro.py
       - name: Add main menu and next section navigation
         run: python3 scripts/patch_main_menu_navigation.py
@@ -98,7 +98,7 @@ jobs:
       - name: Audit main menu and next section navigation
         run: python3 scripts/audit_main_menu_navigation.py
 
-      - name: Audit Minecraft voxel cinematic intro and block palette
+      - name: Audit stable Android startup and Minecraft editor palette
         run: python3 scripts/audit_minecraft_cinematic_intro.py
       - name: Remove the unwanted Android startup splash logo
         run: python3 scripts/patch_android_splash_logo.py
