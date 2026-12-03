@@ -94,3 +94,25 @@ replace_once(
     "}\n\n"
     "void AppController::openFile(const QUrl& url) {\n",
 )
+
+
+# Pass optional block replacement through the copy operation. Empty IDs mean
+# no replacement; the source world is still only read.
+replace_once(
+    "src/include/controller/appcontroller.h",
+    "                                                 bool includeEntities, bool includeStructureVoid, bool useNewFormat);",
+    "                                                 bool includeEntities, bool includeStructureVoid, bool useNewFormat,\\n"
+    "                                                 const QString& sourceBlockName, const QString& replacementBlockName);",
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat) {",
+    "                                                bool includeEntities, bool includeStructureVoid, bool useNewFormat,\\n"
+    "                                                const QString& sourceBlockName, const QString& replacementBlockName) {",
+)
+replace_once(
+    "src/controller/appcontroller.cpp",
+    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid)) {",
+    "    if (!sourceVoxel->exportMcstructureMask(output, selectedColumns, minimumY, maximumY, includeEntities, useNewFormat, includeStructureVoid,\\n"
+    "                                           sourceBlockName, replacementBlockName)) {",
+)
