@@ -247,8 +247,8 @@ replace_once(
 )
 replace_once(
     "src/qml/MapImportPlacementOverlay.qml",
-    '                    text: qsTr("Import")\n',
-    '                    text: App.freeCropEnabled ? qsTr("Paste") : qsTr("Import")\n',
+    'text: qsTr("Import")',
+    'text: App.freeCropEnabled ? qsTr("Paste") : qsTr("Import")',
 )
 
 replace_once(
