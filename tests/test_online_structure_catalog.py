@@ -5,7 +5,13 @@ SPEC=importlib.util.spec_from_file_location("online_structure_validator",ROOT/"s
 MODULE=importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(MODULE)
 class Tests(unittest.TestCase):
     def test_empty_catalog_is_valid(self):
-        data=json.loads((ROOT/"catalog"/"structures.json").read_text()); MODULE.validate(data); self.assertEqual(data["structures"],[])
+        MODULE.validate({"schemaVersion":1,"structures":[]})
+
+    def test_bundled_catalog_is_valid_and_populated(self):
+        data=json.loads((ROOT/"catalog"/"structures.json").read_text())
+        MODULE.validate(data)
+        self.assertGreater(len(data["structures"]), 0)
+        self.assertTrue(all(item["downloadUrl"].endswith(".mcstructure") for item in data["structures"]))
     def test_valid_entry(self):
         MODULE.validate({"schemaVersion":1,"structures":[{"id":"village-01","title":"Village","creator":"Creator","category":"village","description":"A village","downloadUrl":"https://example.org/village.mcstructure"}]})
     def test_reject_http(self):
