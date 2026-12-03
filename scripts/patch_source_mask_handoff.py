@@ -136,7 +136,7 @@ replace_once(
     "src/controller/appcontroller.cpp",
     "        selectedColumns.isEmpty() || selectedColumns.size() > 100000 || minimumY > maximumY) {",
     "        selectedColumns.isEmpty() || selectedColumns.size() > 100000 || minimumY > maximumY ||\\n"
-    "        normalizedSourceBlockName.isEmpty() || normalizedReplacementBlockName.isEmpty()) {",
+    "        normalizedSourceBlockName.isEmpty() != normalizedReplacementBlockName.isEmpty()) {",
 )
 replace_once(
     "src/controller/appcontroller.cpp",
