@@ -22,6 +22,9 @@ jobs:
       - name: Validate empty local structure library manifest
         run: python3 scripts/validate_local_structure_library.py
 
+      - name: Audit online catalog removal and preserved copy/paste
+        run: python3 scripts/audit_catalog_removal_copy_paste.py
+
       - name: Fetch pinned BedrockMap source
         run: bash scripts/checkout_upstream.sh
 
