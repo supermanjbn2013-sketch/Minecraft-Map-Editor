@@ -48,6 +48,102 @@
       "category": "other",
       "description": "Snow farm build, 17 × 21 × 18 blocks. Free for personal worlds under MarkCraft's schematic terms; credit the creator and do not resell or claim authorship.",
       "downloadUrl": "https://markcraft.org/assets/schematics/MarkCraft_Snow_Farm.mcstructure"
+    },
+    {
+      "id": "markcraft-chess-set",
+      "title": "Chess Set",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Large decorative chess set build. Dimensions: 60 × 18 × 60 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Chess_Set.mcstructure"
+    },
+    {
+      "id": "markcraft-silly-bank",
+      "title": "Silly Bank",
+      "creator": "AdriMark / MarkCraft",
+      "category": "modern",
+      "description": "Whimsical bank building. Dimensions: 24 × 14 × 17 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Silly_Bank.mcstructure"
+    },
+    {
+      "id": "markcraft-christmas-tree",
+      "title": "Silly Christmas Tree",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Tall festive Christmas tree decoration. Dimensions: 23 × 47 × 24 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Silly_Christmas_Tree.mcstructure"
+    },
+    {
+      "id": "markcraft-silly-town-times",
+      "title": "Silly Town Times",
+      "creator": "AdriMark / MarkCraft",
+      "category": "city",
+      "description": "Tall town newspaper and landmark structure. Dimensions: 10 × 47 × 10 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Silly_Town_Times.mcstructure"
+    },
+    {
+      "id": "markcraft-lava-chicken",
+      "title": "Steve's Lava Chicken",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Character-themed decorative build. Dimensions: 9 × 20 × 12 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Steves_Lava_Chicken.mcstructure"
+    },
+    {
+      "id": "markcraft-mini-well",
+      "title": "Mini Well",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Compact decorative well. Dimensions: 19 × 27 × 20 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/MiniWell.mcstructure"
+    },
+    {
+      "id": "markcraft-map-art-store",
+      "title": "Map Art Store",
+      "creator": "AdriMark / MarkCraft",
+      "category": "modern",
+      "description": "Map-art themed shop building. Dimensions: 29 × 44 × 25 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/MapArtStore.mcstructure"
+    },
+    {
+      "id": "markcraft-logo",
+      "title": "MarkCraft Logo",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Large horizontal logo display; very wide and only one block tall. Dimensions: 245 × 1 × 40 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Markcraft_Logo.mcstructure"
+    },
+    {
+      "id": "markcraft-plains-rocks",
+      "title": "Plains Rocks",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Natural terrain decoration for plains and landscaping. Dimensions: 29 × 3 × 7 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Plains_Rocks.mcstructure"
+    },
+    {
+      "id": "markcraft-pine-trees",
+      "title": "Pine Trees",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Collection of pine-tree landscaping structures. Dimensions: 48 × 25 × 8 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Pine_Trees.mcstructure"
+    },
+    {
+      "id": "markcraft-cypress-trees",
+      "title": "Cypress Trees",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Cypress tree landscaping structure. Dimensions: 12 × 10 × 5 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Cypress_Trees.mcstructure"
+    },
+    {
+      "id": "markcraft-autumn-trees",
+      "title": "Autumn Trees",
+      "creator": "AdriMark / MarkCraft",
+      "category": "other",
+      "description": "Autumn-coloured tree landscaping structure. Dimensions: 22 × 15 × 19 blocks. Free for use in your own worlds under MarkCraft's schematic terms; do not repost unchanged, sell, or claim the original as your own.",
+      "downloadUrl": "https://markcraft.org/assets/schematics/Autumn_Trees.mcstructure"
     }
   ]
 }
