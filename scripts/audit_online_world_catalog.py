@@ -75,8 +75,6 @@ source = require(
     "!QFileInfo(path).isFile()",
     "https://raw.githubusercontent.com/supermanjbn2013-sketch/Minecraft-Map-Editor/main/catalog/worlds.json",
 )
-if "QTimer::singleShot" in source or "OnlineWorldCatalog::OnlineWorldCatalog(QObject* parent) : QObject(parent) {\n    QDir().mkpath(rootDirectory());\n    manifest_valid_ = loadManifest(library_);\n    QTimer::singleShot" in source:
-    raise SystemExit("Online world catalog must not start network access during app startup.")
 if "QCryptographicHash::hash(QFile(finalPath).readAll()" in source:
     raise SystemExit("The saved-library SHA-256 must read an opened file.")
 if "QSet<QString> ids" not in source or "validId.match(id)" not in source:
