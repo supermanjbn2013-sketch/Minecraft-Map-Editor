@@ -58,18 +58,6 @@ jobs:
       - name: Generate detailed offline structure collection
         run: python3 scripts/generate_offline_structure_pack.py
 
-      - name: Validate user-managed online world catalog
-        run: python3 scripts/validate_online_world_catalog.py
-
-      - name: Test online world catalog validation
-        run: python3 -m unittest discover -s tests -p 'test_online_world_catalog.py'
-
-      - name: Integrate online world catalog and persistent download library
-        run: python3 scripts/patch_online_world_catalog.py
-
-      - name: Audit online world catalog integration
-        run: python3 scripts/audit_online_world_catalog.py
-
       - name: Patch explored-map fit control
         run: python3 scripts/patch_fit_explored_map.py
 
@@ -124,18 +112,6 @@ jobs:
 
       - name: Audit generated structure library category values
         run: python3 scripts/audit_generated_structure_categories.py
-
-      - name: Validate online .mcstructure catalog
-        run: python3 scripts/validate_online_structure_catalog.py
-
-      - name: Test online .mcstructure catalog validation
-        run: python3 -m unittest discover -s tests -p 'test_online_structure_catalog.py'
-
-      - name: Add online .mcstructure catalog and downloader
-        run: python3 scripts/patch_online_structure_catalog.py
-
-      - name: Audit online .mcstructure catalog and downloader
-        run: python3 scripts/audit_online_structure_catalog.py
 
       - name: Audit offline structure pack and 25 MiB budget
         run: python3 scripts/audit_offline_structure_pack.py
