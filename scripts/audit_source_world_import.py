@@ -46,7 +46,6 @@ def main() -> int:
         "void GlobalDataController::setReadOnly(bool value)",
         "document->setReadOnly(true)",
         "preview->setReadOnlySource(true)",
-        "structure_preview_->setReadOnlySource(document_->readOnly())",
     ))
     require("src/include/controller/worldsession.h", (
         "Q_PROPERTY(bool readOnlySource READ readOnlySource NOTIFY readOnlySourceChanged)",
