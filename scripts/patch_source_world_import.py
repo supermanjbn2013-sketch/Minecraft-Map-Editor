@@ -42,12 +42,6 @@ replace_once(
 )
 replace_once(
     "src/controller/globaldatacontroller.cpp",
-    "    structure_preview_ = std::make_unique<BlockVolumeController>(std::make_unique<McstructureVolumeSource>(), context_);\n",
-    "    structure_preview_ = std::make_unique<BlockVolumeController>(std::make_unique<McstructureVolumeSource>(), context_);\n"
-    "    structure_preview_->setReadOnlySource(document_->readOnly());\n",
-)
-replace_once(
-    "src/controller/globaldatacontroller.cpp",
     "GlobalNbtSection* GlobalDataController::addSection(std::unique_ptr<GlobalNbtSection> section) {\n"
     "    auto* section_ptr = section.get();\n",
     "GlobalNbtSection* GlobalDataController::addSection(std::unique_ptr<GlobalNbtSection> section) {\n"
