@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make world copying use only an explicitly selected block cuboid, never a whole map/chunk fallback."""
+"""Make world copying use only an explicitly selected block cuboid."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,8 +28,7 @@ replace_once(
             App.notifications.error(qsTr("Copy failed"), "", qsTr("Could not copy the selected blocks."))
     }""",
     """    function copySelection() {
-        // Copy is deliberately stricter than general export: never fall back to
-        // the entire loaded model when no explicit block cuboid is selected.
+        // Copy must never fall back to the entire loaded model.
         if (!operationsEnabled || !camera.selectionEnabled)
             return
         const minimum = camera.selectionMinimum
@@ -45,8 +44,18 @@ replace_once(
 
 replace_once(
     "src/qml/VoxelStructureSection.qml",
-    'text: qsTr("1. Enable selection and drag the box around the blocks, or set the Start and End X/Y/Z values. 2. Tap Copy selected area. 3. Tap Paste copied area. 4. Set Place at X and Z for the destination; change Y to raise or lower the structure. 5. Enable terrain blending and set its width, then tap Confirm import.")',
-    'text: qsTr("Select the exact 3D block area by dragging the selection box or setting Start and End X/Y/Z. End coordinates are exclusive. Copy captures only blocks inside this box, not whole 16×16 chunks. Then paste, adjust destination X/Y/Z, set terrain blending if needed, and confirm.")',
+    """            OperationButton {
+                objectName: "voxelCopy"
+                text: section.controller && section.controller.copying ? qsTr("Copying…") : qsTr("Copy")
+                enabled: section.operationsEnabled
+                onClicked: section.copyRequested()
+            }""",
+    """            OperationButton {
+                objectName: "voxelCopy"
+                text: section.controller && section.controller.copying ? qsTr("Copying…") : qsTr("Copy")
+                enabled: section.operationsEnabled && section.selectionEnabled
+                onClicked: section.copyRequested()
+            }""",
 )
 
-print("Exact-region copy now requires an explicit 3D block cuboid and passes only its XYZ bounds to the structure exporter.")
+print("Copy now requires a valid explicit 3D selection and exports only its XYZ bounds.")
