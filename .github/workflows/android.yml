@@ -143,6 +143,11 @@ jobs:
       - name: Audit manual 3D selection edge handles
         run: python3 scripts/audit_manual_edge_selection.py
 
+      - name: Enforce exact selected-block copying
+        run: python3 scripts/patch_exact_region_copy.py
+
+      - name: Audit exact selected-block copying
+        run: python3 scripts/audit_exact_region_copy.py
 
       - name: Add player spawn-point editor
         run: python3 scripts/patch_spawn_point_editor.py
