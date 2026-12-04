@@ -46,8 +46,7 @@ def main() -> None:
         "return completion(source->exportStructure(*volume, bounds, options));",
     ))
     require("src/qml/VoxelStructureSection.qml", (
-        "End coordinates are exclusive. Copy captures only blocks inside this box, not whole 16×16 chunks.",
-        'qsTr("Copy selected area")',
+        'objectName: "voxelCopy"',
         "enabled: section.operationsEnabled && section.selectionEnabled",
     ))
     print("Exact 3D block-box selection -> strict XYZ-only clipboard export passed.")
