@@ -143,6 +143,36 @@ jobs:
       - name: Audit manual 3D selection edge handles
         run: python3 scripts/audit_manual_edge_selection.py
 
+      - name: Add protected read-only source-world selection
+        run: python3 scripts/patch_source_world_import.py
+
+      - name: Audit protected source-world selection
+        run: python3 scripts/audit_source_world_import.py
+
+      - name: Add source-to-destination region transfer
+        run: python3 scripts/patch_source_region_handoff.py
+
+      - name: Audit source-to-destination region transfer
+        run: python3 scripts/audit_source_region_handoff.py
+
+      - name: Add mask-aware 2D painted-region export with adjustable height
+        run: python3 scripts/patch_2d_free_crop_backend.py
+
+      - name: Audit mask-aware 2D painted-region export
+        run: python3 scripts/audit_2d_free_crop_backend.py
+
+      - name: Connect painted 2D regions to destination preview
+        run: python3 scripts/patch_source_mask_handoff.py
+
+      - name: Audit painted 2D region destination handoff
+        run: python3 scripts/audit_source_mask_handoff.py
+
+      - name: Add 2D freehand painted selection and adjustable Y controls
+        run: python3 scripts/patch_2d_free_crop_ui.py
+
+      - name: Audit 2D freehand painted selection and height controls
+        run: python3 scripts/audit_2d_free_crop_ui.py
+
       - name: Enforce exact selected-block copying
         run: python3 scripts/patch_exact_region_copy.py
 
