@@ -155,6 +155,12 @@ jobs:
       - name: Audit source-to-destination region transfer
         run: python3 scripts/audit_source_region_handoff.py
 
+      - name: Route incoming RealWorld2MCPE structures into the active destination world
+        run: python3 scripts/patch_external_mcstructure_handoff.py
+
+      - name: Audit external .mcstructure app-to-app handoff
+        run: python3 scripts/audit_external_mcstructure_handoff.py
+
       - name: Enforce exact selected-block copying
         run: python3 scripts/patch_exact_region_copy.py
 
