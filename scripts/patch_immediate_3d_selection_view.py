@@ -86,4 +86,84 @@ cpp = cpp.replace("reportProgress(35 + count * 30 / totalChunks);",
                   "reportProgress(35 + static_cast<int>(int64_t(count) * 30 / totalChunks));", 1)
 cpp_path.write_text(cpp, encoding="utf-8")
 
-print("3D view now opens immediately for highlighted selections; chunk-area sizing uses checked 64-bit arithmetic.")
+
+# Do not discard a requested 3D-area load while another voxel operation is active.
+controller_path = UP / "src/controller/blockvolumecontroller.cpp"
+controller = controller_path.read_text(encoding="utf-8")
+old_finish = """void BlockVolumeController::finishOperation() {
+    // setLoader() may already have drained and reset this operation.
+    if (operation_ == Operation::None) return;
+    const bool superseded = operation_ == Operation::Loading && pending_load_;
+    auto finish = watcher_.result();
+    setOperation(Operation::None);
+    if (superseded) {
+        std::exchange(pending_load_, {})();
+        return;
+    }
+    if (finish) finish();
+}"""
+new_finish = """void BlockVolumeController::finishOperation() {
+    // setLoader() may already have drained and reset this operation.
+    if (operation_ == Operation::None) return;
+    const bool hasPending = static_cast<bool>(pending_load_);
+    const bool superseded = operation_ == Operation::Loading && hasPending;
+    auto finish = watcher_.result();
+    setOperation(Operation::None);
+    if (superseded) {
+        std::exchange(pending_load_, {})();
+        return;
+    }
+    if (finish) finish();
+    // Run a queued 3D-area request after any non-loading operation completes.
+    if (pending_load_) std::exchange(pending_load_, {})();
+}"""
+if new_finish not in controller:
+    if old_finish not in controller:
+        raise SystemExit("BlockVolumeController::finishOperation context not found.")
+    controller = controller.replace(old_finish, new_finish, 1)
+
+old_load = """void BlockVolumeController::load(BlockVolumeRequest request) {
+    if (!source_) return;
+    if (loading()) {
+        pending_load_ = [this, request = std::move(request)]() mutable { startLoad(std::move(request), false); };
+        return;
+    }
+    if (busy()) return;
+    startLoad(std::move(request), false);
+}"""
+new_load = """void BlockVolumeController::load(BlockVolumeRequest request) {
+    if (!source_) return;
+    if (busy()) {
+        // Keep the newest requested area and start it when the active operation ends.
+        pending_load_ = [this, request = std::move(request)]() mutable { startLoad(std::move(request), false); };
+        return;
+    }
+    startLoad(std::move(request), false);
+}"""
+if new_load not in controller:
+    if old_load not in controller:
+        raise SystemExit("BlockVolumeController::load context not found.")
+    controller = controller.replace(old_load, new_load, 1)
+controller_path.write_text(controller, encoding="utf-8")
+
+# Surface volume-load failures to the user instead of leaving a blank 3D page.
+preview_path = UP / "src/qml/VoxelPreview.qml"
+preview = preview_path.read_text(encoding="utf-8")
+old_connection = """        function onImportFailed(message) {
+            App.notifications.error(qsTr("Import failed"), "", message)
+        }
+        function onImportFinished() {"""
+new_connection = """        function onImportFailed(message) {
+            App.notifications.error(qsTr("Import failed"), "", message)
+        }
+        function onLoadFailed(message) {
+            App.notifications.error(qsTr("3D area could not be loaded"), "", message)
+        }
+        function onImportFinished() {"""
+if new_connection not in preview:
+    if old_connection not in preview:
+        raise SystemExit("VoxelPreview load-failure notification insertion point not found.")
+    preview = preview.replace(old_connection, new_connection, 1)
+preview_path.write_text(preview, encoding="utf-8")
+
+print("3D view opens immediately, queues area loads during busy operations, reports load failures, and uses checked 64-bit area sizing.")
