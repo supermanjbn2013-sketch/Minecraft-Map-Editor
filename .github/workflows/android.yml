@@ -167,6 +167,12 @@ jobs:
       - name: Audit queued external .mcstructure placement
         run: python3 scripts/audit_queued_external_structure_placement.py
 
+      - name: Add automatic structure-bottom terrain conformance and blending
+        run: python3 scripts/patch_structure_bottom_terrain_conform.py
+
+      - name: Audit structure-bottom terrain conformance and blending
+        run: python3 scripts/audit_structure_bottom_terrain_conform.py
+
       - name: Enforce exact selected-block copying
         run: python3 scripts/patch_exact_region_copy.py
 
