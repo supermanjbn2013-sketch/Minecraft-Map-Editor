@@ -14,6 +14,11 @@ checks = {
     "chunk-local block tracking": "std::set<std::tuple<int, int, int>> acceptedColumns;" in body,
     "bounded incremental writes": "loader.putRawChunks(writeBatch)" in body,
     "edited tile invalidation": "loader.invalidateRegionTiles(edited);" in body,
+    "terrain conformance switch": "if (conformTerrain)" in body,
+    "adjustable blend radius": "std::clamp(blendRadius, 0, 64)" in source,
+    "structure underside profile": "bottomY" in body and "structure.block_at(layer, sx, sy, sz)" in body,
+    "smooth surrounding blend": "t * t * (3.0 - 2.0 * t)" in body,
+    "natural terrain protection": "isNatural" in body and "target->get_block_name" in body,
 }
 for label, ok in checks.items():
     print(("PASS" if ok else "FAIL") + ": " + label)
