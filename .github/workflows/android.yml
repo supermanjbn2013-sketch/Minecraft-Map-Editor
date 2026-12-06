@@ -160,7 +160,8 @@ jobs:
 
       - name: Audit external .mcstructure app-to-app handoff
         run: python3 scripts/audit_external_mcstructure_handoff.py
-\n      - name: Queue incoming .mcstructure until destination 3D area is loaded
+
+      - name: Queue incoming .mcstructure until destination 3D area is loaded
         run: python3 scripts/patch_queued_external_structure_placement.py
 
       - name: Audit queued external .mcstructure placement
