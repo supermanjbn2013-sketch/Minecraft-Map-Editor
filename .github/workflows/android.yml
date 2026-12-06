@@ -215,6 +215,12 @@ jobs:
       - name: Audit touch chunk-selection controls
         run: python3 scripts/audit_touch_chunk_selection.py
 
+      - name: Open 3D view immediately for highlighted selections and harden area sizing
+        run: python3 scripts/patch_immediate_3d_selection_view.py
+
+      - name: Audit immediate 3D selection view and safe area sizing
+        run: python3 scripts/audit_immediate_3d_selection_view.py
+
       - name: Make touch chunk highlights persist across separate drags
         run: python3 scripts/patch_persistent_touch_chunk_selection.py
 
