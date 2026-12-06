@@ -19,6 +19,19 @@ toggle = qml.split("function toggleVoxelView()", 1)[1].split("function clampSide
 if "hasVoxelModel" in toggle:
     raise SystemExit("3D toggle still waits for a loaded voxel model.")
 
+open_view = qml.split("function openVoxelView()", 1)[1].split("function toggleVoxelView()", 1)[0]
+for token in (
+    "if (mapController.selectionDragging)",
+    "mapController.finishSelectionDrag()",
+    'childPages.open("voxel")',
+    "Number.isFinite(Number(area.minX))",
+    "session.voxelView.openArea(Number(area.minX)",
+):
+    if token not in open_view:
+        raise SystemExit(f"openVoxelView is missing reliable selection-to-3D navigation: {token}")
+if open_view.index('childPages.open("voxel")') > open_view.index("session.voxelView.openArea"):
+    raise SystemExit("3D page must open before asynchronous volume loading starts.")
+
 cpp = (UP / "src/controller/worldvolumesource.cpp").read_text(encoding="utf-8")
 for token in (
     "#include <cstdint>",
