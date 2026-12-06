@@ -156,5 +156,102 @@ replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructu
     return result;
 }
 '''
+terrain_anchor = """            const int baseX = cp.x * 16;
+            const int baseZ = cp.z * 16;
+"""
+terrain_code = r"""
+            if (conformTerrain) {
+                const int radius = std::clamp(blendRadius, 0, 64);
+                auto makeTerrainBlock = [](std::string_view name) {
+                    auto block = std::make_unique<bl::nbt::compound_tag>("");
+                    block->put(new bl::nbt::string_tag("name", std::string(name)));
+                    return block;
+                };
+                const auto dirt = makeTerrainBlock("minecraft:dirt");
+                const auto isNatural = [](std::string_view name) {
+                    static const std::set<std::string_view> names{
+                        "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
+                        "minecraft:rooted_dirt", "minecraft:coarse_dirt", "minecraft:podzol",
+                        "minecraft:mycelium", "minecraft:stone", "minecraft:granite", "minecraft:diorite",
+                        "minecraft:andesite", "minecraft:deepslate", "minecraft:tuff", "minecraft:calcite",
+                        "minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:clay",
+                        "minecraft:mud", "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:snow_block",
+                        "minecraft:netherrack", "minecraft:end_stone", "minecraft:soul_sand", "minecraft:soul_soil",
+                        "minecraft:basalt", "minecraft:blackstone", "minecraft:terracotta", "minecraft:packed_mud"
+                    };
+                    return names.contains(name);
+                };
+                const int tx0 = std::max(position.x - radius, baseX);
+                const int tx1 = std::min(position.x + size.x + radius, baseX + 16);
+                const int tz0 = std::max(position.z - radius, baseZ);
+                const int tz1 = std::min(position.z + size.z + radius, baseZ + 16);
+                const auto [chunkMinY, chunkMaxY] = target->get_y_range();
+                for (int wx = tx0; wx < tx1; ++wx) {
+                    for (int wz = tz0; wz < tz1; ++wz) {
+                        const int sx = std::clamp(wx - position.x, 0, size.x - 1);
+                        const int sz = std::clamp(wz - position.z, 0, size.z - 1);
+                        int bottomY = -1;
+                        for (int sy = 0; sy < size.y && bottomY < 0; ++sy) {
+                            for (int layer = 0; layer < static_cast<int>(structure.layer_count()); ++layer) {
+                                const auto* entry = structure.block_at(layer, sx, sy, sz);
+                                if (entry && entry->tag && !isAirBlockName(entry->name) &&
+                                    !bl::is_structure_void_block_name(entry->name)) {
+                                    bottomY = sy;
+                                    break;
+                                }
+                            }
+                        }
+                        if (bottomY < 0) continue;
+                        const bool inside = wx >= position.x && wx < position.x + size.x &&
+                                            wz >= position.z && wz < position.z + size.z;
+                        const int dx = wx < position.x ? position.x - wx :
+                                       (wx >= position.x + size.x ? wx - (position.x + size.x - 1) : 0);
+                        const int dz = wz < position.z ? position.z - wz :
+                                       (wz >= position.z + size.z ? wz - (position.z + size.z - 1) : 0);
+                        const double distance = std::sqrt(static_cast<double>(dx * dx + dz * dz));
+                        if (!inside && (radius == 0 || distance > radius)) continue;
+                        const int lx = wx - baseX;
+                        const int lz = wz - baseZ;
+                        const auto [topY, solidY] = target->get_top_y(lx, lz, chunkMaxY);
+                        if (solidY < chunkMinY) continue;
+                        const int desiredEdgeY = position.y + bottomY - 1;
+                        const double t = inside ? 0.0 : std::clamp(distance / static_cast<double>(radius), 0.0, 1.0);
+                        const double smooth = t * t * (3.0 - 2.0 * t);
+                        const int desiredY = inside ? desiredEdgeY :
+                            static_cast<int>(std::lround(solidY + (desiredEdgeY - solidY) * (1.0 - smooth)));
+                        if (desiredY == solidY) continue;
+                        bool safe = true;
+                        if (desiredY < solidY) {
+                            for (int y = desiredY + 1; y <= std::max(topY, solidY); ++y) {
+                                const auto& name = target->get_block_name(lx, y, lz);
+                                if (!isAirBlockName(name) && !isNatural(name)) { safe = false; break; }
+                            }
+                            if (safe) {
+                                for (int y = desiredY + 1; y <= std::max(topY, solidY); ++y)
+                                    target->set_block(lx, y, lz, air.get(), 0);
+                            }
+                        } else {
+                            for (int y = solidY; y <= topY; ++y) {
+                                const auto& name = target->get_block_name(lx, y, lz);
+                                if (!isAirBlockName(name) && !isNatural(name)) { safe = false; break; }
+                            }
+                            if (safe) {
+                                const auto* oldSurface = target->get_block_raw(lx, solidY, lz, 0);
+                                std::unique_ptr<bl::nbt::compound_tag> surfaceCopy(
+                                    oldSurface ? new bl::nbt::compound_tag(*oldSurface) : nullptr);
+                                for (int y = solidY + 1; y < desiredY; ++y)
+                                    target->set_block(lx, y, lz, dirt.get(), 0);
+                                target->set_block(lx, desiredY, lz, surfaceCopy ? surfaceCopy.get() : dirt.get(), 0);
+                            }
+                        }
+                        if (safe) changed = true;
+                    }
+                }
+            }
+"""
+if terrain_anchor not in replacement:
+    raise SystemExit("bounded placement insertion anchor missing")
+replacement = replacement.replace(terrain_anchor, terrain_anchor + terrain_code, 1)
+
 target.write_text(source[:start] + replacement + source[end:], encoding="utf-8")
 print("mcstructure import now processes destination chunks individually and writes batches of four.")
