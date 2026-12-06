@@ -7,7 +7,7 @@ UP = ROOT / "upstream" / "BedrockMap"
 target = UP / "src/loader/blockvolumeoperator.cpp"
 source = target.read_text(encoding="utf-8")
 start = source.index("BlockVolumeMutationResult BlockVolumeOperator::importMcstructureIntoWorld(")
-end = source.index("\nbool BlockVolumeOperator::deleteWorldBlocks(", start)
+end = source.index("\nbool BlockVolumeOperator::deleteWorldEntitiesInChunks(", start)
 
 replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructureIntoWorld(const bl::mcstructure& structure, const bl::block_pos& position,
                                                                           AsyncLevelLoader& loader, int dim, bool importEntities,
