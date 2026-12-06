@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Audit immediate 3D selection navigation and overflow-safe chunk-area sizing."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UP = ROOT / "upstream" / "BedrockMap"
+
+qml = (UP / "src/qml/WorldWorkspace.qml").read_text(encoding="utf-8")
+for token in (
+    "workspace.selectionChunkCount > 0",
+    "if (!session.voxelView.hasVoxelModel)",
+    "openVoxelView()",
+):
+    if token not in qml:
+        raise SystemExit(f"WorldWorkspace.qml missing 3D selection navigation contract: {token}")
+
+cpp = (UP / "src/controller/worldvolumesource.cpp").read_text(encoding="utf-8")
+for token in (
+    "#include <cstdint>",
+    "#include <limits>",
+    "const int64_t columns64",
+    "const int64_t rows64",
+    "const int64_t totalChunks = columns64 * rows64;",
+    "std::numeric_limits<int64_t>::max() / rows64",
+    "int64_t(completed) * 30 / totalChunks",
+    "int64_t(count) * 30 / totalChunks",
+):
+    if token not in cpp:
+        raise SystemExit(f"worldvolumesource.cpp missing checked 3D area sizing contract: {token}")
+
+if "const int totalChunks = std::max(1, columns * rows);" in cpp:
+    raise SystemExit("Unsafe 32-bit total chunk multiplication remains.")
+print("Immediate 3D selection navigation and checked 64-bit chunk-area arithmetic passed.")
