@@ -37,6 +37,7 @@ def main():
         'if (route === "voxel")',
         'workspace.openVoxelView()',
         "workspace.session.workspaceRoute === \"voxel\"",
+        "function onWorkspaceRouteChanged() { workspace.restoreSessionState() }",
     ))
     print("Queued external structure placement and asynchronous 3D-area loading contracts passed.")
     print("Runtime placement and saved LevelDB contents still require device verification.")
