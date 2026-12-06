@@ -45,17 +45,19 @@ replace_once("src/qml/voxelquickitem.h",
     "    Q_INVOKABLE void setSelectionBounds(const QVector3D& minimum, const QVector3D& maximum, bool allowOutside = false);\n",
     "    Q_INVOKABLE void setSelectionBounds(const QVector3D& minimum, const QVector3D& maximum, bool allowOutside = false);\n    Q_INVOKABLE void setImportPosition(const QVector3D& minimum);\n")
 
-replace_once("src/qml/voxelquickitem.cpp",
-    "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
-    """void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {
-    if (!view_state_.setImportPosition(minimum)) return;
-    emit selectionChanged();
-    emit selectionInteractionChanged();
-    update();
-}
-
-void VoxelQuickItem::activateImportSelection(const QVector3D& size) {
-""")
+if "void VoxelQuickItem::setImportPosition" not in (UP / "src/qml/voxelquickitem.cpp").read_text(encoding="utf-8"):
+    replace_once("src/qml/voxelquickitem.cpp",
+        "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
+        "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
+        """void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {
+        if (!view_state_.setImportPosition(minimum)) return;
+        emit selectionChanged();
+        emit selectionInteractionChanged();
+        update();
+    }
+    
+    void VoxelQuickItem::activateImportSelection(const QVector3D& size) {
+    """)
 
 # Add editable destination XYZ values while the structure import preview is active.
 replace_once("src/qml/VoxelSelectionSection.qml",
