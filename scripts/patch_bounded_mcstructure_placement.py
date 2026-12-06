@@ -23,10 +23,13 @@ replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructu
     if (size.x <= 0 || size.y <= 0 || size.z <= 0)
         return fail(QCoreApplication::translate("BlockVolumeOperator", "The structure has an invalid size."));
 
-    const auto firstChunk = bl::block_pos{position.x, 0, position.z}.to_chunk_pos();
-    const auto lastChunk = bl::block_pos{position.x + size.x - 1, 0, position.z + size.z - 1}.to_chunk_pos();
+    const int radius = conformTerrain ? std::clamp(blendRadius, 0, 64) : 0;
+    const auto firstChunk = bl::block_pos{position.x - radius, 0, position.z - radius}.to_chunk_pos();
+    const auto lastChunk = bl::block_pos{position.x + size.x - 1 + radius, 0, position.z + size.z - 1 + radius}.to_chunk_pos();
     const auto placedBounds = bl::block_box::from_min_and_size(position, size.x, size.y, size.z);
-    result.region = regionForBounds(placedBounds);
+    const auto affectedBounds = radius > 0 ? bl::block_box::from_min_and_size(
+        {position.x - radius, position.y, position.z - radius}, size.x + radius * 2, size.y, size.z + radius * 2) : placedBounds;
+    result.region = regionForBounds(affectedBounds);
     if (result.region.isEmpty())
         return fail(QCoreApplication::translate("BlockVolumeOperator", "The import range does not cover a valid chunk region."));
     const bl::block_pos delta = position - structure.origin();
