@@ -16,7 +16,7 @@ def require(path, parts):
     return s
 
 def main():
-    h = require("src/include/controller/appcontroller.h", (
+    require("src/include/controller/appcontroller.h", (
         "QPointer<WorldSession> pending_structure_world_;",
         "QUrl pending_structure_url_;",
         "QMetaObject::Connection pending_structure_connection_;",
@@ -31,12 +31,14 @@ def main():
     ))
     body = cpp.split("bool AppController::importStructureIntoActiveWorld", 1)[1].split(
         "void AppController::openFile", 1)[0]
-    if body.index("pending_structure_url_ = url;") > body.index("world->setWorkspaceRoute"):
-        raise SystemExit("Structure URL must be retained before switching workspace route.")
-    qml = require("src/qml/WorldWorkspace.qml", (
+    # The already-loaded fast path switches immediately. The queued path must
+    # retain the URL before its final route switch, after the fast-path branch.
+    if body.index("pending_structure_url_ = url;") > body.rindex("world->setWorkspaceRoute"):
+        raise SystemExit("Structure URL must be retained before the queued workspace route switch.")
+    require("src/qml/WorldWorkspace.qml", (
         'if (route === "voxel")',
         'workspace.openVoxelView()',
-        "workspace.session.workspaceRoute === \"voxel\"",
+        'workspace.session.workspaceRoute === "voxel"',
         "function onWorkspaceRouteChanged() { workspace.restoreSessionState() }",
     ))
     print("Queued external structure placement and asynchronous 3D-area loading contracts passed.")
