@@ -110,4 +110,22 @@ if new not in qml:
         raise SystemExit("WorldWorkspace route restoration insertion point missing.")
     qml = qml.replace(old, new, 1)
 qml_path.write_text(qml, encoding="utf-8")
+
+# Route changes originate in AppController/WorldSession, not in the active-session
+# property. Listen explicitly so an incoming share can navigate the existing
+# destination workspace without closing or replacing that world session.
+qml = qml_path.read_text(encoding="utf-8")
+connection = """    Connections {
+        target: workspace.session
+        function onWorkspaceRouteChanged() { workspace.restoreSessionState() }
+    }
+
+"""
+if "function onWorkspaceRouteChanged()" not in qml:
+    marker = "    onSessionChanged: restoreSessionState()\n"
+    if marker not in qml:
+        raise SystemExit("WorldWorkspace session-change insertion point missing.")
+    qml = qml.replace(marker, connection + marker, 1)
+    qml_path.write_text(qml, encoding="utf-8")
+
 print("Incoming .mcstructure handoff now waits for the destination 3D area to load before opening placement preview.")
