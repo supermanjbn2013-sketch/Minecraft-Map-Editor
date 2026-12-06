@@ -55,6 +55,7 @@ def main():
         "function requestStructureAtMapCursor(url)",
         "mapController.blockInfoAt(Qt.point(canvas.width / 2, canvas.height / 2))",
         "pendingStructurePlacementPosition = Qt.vector3d(x, Math.floor(groundY) + 1, z)",
+        "canvas.clearMapSelection()",
         "function tryStartCursorStructureImport()",
         "voxel.importStructure(url)",
         "function onVoxelChanged() { workspace.tryStartCursorStructureImport() }",
