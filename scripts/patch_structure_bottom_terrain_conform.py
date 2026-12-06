@@ -182,8 +182,6 @@ new_chunks = """    const int radius = conformTerrain ? std::clamp(blendRadius, 
     const auto firstChunk = bl::block_pos{position.x - radius, 0, position.z - radius}.to_chunk_pos();
     const auto lastChunk = bl::block_pos{position.x + size.x - 1 + radius, 0, position.z + size.z - 1 + radius}.to_chunk_pos();
     const auto placedBounds = bl::block_box::from_min_and_size(position, size.x, size.y, size.z);
-    const auto terrainBounds = bl::block_box::from_min_and_size({position.x - radius, position.y - size.y, position.z - radius},
-                                                                size.x + radius * 2, size.y * 3 + 1, size.z + radius * 2);
     result.region = regionForBounds(radius > 0 ? bl::block_box::from_min_and_size(
         {position.x - radius, position.y, position.z - radius}, size.x + radius * 2, size.y, size.z + radius * 2) : placedBounds);"""
 if new_chunks not in s:
@@ -200,7 +198,7 @@ new_edited = """    std::set<std::tuple<int, int, int>> acceptedColumns;
     std::vector<bl::chunk_pos> edited;
     std::set<std::pair<int, int>> editedKeys;
 
-    if (conformTerrain && radius > 0) {
+    if (conformTerrain) {
         std::vector<int> bottomProfile(static_cast<size_t>(size.x * size.z), -1);
         for (int x = 0; x < size.x; ++x) {
             for (int z = 0; z < size.z; ++z) {
