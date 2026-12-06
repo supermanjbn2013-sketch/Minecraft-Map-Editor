@@ -11,7 +11,7 @@ end = source.index("\nbool BlockVolumeOperator::deleteWorldBlocks(", start)
 
 replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructureIntoWorld(const bl::mcstructure& structure, const bl::block_pos& position,
                                                                           AsyncLevelLoader& loader, int dim, bool importEntities,
-                                                                          bool replaceNonAirBlocks) {
+                                                                          bool replaceNonAirBlocks, bool conformTerrain, int blendRadius) {
     BlockVolumeMutationResult result;
     result.dimension = dim;
     const auto fail = [&result](const QString& message) {
