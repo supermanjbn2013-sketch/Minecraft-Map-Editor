@@ -74,7 +74,7 @@ new_size = """        const int64_t columns64 = int64_t(area.maxChunkX) - int64_
         const int64_t totalChunks = columns64 * rows64;
         if (static_cast<uint64_t>(columns64) > std::numeric_limits<size_t>::max() / sizeof(std::vector<bl::chunk*>) ||
             static_cast<uint64_t>(rows64) > std::numeric_limits<size_t>::max() / sizeof(bl::chunk*) ||
-            static_cast<uint64_t>(totalChunks) > std::numeric_limits<size_t>::max() / sizeof(std::unique_ptr<bl::chunk>))
+            static_cast<uint64_t>(totalChunks) > std::numeric_limits<size_t>::max() / sizeof(std::unique_ptr<bl::chunk>) ||\n            static_cast<uint64_t>(totalChunks) > std::numeric_limits<size_t>::max() / sizeof(bl::chunk*))
             return {};
         std::vector<std::vector<bl::chunk*>> chunks(static_cast<size_t>(columns),
                                                     std::vector<bl::chunk*>(static_cast<size_t>(rows), nullptr));
