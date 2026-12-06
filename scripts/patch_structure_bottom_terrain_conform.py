@@ -264,7 +264,7 @@ new_edited = """    std::set<std::tuple<int, int, int>> acceptedColumns;
 
                     bool safe = true;
                     if (desiredY < solidY) {
-                        for (int y = desiredY + 1; y <= solidY; ++y) {
+                        for (int y = desiredY + 1; y <= std::max(topY, solidY); ++y) {
                             const auto& name = target->get_block_name(localX, y, localZ);
                             if (!isAirBlockName(name) && !isNaturalTerrainBlock(name)) {
                                 safe = false;
@@ -276,8 +276,13 @@ new_edited = """    std::set<std::tuple<int, int, int>> acceptedColumns;
                                 target->set_block(localX, y, localZ, air.get(), 0);
                         }
                     } else {
-                        const auto& currentName = target->get_block_name(localX, solidY, localZ);
-                        if (!isNaturalTerrainBlock(currentName)) safe = false;
+                        for (int y = solidY; y <= topY; ++y) {
+                            const auto& name = target->get_block_name(localX, y, localZ);
+                            if (!isAirBlockName(name) && !isNaturalTerrainBlock(name)) {
+                                safe = false;
+                                break;
+                            }
+                        }
                         if (safe) {
                             const auto* oldSurface = target->get_block_raw(localX, solidY, localZ, 0);
                             std::unique_ptr<bl::nbt::compound_tag> surfaceCopy(
