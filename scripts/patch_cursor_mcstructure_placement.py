@@ -45,18 +45,25 @@ replace_once("src/qml/voxelquickitem.h",
     "    Q_INVOKABLE void setSelectionBounds(const QVector3D& minimum, const QVector3D& maximum, bool allowOutside = false);\n",
     "    Q_INVOKABLE void setSelectionBounds(const QVector3D& minimum, const QVector3D& maximum, bool allowOutside = false);\n    Q_INVOKABLE void setImportPosition(const QVector3D& minimum);\n")
 
-if "void VoxelQuickItem::setImportPosition" not in (UP / "src/qml/voxelquickitem.cpp").read_text(encoding="utf-8"):
-    replace_once("src/qml/voxelquickitem.cpp",
-        "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {\n",
-        """void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {
+import re
+quick_item_cpp = UP / "src/qml/voxelquickitem.cpp"
+quick_item_source = quick_item_cpp.read_text(encoding="utf-8")
+setter = """void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {
     if (!view_state_.setImportPosition(minimum)) return;
     emit selectionChanged();
     emit selectionInteractionChanged();
     update();
-}
+}"""
+pattern = r"void VoxelQuickItem::setImportPosition\\(const QVector3D& minimum\\)\\s*\\{.*?\\n\\}"
+if re.search(pattern, quick_item_source, re.S):
+    quick_item_source = re.sub(pattern, setter, quick_item_source, count=1, flags=re.S)
+else:
+    anchor = "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {"
+    if anchor not in quick_item_source:
+        raise SystemExit("Could not find VoxelQuickItem import activation anchor")
+    quick_item_source = quick_item_source.replace(anchor, setter + "\\n\\n" + anchor, 1)
+quick_item_cpp.write_text(quick_item_source, encoding="utf-8")
 
-void VoxelQuickItem::activateImportSelection(const QVector3D& size) {
-""")
 
 # Add editable destination XYZ values while the structure import preview is active.
 replace_once("src/qml/VoxelSelectionSection.qml",
