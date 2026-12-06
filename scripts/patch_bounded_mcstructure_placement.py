@@ -161,6 +161,7 @@ replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructu
 '''
 terrain_anchor = """            const int baseX = cp.x * 16;
             const int baseZ = cp.z * 16;
+            bool changed = false;
 """
 terrain_code = r"""
             if (conformTerrain) {
