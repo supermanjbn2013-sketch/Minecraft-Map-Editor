@@ -35,4 +35,18 @@ for token in (
 
 if "const int totalChunks = std::max(1, columns * rows);" in cpp:
     raise SystemExit("Unsafe 32-bit total chunk multiplication remains.")
+
+controller = (UP / "src/controller/blockvolumecontroller.cpp").read_text(encoding="utf-8")
+for token in (
+    "const bool hasPending = static_cast<bool>(pending_load_);",
+    "if (pending_load_) std::exchange(pending_load_, {})();",
+    "if (busy()) {",
+    "Keep the newest requested area and start it when the active operation ends.",
+):
+    if token not in controller:
+        raise SystemExit(f"BlockVolumeController is missing queued 3D load behavior: {token}")
+
+preview = (UP / "src/qml/VoxelPreview.qml").read_text(encoding="utf-8")
+if 'function onLoadFailed(message)' not in preview or '3D area could not be loaded' not in preview:
+    raise SystemExit("VoxelPreview does not surface 3D area load failures.")
 print("Immediate 3D selection navigation and checked 64-bit chunk-area arithmetic passed.")
