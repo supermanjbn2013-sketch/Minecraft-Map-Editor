@@ -141,7 +141,7 @@ system.runTimeout(() => {
          }}},
         {QStringLiteral("dependencies"), QJsonArray{QJsonObject{
              {QStringLiteral("module_name"), QStringLiteral("@minecraft/server")},
-             {QStringLiteral("version"), QStringLiteral("2.0.0")}
+             {QStringLiteral("version"), QStringLiteral("2.8.0")}
          }}}
     };
     const QString error = io::DocumentIo::writeStream(destination, [&](QIODevice& device) {
