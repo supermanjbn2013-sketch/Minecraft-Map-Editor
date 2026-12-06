@@ -7,12 +7,17 @@ UP = ROOT / "upstream" / "BedrockMap"
 
 qml = (UP / "src/qml/WorldWorkspace.qml").read_text(encoding="utf-8")
 for token in (
-    "workspace.selectionChunkCount > 0",
-    "if (!session.voxelView.hasVoxelModel)",
+    "enabled: !!voxelView,",
+    "function toggleVoxelView()",
     "openVoxelView()",
 ):
     if token not in qml:
-        raise SystemExit(f"WorldWorkspace.qml missing 3D selection navigation contract: {token}")
+        raise SystemExit(f"WorldWorkspace.qml missing always-available 3D navigation contract: {token}")
+if "enabled: !!voxelView && (voxelView.hasVoxelModel || workspace.selectionChunkCount > 0)" in qml:
+    raise SystemExit("3D entry is still gated by selection count or voxel-model readiness.")
+toggle = qml.split("function toggleVoxelView()", 1)[1].split("function clampSidePanelWidth()", 1)[0]
+if "hasVoxelModel" in toggle:
+    raise SystemExit("3D toggle still waits for a loaded voxel model.")
 
 cpp = (UP / "src/controller/worldvolumesource.cpp").read_text(encoding="utf-8")
 for token in (
