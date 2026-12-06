@@ -160,6 +160,11 @@ jobs:
 
       - name: Audit external .mcstructure app-to-app handoff
         run: python3 scripts/audit_external_mcstructure_handoff.py
+\n      - name: Queue incoming .mcstructure until destination 3D area is loaded
+        run: python3 scripts/patch_queued_external_structure_placement.py
+
+      - name: Audit queued external .mcstructure placement
+        run: python3 scripts/audit_queued_external_structure_placement.py
 
       - name: Enforce exact selected-block copying
         run: python3 scripts/patch_exact_region_copy.py
