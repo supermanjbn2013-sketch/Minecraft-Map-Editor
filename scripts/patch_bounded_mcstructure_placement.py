@@ -69,6 +69,7 @@ replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructu
 
             const int baseX = cp.x * 16;
             const int baseZ = cp.z * 16;
+            bool changed = false;
             const int x0 = std::max(position.x, baseX);
             const int x1 = std::min(position.x + size.x, baseX + 16);
             const int z0 = std::max(position.z, baseZ);
@@ -77,7 +78,6 @@ replacement = r'''BlockVolumeMutationResult BlockVolumeOperator::importMcstructu
             // Track accepted columns only for this chunk.
             std::set<std::tuple<int, int, int>> acceptedColumns;
             std::set<std::tuple<int, int, int>> importedBlockEntityPositions;
-            bool changed = false;
             for (int x = x0; x < x1; ++x) {
                 for (int z = z0; z < z1; ++z) {
                     for (int y = 0; y < size.y; ++y) {
