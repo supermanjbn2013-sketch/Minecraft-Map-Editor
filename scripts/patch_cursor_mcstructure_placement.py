@@ -54,14 +54,14 @@ setter = """void VoxelQuickItem::setImportPosition(const QVector3D& minimum) {
     emit selectionInteractionChanged();
     update();
 }"""
-pattern = r"void VoxelQuickItem::setImportPosition\\(const QVector3D& minimum\\)\\s*\\{.*?\\n\\}"
+pattern = r"void VoxelQuickItem::setImportPosition\(const QVector3D& minimum\)\s*\{.*?\n\}"
 if re.search(pattern, quick_item_source, re.S):
     quick_item_source = re.sub(pattern, setter, quick_item_source, count=1, flags=re.S)
 else:
     anchor = "void VoxelQuickItem::activateImportSelection(const QVector3D& size) {"
     if anchor not in quick_item_source:
         raise SystemExit("Could not find VoxelQuickItem import activation anchor")
-    quick_item_source = quick_item_source.replace(anchor, setter + "\\n\\n" + anchor, 1)
+    quick_item_source = quick_item_source.replace(anchor, setter + "\n\n" + anchor, 1)
 quick_item_cpp.write_text(quick_item_source, encoding="utf-8")
 
 
