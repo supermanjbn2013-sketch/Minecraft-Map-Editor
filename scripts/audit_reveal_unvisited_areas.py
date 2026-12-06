@@ -24,6 +24,7 @@ def main() -> int:
         "io::DocumentIo::writeStream(destination",
         "QZipWriter archive(&device)",
         "world.tickingAreaManager",
+        'QStringLiteral("version"), QStringLiteral("2.8.0")',
         "manager.createTickingArea",
         "manager.removeTickingArea(id)",
         "block.setType(\"minecraft:barrier\")",
