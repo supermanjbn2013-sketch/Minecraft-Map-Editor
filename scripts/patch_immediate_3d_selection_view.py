@@ -42,6 +42,50 @@ if new_toggle not in qml:
         raise SystemExit("toggleVoxelView implementation context not found.")
     qml = qml.replace(old_toggle, new_toggle, 1)
 
+
+old_open = """    function openVoxelView() {
+        if (!mapController || !session || !session.voxelView)
+            return
+        if (session.voxelView.importing || session.voxelView.importPreviewActive) {
+            App.notifications.warning(qsTr("Confirm or cancel the current import before rebuilding the 3D view."))
+            return
+        }
+        const area = mapController.voxelViewArea()
+        if (!area || area.minX === undefined)
+            return
+        session.voxelView.openArea(area.minX, area.minZ, area.maxX, area.maxZ, area.dimension)
+        canvas.selectionToolActive = false
+        childPages.open("voxel")
+    }"""
+new_open = """    function openVoxelView() {
+        if (!mapController || !session || !session.voxelView)
+            return
+        if (session.voxelView.importing || session.voxelView.importPreviewActive) {
+            App.notifications.warning(qsTr("Confirm or cancel the current import before rebuilding the 3D view."))
+            return
+        }
+        // Commit any touch rectangle before converting the highlighted selection
+        // into inclusive chunk coordinates for the 3D loader.
+        if (mapController.selectionDragging)
+            mapController.finishSelectionDrag()
+        const area = mapController.voxelViewArea()
+        canvas.selectionToolActive = false
+        // Navigate first: the 3D page must open while the volume loads.
+        childPages.open("voxel")
+        if (!area || !Number.isFinite(Number(area.minX)) || !Number.isFinite(Number(area.minZ))
+                || !Number.isFinite(Number(area.maxX)) || !Number.isFinite(Number(area.maxZ))
+                || !Number.isFinite(Number(area.dimension))) {
+            App.notifications.error(qsTr("3D area unavailable"), "", qsTr("The highlighted area could not be converted into chunk coordinates. Clear the selection and highlight it again."))
+            return
+        }
+        session.voxelView.openArea(Number(area.minX), Number(area.minZ), Number(area.maxX), Number(area.maxZ),
+                                   Number(area.dimension))
+    }"""
+if new_open not in qml:
+    if old_open not in qml:
+        raise SystemExit("openVoxelView implementation context not found.")
+    qml = qml.replace(old_open, new_open, 1)
+
 qml_path.write_text(qml, encoding="utf-8")
 
 # ChunkArea::width()/height() return int, so avoid their potentially overflowing
