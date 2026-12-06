@@ -239,6 +239,12 @@ jobs:
       - name: Audit bounded-memory mcstructure placement
         run: python3 scripts/audit_bounded_mcstructure_placement.py
 
+      - name: Add map-center MCStructure paste with adjustable XYZ and 2D/3D switching
+        run: python3 scripts/patch_cursor_mcstructure_placement.py
+
+      - name: Audit map-center MCStructure placement, XYZ controls, and 2D/3D switching
+        run: python3 scripts/audit_cursor_mcstructure_placement.py
+
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
