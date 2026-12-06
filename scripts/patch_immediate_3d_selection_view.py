@@ -9,7 +9,7 @@ qml_path = UP / "src/qml/WorldWorkspace.qml"
 qml = qml_path.read_text(encoding="utf-8")
 
 old_entry = 'enabled: !!voxelView && voxelView.hasVoxelModel,'
-new_entry = 'enabled: !!voxelView && (voxelView.hasVoxelModel || workspace.selectionChunkCount > 0),'
+new_entry = 'enabled: !!voxelView,'
 if new_entry not in qml:
     if old_entry not in qml:
         raise SystemExit("3D workspace entry enablement context not found.")
@@ -32,15 +32,10 @@ new_toggle = """    function toggleVoxelView() {
         }
         if (!session || !session.voxelView)
             return
-        // A highlighted area can be opened before its voxel model exists.
-        // openVoxelView starts the asynchronous load and opens the page now;
-        // waiting for hasVoxelModel here made the 3D entry appear unresponsive.
-        if (!session.voxelView.hasVoxelModel) {
-            openVoxelView()
-            return
-        }
-        canvas.selectionToolActive = false
-        childPages.open("voxel")
+        // Always enter the 3D page. openVoxelView chooses the highlighted
+        // selection when present, otherwise the current visible map area,
+        // and starts the asynchronous volume load before showing the page.
+        openVoxelView()
     }"""
 if new_toggle not in qml:
     if old_toggle not in qml:
