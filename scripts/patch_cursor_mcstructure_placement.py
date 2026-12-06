@@ -262,6 +262,9 @@ replace_once("src/qml/WorldWorkspace.qml",
         }
         pendingStructurePlacementPosition = Qt.vector3d(x, Math.floor(groundY) + 1, z)
         pendingStructureUrl = url
+        // The 3D loader normally prefers highlighted chunks. Cursor placement
+        // instead loads the current map viewport, which contains the cursor.
+        canvas.clearMapSelection()
         openVoxelView()
         Qt.callLater(tryStartCursorStructureImport)
     }
