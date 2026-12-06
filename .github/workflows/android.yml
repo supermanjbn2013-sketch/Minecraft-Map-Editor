@@ -233,6 +233,12 @@ jobs:
       - name: Audit Reveal Unvisited Areas behavior-pack export
         run: python3 scripts/audit_reveal_unvisited_areas.py
 
+      - name: Apply bounded-memory mcstructure placement fix
+        run: python3 scripts/patch_bounded_mcstructure_placement.py
+
+      - name: Audit bounded-memory mcstructure placement
+        run: python3 scripts/audit_bounded_mcstructure_placement.py
+
       - name: Audit local structure import and placement contracts
         run: python3 scripts/audit_local_structure_import.py
 
