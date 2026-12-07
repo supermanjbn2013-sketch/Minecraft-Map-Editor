@@ -69,18 +69,27 @@ async function revealSelectedChunks() {
     let completed = 0;
     let saved = 0;
     let failed = 0;
-    world.sendMessage("[Map Editor] Revealing " + total + " selected chunks in " + DIMENSION_ID + ". Existing blocks and explored chunks will not be deleted.");
+    if (!manager || typeof manager.createTickingArea !== "function" || typeof manager.hasCapacity !== "function") {
+        world.sendMessage("[Map Editor] ERROR: This Minecraft version does not provide the required TickingAreaManager API. No chunks were changed.");
+        return;
+    }
+    world.sendMessage("[Map Editor] Reveal starting: " + total + " selected chunks. Ticking-area capacity: " + manager.chunkCount + "/" + manager.maxChunkCount + ". Existing blocks and explored chunks will not be deleted.");
     for (const region of REGIONS) {
         for (let cx = region.minX; cx <= region.maxX; cx++) {
             for (let cz = region.minZ; cz <= region.maxZ; cz++) {
                 const id = "mapeditor_reveal_" + cx + "_" + cz;
                 let areaCreated = false;
+                const areaOptions = {
+                    dimension: dimension,
+                    from: { x: cx * 16, y: minY, z: cz * 16 },
+                    to: { x: cx * 16 + 15, y: maxY - 1, z: cz * 16 + 15 }
+                };
                 try {
-                    await manager.createTickingArea(id, {
-                        dimension: dimension,
-                        from: { x: cx * 16, y: minY, z: cz * 16 },
-                        to: { x: cx * 16 + 15, y: maxY - 1, z: cz * 16 + 15 }
-                    });
+                    if (!manager.hasCapacity(areaOptions)) {
+                        world.sendMessage("[Map Editor] STOPPED before changing chunk " + cx + ", " + cz + ": ticking-area capacity unavailable (" + manager.chunkCount + "/" + manager.maxChunkCount + "). No further chunks were attempted.");
+                        return;
+                    }
+                    await manager.createTickingArea(id, areaOptions);
                     areaCreated = true;
                     let persisted = false;
                     for (let y = maxY - 1; y >= Math.max(minY, maxY - 64); y--) {
@@ -97,7 +106,9 @@ async function revealSelectedChunks() {
                     else failed++;
                 } catch (error) {
                     failed++;
-                    world.sendMessage("[Map Editor] Could not process chunk " + cx + ", " + cz + ": " + String(error));
+                    const detail = error && error.stack ? String(error.stack) : String(error);
+                    world.sendMessage("[Map Editor] STOPPED at first chunk failure " + cx + ", " + cz + ": " + detail + ". Ticking-area capacity: " + manager.chunkCount + "/" + manager.maxChunkCount + ". No more chunks were attempted.");
+                    return;
                 } finally {
                     if (areaCreated) {
                         try { manager.removeTickingArea(id); } catch (_) {}
