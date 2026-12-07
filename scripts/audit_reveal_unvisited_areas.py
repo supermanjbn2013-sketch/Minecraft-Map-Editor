@@ -21,8 +21,10 @@ def main() -> int:
     ))
     require("src/controller/mapcontroller.cpp", (
         "bool MapController::exportRevealPack(const QUrl& destination)",
-        "io::DocumentIo::writeStream(destination",
-        "QZipWriter archive(&device)",
+        "io::DocumentIo::writeBytes(destination, archiveBytes)",
+        "QBuffer archiveBuffer(&archiveBytes)",
+        "QZipWriter archive(&archiveBuffer)",
+        "non-seekable output streams",
         "world.tickingAreaManager",
         'QStringLiteral("version"), QStringLiteral("2.8.0")',
         "manager.createTickingArea",
