@@ -92,14 +92,21 @@ async function revealSelectedChunks() {
                     await manager.createTickingArea(id, areaOptions);
                     areaCreated = true;
                     let persisted = false;
-                    for (let y = maxY - 1; y >= Math.max(minY, maxY - 64); y--) {
-                        const block = dimension.getBlock({ x: cx * 16 + 8, y: y, z: cz * 16 + 8 });
-                        if (block && block.isAir) {
-                            const original = block.permutation;
-                            block.setType("minecraft:barrier");
-                            block.setPermutation(original);
-                            persisted = true;
-                            break;
+                    // Do not assume the chunk center column contains air. Search
+                    // every column and the full dimension height so tall builds,
+                    // caves, and uneven terrain do not cause false failures.
+                    for (let x = cx * 16; x < cx * 16 + 16 && !persisted; x++) {
+                        for (let z = cz * 16; z < cz * 16 + 16 && !persisted; z++) {
+                            for (let y = maxY - 1; y >= minY; y--) {
+                                const block = dimension.getBlock({ x: x, y: y, z: z });
+                                if (block && block.isAir) {
+                                    const original = block.permutation;
+                                    block.setType("minecraft:barrier");
+                                    block.setPermutation(original);
+                                    persisted = true;
+                                    break;
+                                }
+                            }
                         }
                     }
                     if (persisted) saved++;
