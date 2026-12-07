@@ -20,7 +20,7 @@ replace_once("src/include/controller/mapcontroller.h",
     "    Q_INVOKABLE bool exportSelectionAsync(const QUrl& destination);\n",
     "    Q_INVOKABLE bool exportSelectionAsync(const QUrl& destination);\n    Q_INVOKABLE bool exportRevealPack(const QUrl& destination);\n")
 replace_once("src/controller/mapcontroller.cpp", "#include <QGuiApplication>\n",
-    "#include <QGuiApplication>\n#include <QJsonArray>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QtCore/private/qzipwriter_p.h>\n")
+    "#include <QGuiApplication>\n#include <QBuffer>\n#include <QJsonArray>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QtCore/private/qzipwriter_p.h>\n")
 replace_once("src/controller/mapcontroller.cpp", '#include "loader/exportedregion.h"\n',
     '#include "loader/exportedregion.h"\n#include "io/documentio.h"\n')
 
@@ -144,15 +144,27 @@ system.runTimeout(() => {
              {QStringLiteral("version"), QStringLiteral("2.8.0")}
          }}}
     };
-    const QString error = io::DocumentIo::writeStream(destination, [&](QIODevice& device) {
-        QZipWriter archive(&device);
-        archive.addFile(QStringLiteral("manifest.json"), QJsonDocument(manifest).toJson(QJsonDocument::Compact));
-        archive.addFile(QStringLiteral("scripts/main.js"), script.toUtf8());
-        archive.close();
-        return archive.status() == QZipWriter::NoError ? QString() : tr("Could not create the reveal behavior pack archive.");
-    });
+    // Build the ZIP in a seekable memory buffer first. Android SAF document
+    // providers often expose non-seekable output streams; QZipWriter must not
+    // write its ZIP central directory directly to those provider streams.
+    QByteArray archiveBytes;
+    QBuffer archiveBuffer(&archiveBytes);
+    if (!archiveBuffer.open(QIODevice::WriteOnly)) {
+        emit operationFailed(tr("Could not open the temporary reveal-pack archive buffer."));
+        return false;
+    }
+    QZipWriter archive(&archiveBuffer);
+    archive.addFile(QStringLiteral("manifest.json"), QJsonDocument(manifest).toJson(QJsonDocument::Compact));
+    archive.addFile(QStringLiteral("scripts/main.js"), script.toUtf8());
+    archive.close();
+    archiveBuffer.close();
+    if (archive.status() != QZipWriter::NoError || archiveBytes.isEmpty()) {
+        emit operationFailed(tr("Could not create the reveal behavior pack archive."));
+        return false;
+    }
+    const QString error = io::DocumentIo::writeBytes(destination, archiveBytes);
     if (!error.isEmpty()) {
-        emit operationFailed(error);
+        emit operationFailed(tr("Could not save the reveal pack to the selected location: %1").arg(error));
         return false;
     }
     return true;
