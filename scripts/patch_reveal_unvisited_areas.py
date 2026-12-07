@@ -20,7 +20,7 @@ replace_once("src/include/controller/mapcontroller.h",
     "    Q_INVOKABLE bool exportSelectionAsync(const QUrl& destination);\n",
     "    Q_INVOKABLE bool exportSelectionAsync(const QUrl& destination);\n    Q_INVOKABLE bool exportRevealPack(const QUrl& destination);\n")
 replace_once("src/controller/mapcontroller.cpp", "#include <QGuiApplication>\n",
-    "#include <QGuiApplication>\n#include <QBuffer>\n#include <QJsonArray>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QtCore/private/qzipwriter_p.h>\n")
+    "#include <QGuiApplication>\n#include <QBuffer>\n#include <QUuid>\n#include <QJsonArray>\n#include <QJsonDocument>\n#include <QJsonObject>\n#include <QtCore/private/qzipwriter_p.h>\n")
 replace_once("src/controller/mapcontroller.cpp", '#include "loader/exportedregion.h"\n',
     '#include "loader/exportedregion.h"\n#include "io/documentio.h"\n')
 
@@ -139,14 +139,14 @@ system.runTimeout(() => {
         {QStringLiteral("header"), QJsonObject{
              {QStringLiteral("name"), QStringLiteral("Minecraft Map Editor - Reveal Unvisited Areas")},
              {QStringLiteral("description"), QStringLiteral("Non-destructive selected-area chunk generation and save helper.")},
-             {QStringLiteral("uuid"), QStringLiteral("a29f12f7-2b8a-4cb4-9b14-6c8c4f2e8a31")},
+             {QStringLiteral("uuid"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
              {QStringLiteral("version"), QJsonArray{1, 0, 0}},
-             {QStringLiteral("min_engine_version"), QJsonArray{1, 26, 0}}
+             {QStringLiteral("min_engine_version"), QJsonArray{1, 26, 30}}
          }},
         {QStringLiteral("modules"), QJsonArray{QJsonObject{
              {QStringLiteral("type"), QStringLiteral("script")},
              {QStringLiteral("language"), QStringLiteral("javascript")},
-             {QStringLiteral("uuid"), QStringLiteral("b9b64c15-0db5-4cb7-a84b-8e7a0c9f2a10")},
+             {QStringLiteral("uuid"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
              {QStringLiteral("version"), QJsonArray{1, 0, 0}},
              {QStringLiteral("entry"), QStringLiteral("scripts/main.js")}
          }}},
