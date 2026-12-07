@@ -12,7 +12,7 @@ if [[ ! -x "$GRADLE" || ! -s "$DEPLOY_DIR/build.gradle" || ! -s "$DEPLOY_DIR/set
 fi
 
 cd "$DEPLOY_DIR"
-./gradlew --no-daemon assembleDebug
+./gradlew --no-daemon --stacktrace assembleDebug
 
 APK="$(find "$DEPLOY_DIR" -type f -path '*/build/outputs/apk/*/*.apk' -print -quit)"
 if [[ -z "$APK" || ! -s "$APK" ]]; then
