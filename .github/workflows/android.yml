@@ -239,6 +239,15 @@ jobs:
       - name: Audit bounded-memory mcstructure placement
         run: python3 scripts/audit_bounded_mcstructure_placement.py
 
+      - name: Restore selected-chunk entity deletion implementation
+        run: python3 scripts/patch_restore_entity_deletion.py
+      - name: Audit selected-chunk entity deletion after bounded placement patch
+        run: python3 scripts/audit_restore_entity_deletion.py
+      - name: Add touch-toolbar 3D view for highlighted chunks
+        run: python3 scripts/patch_mobile_3d_selection_button.py
+      - name: Audit touch-toolbar 3D highlighted-chunk navigation
+        run: python3 scripts/audit_mobile_3d_selection_button.py
+
       - name: Add map-center MCStructure paste with adjustable XYZ and 2D/3D switching
         run: python3 scripts/patch_cursor_mcstructure_placement.py
 
